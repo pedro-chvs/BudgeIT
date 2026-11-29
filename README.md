@@ -1,7 +1,7 @@
 <h1 align="center"> BudgeIT</h1>
 <p align="center"><i>Plataforma de controle de gastos pessoais e familiares</i></p>
 
-## _Índice_ | 📑
+## _Índice_ | 
 
 - [Sobre o projeto](#sobre-o-projeto--)
 - [Funcionalidades](#funcionalidades--)
