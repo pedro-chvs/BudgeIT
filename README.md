@@ -1,19 +1,18 @@
-<h1 align="center"> BudgeIT</h1>
+<h1 align="center">BudgeIT</h1>
 <p align="center"><i>Plataforma de controle de gastos pessoais e familiares</i></p>
 
-## _Índice_ | 
+## _Índice_
 
-- [Sobre o projeto](#sobre-o-projeto--)
-- [Funcionalidades](#funcionalidades--)
-- [Tecnologias](#tecnologias--)
-- [O site](#o-site--)
-- [Estrutura do projeto](#estrutura-do-projeto--)
-- [Como executar](#como-executar--)
-- [Equipe](#conheça-nosso-time-equipe-bugit--)
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [O site](#o-site)
+- [Como executar](#como-executar)
+- [Equipe](#conheça-nosso-time-equipe-bugit)
 
 ---
 
-## Sobre o projeto | 
+## Sobre o projeto
 
 O BudgeIT é uma plataforma web criada para ajudar pessoas a organizarem suas finanças pessoais e familiares, de forma simples e visual. Com ele, o usuário enxerga com clareza para onde seu dinheiro está indo e identifica pontos de economia para alcançar uma meta financeira.
 
@@ -29,7 +28,7 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 ---
 
-## Funcionalidades | 
+## Funcionalidades
 
 - Cadastro com confirmação de e-mail, login e mudança de senha
 - Perfil financeiro (renda mensal, meta de economia e teto de gastos)
@@ -44,7 +43,7 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 ---
 
-## Tecnologias | 
+## Tecnologias
 
 <div align="center">
 
@@ -61,7 +60,7 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 ---
 
-## O site | 
+## O site
 
 As telas foram planejadas em protótipos de baixa fidelidade no [Figma](https://www.figma.com/design/LTNmfP9urS3NhJ439qtGOX/Prot%C3%B3tipos-de-Biaxa-Fidelidade-BudgeIT?t=hgGzsnYIuO8TxYD8-1):
 
@@ -76,21 +75,7 @@ As telas foram planejadas em protótipos de baixa fidelidade no [Figma](https://
 
 ---
 
-## Estrutura do projeto | 
-
-```
-BudgeIT/
-├── backend/             # API em Java + Spring Boot (Maven)
-├── frontend/            # Aplicação Angular + TypeScript
-├── docs/                # PRJ2 (requisitos), PRJ3 (protótipos), PRJ4 (diagramas) e contrato da API
-└── docker-compose.yml   # Banco PostgreSQL local
-```
-
-**Nomes no código:** o domínio é em português (`Usuario`, `Despesa`, `Categoria`...) e as camadas em inglês (`UsuarioController`, `UsuarioService`, `UsuarioRepository`). O pacote base do backend é `br.edu.ifce.budgeit`.
-
----
-
-## Como executar | 
+## Como executar
 
 ```bash
 # Clonar o repositório
@@ -116,7 +101,7 @@ $ ng serve
 
 ---
 
-## _Conheça nosso time: Equipe BugIT_ | 
+## _Conheça nosso time: Equipe BugIT_
 
 <div align="center">
 
