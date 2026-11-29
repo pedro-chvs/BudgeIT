@@ -1,0 +1,23 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Variáveis de ambiente e logs
+.env
+*.log
+
+# Backend (Spring)
+backend/target/
+backend/build/
+backend/.gradle/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/HELP.md
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.vscode/
