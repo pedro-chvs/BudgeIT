@@ -59,23 +59,9 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 </div>
 
-### Versões (todos os integrantes usam as mesmas)
-
-| Ferramenta | Versão |
-| --- | --- |
-| Java (JDK) | 25 (LTS) |
-| Spring Boot | 4.1.x (patch mais recente, sem RC/SNAPSHOT) |
-| Node.js | 24 (LTS), a partir da 24.15.0 |
-| Angular / Angular CLI | 22.x |
-| PostgreSQL | 18 (via Docker) |
-| Docker Desktop | versão estável atual |
-
-Para conferir: `java -version`, `node -v`, `ng version`, `docker --version`.
-O Maven não precisa estar instalado: o projeto traz o `mvnw`.
-
 ---
 
-## O site | 🖥️
+## O site | 
 
 As telas foram planejadas em protótipos de baixa fidelidade no [Figma](https://www.figma.com/design/LTNmfP9urS3NhJ439qtGOX/Prot%C3%B3tipos-de-Biaxa-Fidelidade-BudgeIT?t=hgGzsnYIuO8TxYD8-1):
 
