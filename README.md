@@ -6,8 +6,8 @@
 - [Sobre o projeto](#sobre-o-projeto)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
-- [O site](#o-site)
 - [Como executar](#como-executar)
+- [Fluxo de trabalho](#fluxo-de-trabalho)
 - [Equipe](#conheça-nosso-time-equipe-bugit)
 
 ---
@@ -58,24 +58,29 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 </div>
 
----
+**Versões utilizadas**
 
-## O site
-
-As telas foram planejadas em protótipos de baixa fidelidade no [Figma](https://www.figma.com/design/LTNmfP9urS3NhJ439qtGOX/Prot%C3%B3tipos-de-Biaxa-Fidelidade-BudgeIT?t=hgGzsnYIuO8TxYD8-1):
-
-- **Home (deslogada)**, **Login** e **Cadastro** (etapa 1, confirmação de e-mail e etapa 2)
-- **Mudança de senha**
-- **Completar perfil** (4 passos)
-- **Dashboard:** Início, Despesas, Categorias, Dependentes, Objetivos e Configurações
-- **Perfil** e **Saída**
-
-<!-- Quando as telas estiverem prontas, adicione prints aqui:
-![Dashboard](docs/img/dashboard.png) -->
+| Item | Versão |
+| :--- | :--- |
+| Java | JDK 25 (LTS); o 21 também serve |
+| Spring Boot | 4.1.x |
+| Maven | wrapper do projeto (`mvnw`) |
+| Node.js | 24 (LTS), a partir da 24.15.0 |
+| Angular | 22.x |
+| PostgreSQL | 18 (imagem oficial do Docker) |
 
 ---
 
 ## Como executar
+
+### Pré-requisitos
+
+- Git
+- JDK 25 (ou 21)
+- Node.js 24 (LTS), a partir da 24.15.0, e Angular CLI (`npm install -g @angular/cli`)
+- Docker com Docker Compose
+
+### Passo a passo
 
 ```bash
 # Clonar o repositório
@@ -98,6 +103,21 @@ $ ng serve
 # Backend:  http://localhost:8080
 # Frontend: http://localhost:4200
 ```
+
+> O Docker sobe **somente o PostgreSQL**. O backend e o frontend rodam direto na máquina.
+
+### Configuração do banco
+
+Para desenvolvimento local, o banco usa `budgeit` como nome, usuário e senha. Para mudar, defina `DB_NAME`, `DB_USER` e `DB_PASSWORD` antes de subir o banco e o backend. O PostgreSQL usa a porta 5432: se ela já estiver ocupada na sua máquina, pare o outro serviço.
+
+---
+
+## Fluxo de trabalho
+
+- Uma branch por tarefa, criada a partir da `develop` (ex.: `backend/B-01-esqueleto`, `frontend/F-03-login`)
+- Pull Request para a `develop`, revisado pelo líder da área
+- A `develop` é integrada à `main` em marcos estáveis
+- Commits pequenos e descritivos
 
 ---
 
