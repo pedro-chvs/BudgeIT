@@ -1,0 +1,56 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.public-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md $spacing-xl;
+  background-color: $color-surface;
+  border-bottom: 1px solid $color-border;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $color-primary;
+  @include focus-ring;
+}
+
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  a {
+    padding: 0.5rem 0.875rem;
+    border-radius: $radius-sm;
+    font-weight: 500;
+    color: $color-text;
+    @include focus-ring;
+
+    &.active {
+      color: $color-primary;
+    }
+
+    &.btn-primary {
+      background-color: $color-primary;
+      color: $color-text-inverse;
+
+      &:hover {
+        background-color: $color-primary-hover;
+      }
+    }
+  }
+}
+
+.public-main {
+  flex: 1;
+  padding: $spacing-xl;
+}
