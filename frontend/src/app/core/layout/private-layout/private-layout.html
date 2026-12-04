@@ -1,0 +1,43 @@
+<div class="private-shell">
+  <aside class="sidebar" aria-label="Menu principal">
+    <a class="brand" routerLink="/app/inicio">BudgeIT</a>
+
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        <a
+          class="nav-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="nav-link" routerLink="/app/perfil" routerLinkActive="active">
+        {{ usuarioAtual()?.nome ?? 'Perfil' }}
+      </a>
+      <button type="button" class="logout-btn" (click)="abrirConfirmacaoSaida()">
+        Sair
+      </button>
+    </div>
+  </aside>
+
+  <main class="private-content">
+    <router-outlet />
+  </main>
+</div>
+
+@if (confirmandoSaida()) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+    <div class="modal-card">
+      <h2 id="logout-title">Sair da conta</h2>
+      <p>Tem certeza de que deseja encerrar sua sessão no BudgeIT?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="cancelarSaida()">Cancelar</button>
+        <button type="button" class="btn-danger" (click)="confirmarSaida()">Confirmar saída</button>
+      </div>
+    </div>
+  </div>
+}
