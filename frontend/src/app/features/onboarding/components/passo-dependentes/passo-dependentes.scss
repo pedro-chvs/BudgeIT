@@ -1,0 +1,116 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+@use '../../styles/onboarding-step' as *;
+
+@include onboarding-step-base;
+@include onboarding-radio-cards;
+
+.save-dependente-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-save-dependente {
+  padding: 0.5rem 1.15rem;
+  border: 1px solid $color-primary;
+  border-radius: 999px;
+  background: $color-surface;
+  color: $color-primary;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-soft;
+  }
+
+  &:disabled {
+    border-color: $color-border;
+    background: $color-surface-muted;
+    color: $color-text-muted;
+    cursor: not-allowed;
+  }
+}
+
+.dependentes-list-wrapper {
+  margin: $spacing-md 0 $spacing-lg;
+}
+
+.empty-state {
+  margin: 0;
+  font-size: 0.85rem;
+  color: $color-text-muted;
+}
+
+.dependentes-list,
+.dependente-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.dependentes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.6rem;
+}
+
+.dependente-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface;
+}
+
+.dependente-info {
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dependente-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+
+  strong {
+    font-size: 0.92rem;
+  }
+}
+
+.dependente-badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: $color-primary-soft;
+  color: $color-primary;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.dependente-meta,
+.dependente-gasto {
+  font-size: 0.8rem;
+  color: $color-text-muted;
+}
+
+.btn-remove-item {
+  flex-shrink: 0;
+  padding: 0.35rem 0.55rem;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $color-danger;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    background: $color-danger-soft;
+  }
+}

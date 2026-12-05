@@ -1,0 +1,4 @@
+@use '../../styles/onboarding-step' as *;
+
+@include onboarding-step-base;
+@include onboarding-radio-cards;

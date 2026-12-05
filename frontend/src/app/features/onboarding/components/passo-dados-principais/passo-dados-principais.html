@@ -1,0 +1,90 @@
+<section class="step-section" aria-labelledby="onboarding-passo1-titulo">
+  <header class="step-header">
+    <h1 id="onboarding-passo1-titulo">Dados principais</h1>
+    <p>Para começar, confirme seus dados pessoais e de contato.</p>
+  </header>
+
+  <form class="step-form" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-field">
+      <label for="onboarding-estado-civil">Estado civil</label>
+      <select
+        id="onboarding-estado-civil"
+        formControlName="estadoCivil"
+        [attr.aria-invalid]="campoInvalido('estadoCivil')"
+        [attr.aria-describedby]="campoInvalido('estadoCivil') ? 'erro-estado-civil' : null"
+      >
+        <option value="">Selecionar...</option>
+        @for (estadoCivil of estadosCivis; track estadoCivil) {
+          <option [value]="estadoCivil">{{ estadoCivil }}</option>
+        }
+      </select>
+      @if (campoInvalido('estadoCivil')) {
+        <p id="erro-estado-civil" class="field-error" role="alert">Selecione seu estado civil.</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="onboarding-celular">Celular</label>
+      <input
+        id="onboarding-celular"
+        type="tel"
+        inputmode="numeric"
+        maxlength="15"
+        autocomplete="tel-national"
+        placeholder="(00) 00000-0000"
+        formControlName="celular"
+        (input)="onCelularInput($event)"
+        [attr.aria-invalid]="campoInvalido('celular')"
+        [attr.aria-describedby]="obterErroCelular() ? 'erro-celular' : null"
+      />
+      @if (obterErroCelular(); as erroCelular) {
+        <p id="erro-celular" class="field-error" role="alert">{{ erroCelular }}</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="onboarding-uf">UF (Unidade da Federação)</label>
+      <select
+        id="onboarding-uf"
+        formControlName="uf"
+        (change)="onUfChange()"
+        [attr.aria-invalid]="campoInvalido('uf')"
+        [attr.aria-describedby]="campoInvalido('uf') ? 'erro-uf' : null"
+      >
+        <option value="">Selecionar...</option>
+        @for (uf of ufs; track uf) {
+          <option [value]="uf">{{ uf }}</option>
+        }
+      </select>
+      @if (campoInvalido('uf')) {
+        <p id="erro-uf" class="field-error" role="alert">Selecione a UF.</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="onboarding-cidade">Cidade</label>
+      <select
+        id="onboarding-cidade"
+        formControlName="cidade"
+        [attr.aria-invalid]="campoInvalido('cidade')"
+        [attr.aria-describedby]="campoInvalido('cidade') ? 'erro-cidade' : null"
+      >
+        <option value="">
+          {{ carregandoCidades() ? 'Carregando cidades...' : 'Selecionar...' }}
+        </option>
+        @for (cidade of cidadesDisponiveis(); track cidade) {
+          <option [value]="cidade">{{ cidade }}</option>
+        }
+      </select>
+      @if (campoInvalido('cidade')) {
+        <p id="erro-cidade" class="field-error" role="alert">Selecione sua cidade.</p>
+      }
+    </div>
+
+    <div class="step-actions single-action">
+      <button type="submit" class="btn-primary-pill" [disabled]="carregandoCidades()">
+        Avançar
+      </button>
+    </div>
+  </form>
+</section>

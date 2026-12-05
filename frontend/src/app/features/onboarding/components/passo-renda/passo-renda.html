@@ -1,0 +1,52 @@
+<section class="step-section" aria-labelledby="onboarding-passo2-titulo">
+  <header class="step-header">
+    <h1 id="onboarding-passo2-titulo">Sua renda</h1>
+    <p>Nos conte como você recebe sua renda para analisarmos seu perfil financeiro.</p>
+  </header>
+
+  <form class="step-form" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+    <fieldset class="radio-cards-group">
+      <legend>Como você recebe sua renda</legend>
+
+      @for (opcao of opcoesRegimeRenda; track opcao.valor) {
+        <label
+          class="radio-card"
+          [class.selected]="formulario.controls.tipoRenda.value === opcao.valor"
+        >
+          <input
+            type="radio"
+            name="tipoRenda"
+            formControlName="tipoRenda"
+            [value]="opcao.valor"
+          />
+          <span class="radio-card-content">
+            <span class="radio-card-title">{{ opcao.titulo }}</span>
+            <span class="radio-card-description">{{ opcao.descricao }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+
+    <div class="form-field">
+      <label for="onboarding-renda-mensal">Renda mensal aproximada</label>
+      <input
+        id="onboarding-renda-mensal"
+        type="text"
+        inputmode="numeric"
+        placeholder="R$ 0,00"
+        formControlName="rendaMensalTexto"
+        (input)="onRendaInput($event)"
+        [attr.aria-invalid]="rendaInvalida()"
+        [attr.aria-describedby]="obterErroRenda() ? 'erro-renda-mensal' : null"
+      />
+      @if (obterErroRenda(); as erroRenda) {
+        <p id="erro-renda-mensal" class="field-error" role="alert">{{ erroRenda }}</p>
+      }
+    </div>
+
+    <div class="step-actions">
+      <button type="button" class="btn-back" (click)="onVoltar()">Voltar</button>
+      <button type="submit" class="btn-primary-pill">Avançar</button>
+    </div>
+  </form>
+</section>

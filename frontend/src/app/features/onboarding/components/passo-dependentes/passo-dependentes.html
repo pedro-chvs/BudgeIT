@@ -1,0 +1,181 @@
+<section class="step-section" aria-labelledby="onboarding-passo3b-titulo">
+  <header class="step-header">
+    <h1 id="onboarding-passo3b-titulo">Seus dependentes</h1>
+    <p>Cadastre as pessoas ou animais que dependem de você financeiramente.</p>
+  </header>
+
+  <form
+    class="step-form"
+    [formGroup]="formulario"
+    (ngSubmit)="onSalvarDependente()"
+    novalidate
+  >
+    <fieldset class="radio-cards-group">
+      <legend>Tipo de dependente</legend>
+
+      @for (opcao of opcoesTipoDependente; track opcao.valor) {
+        <label class="radio-card" [class.selected]="tipoSelecionado() === opcao.valor">
+          <input
+            type="radio"
+            name="tipoDependente"
+            formControlName="tipoDependente"
+            [value]="opcao.valor"
+            (change)="onTipoChange(opcao.valor)"
+          />
+          <span class="radio-card-content">
+            <span class="radio-card-title">{{ opcao.titulo }}</span>
+            <span class="radio-card-description">{{ opcao.descricao }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+
+    <div class="form-field">
+      <label for="dependente-nome">Nome</label>
+      <input
+        id="dependente-nome"
+        type="text"
+        placeholder="Nome do dependente"
+        formControlName="nomeDependente"
+        [attr.aria-invalid]="campoInvalido('nomeDependente')"
+        [attr.aria-describedby]="campoInvalido('nomeDependente') ? 'erro-dep-nome' : null"
+      />
+      @if (campoInvalido('nomeDependente')) {
+        <p id="erro-dep-nome" class="field-error" role="alert">
+          Informe o nome do dependente.
+        </p>
+      }
+    </div>
+
+    @if (tipoSelecionado() === 'PESSOA') {
+      <div class="form-field">
+        <label for="dependente-parentesco">Grau de parentesco</label>
+        <select
+          id="dependente-parentesco"
+          formControlName="grauParentesco"
+          [attr.aria-invalid]="campoInvalido('grauParentesco')"
+          [attr.aria-describedby]="campoInvalido('grauParentesco') ? 'erro-dep-parentesco' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (grau of grausParentesco; track grau) {
+            <option [value]="grau">{{ grau }}</option>
+          }
+        </select>
+        @if (campoInvalido('grauParentesco')) {
+          <p id="erro-dep-parentesco" class="field-error" role="alert">
+            Selecione o grau de parentesco.
+          </p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="dependente-genero">Gênero (opcional)</label>
+        <select id="dependente-genero" formControlName="genero">
+          <option value="">Selecionar...</option>
+          @for (opcao of opcoesGenero; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.label }}</option>
+          }
+        </select>
+      </div>
+    } @else {
+      <div class="form-field">
+        <label for="dependente-tipo-animal">Tipo de animal</label>
+        <select
+          id="dependente-tipo-animal"
+          formControlName="tipoAnimal"
+          [attr.aria-invalid]="campoInvalido('tipoAnimal')"
+          [attr.aria-describedby]="campoInvalido('tipoAnimal') ? 'erro-dep-animal' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (animal of tiposAnimal; track animal) {
+            <option [value]="animal">{{ animal }}</option>
+          }
+        </select>
+        @if (campoInvalido('tipoAnimal')) {
+          <p id="erro-dep-animal" class="field-error" role="alert">
+            Selecione o tipo de animal.
+          </p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="dependente-genero-pet">Gênero (opcional)</label>
+        <select id="dependente-genero-pet" formControlName="generoPet">
+          <option value="">Selecionar...</option>
+          @for (generoPet of generosPet; track generoPet) {
+            <option [value]="generoPet">{{ generoPet }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="form-field">
+      <label for="dependente-gastos-fixos">Gastos fixos mensais</label>
+      <input
+        id="dependente-gastos-fixos"
+        type="text"
+        inputmode="numeric"
+        placeholder="R$ 0,00"
+        formControlName="gastosFixosTexto"
+        (input)="onGastosInput($event)"
+        aria-describedby="hint-dep-gastos"
+      />
+      <p id="hint-dep-gastos" class="field-hint">
+        {{
+          tipoSelecionado() === 'PESSOA'
+            ? 'Escola, plano de saúde, alimentação, etc. Valor apenas informativo.'
+            : 'Ração, veterinário, banho e tosa, etc. Valor apenas informativo.'
+        }}
+      </p>
+    </div>
+
+    <div class="save-dependente-row">
+      <button
+        type="submit"
+        class="btn-save-dependente"
+        [disabled]="formulario.invalid"
+      >
+        Salvar dependente
+      </button>
+    </div>
+  </form>
+
+  <div class="dependentes-list-wrapper" aria-live="polite">
+    @if (dependentes().length === 0) {
+      <p class="empty-state">Nenhum dependente cadastrado ainda.</p>
+    } @else {
+      <ul class="dependentes-list">
+        @for (item of dependentes(); track item.idTemporario) {
+          <li class="dependente-item">
+            <div class="dependente-info">
+              <div class="dependente-header-row">
+                <strong>{{ item.nomeDependente }}</strong>
+                <span class="dependente-badge">
+                  {{ item.tipoDependente === 'PESSOA' ? 'Pessoa' : 'Pet' }}
+                </span>
+              </div>
+              <span class="dependente-meta">{{ obterResumoDependente(item) }}</span>
+              <span class="dependente-gasto">
+                Gastos fixos: {{ formatarValor(item.gastosFixosMensais) }}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="btn-remove-item"
+              (click)="removerDependente(item.idTemporario)"
+              [attr.aria-label]="'Remover dependente ' + item.nomeDependente"
+            >
+              Remover
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="step-actions">
+    <button type="button" class="btn-back" (click)="onVoltar()">Voltar</button>
+    <button type="button" class="btn-primary-pill" (click)="onAvancar()">Avançar</button>
+  </div>
+</section>
