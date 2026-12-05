@@ -7,6 +7,7 @@ import { LoginResponse } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   Login,
+  MENSAGEM_CADASTRO_CONCLUIDO,
   MENSAGEM_ERRO_CONEXAO,
   MENSAGEM_ERRO_CONTA_PENDENTE,
   MENSAGEM_ERRO_CREDENCIAIS,
@@ -20,6 +21,8 @@ const MOCK_LOGIN_RESPONSE: LoginResponse = {
     sobrenome: 'Holanda',
     email: 'mariana@budgeit.com',
     emailVerificado: true,
+    dataNascimento: '1999-04-12',
+    genero: 'FEMININO',
     dataCadastro: '2026-01-01T00:00:00.000Z',
   },
 };
@@ -281,6 +284,29 @@ describe('Login', () => {
 
     expect(element.querySelector('.auth-error-banner')?.textContent?.trim()).toBe(
       MENSAGEM_ERRO_CONEXAO
+    );
+  });
+
+  it('deve exibir banner discreto quando cadastroConcluido=true sem interferir no erro RF14', async () => {
+    await configurarModulo({ cadastroConcluido: 'true' });
+    authServiceMock.login.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 401, statusText: 'Unauthorized' }))
+    );
+
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.auth-success-banner')?.textContent?.trim()).toBe(
+      MENSAGEM_CADASTRO_CONCLUIDO
+    );
+
+    preencherESubmeter(element, 'mariana@budgeit.com', 'erro123');
+    fixture.detectChanges();
+
+    expect(element.querySelector('.auth-success-banner')).toBeNull();
+    expect(element.querySelector('.auth-error-banner')?.textContent?.trim()).toBe(
+      MENSAGEM_ERRO_CREDENCIAIS
     );
   });
 });

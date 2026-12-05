@@ -1,0 +1,138 @@
+<app-auth-split-layout
+  labelledBy="cadastro-etapa2-heading"
+  cardNotice="Para sua proteção, confirme seus dados pessoais."
+>
+  <header class="auth-card-header">
+    <span class="auth-step-indicator">Etapa 2 de 2</span>
+    <h1 id="cadastro-etapa2-heading">Criar uma conta</h1>
+    <p class="auth-subtitle">
+      Já tem uma conta?
+      <a class="inline-link" routerLink="/login">Fazer login</a>
+    </p>
+  </header>
+
+  <form class="auth-form" [formGroup]="etapa2Form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="name-grid">
+      <div class="form-field">
+        <label for="cadastro-nome">Nome</label>
+        <input
+          id="cadastro-nome"
+          type="text"
+          formControlName="nome"
+          autocomplete="given-name"
+          [attr.aria-invalid]="campoInvalido('nome')"
+          [attr.aria-describedby]="obterErroNome() ? 'cadastro-nome-erro' : null"
+        />
+        @if (obterErroNome(); as erroNome) {
+          <p id="cadastro-nome-erro" class="field-error" role="alert">{{ erroNome }}</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="cadastro-sobrenome">Sobrenome</label>
+        <input
+          id="cadastro-sobrenome"
+          type="text"
+          formControlName="sobrenome"
+          autocomplete="family-name"
+          [attr.aria-invalid]="campoInvalido('sobrenome')"
+          [attr.aria-describedby]="obterErroSobrenome() ? 'cadastro-sobrenome-erro' : null"
+        />
+        @if (obterErroSobrenome(); as erroSobrenome) {
+          <p id="cadastro-sobrenome-erro" class="field-error" role="alert">{{ erroSobrenome }}</p>
+        }
+      </div>
+    </div>
+
+    <fieldset class="birth-fieldset" formGroupName="dataNascimento">
+      <legend>Data de nascimento</legend>
+
+      <div class="birth-grid">
+        <div class="form-field">
+          <label for="cadastro-dia">Dia</label>
+          <input
+            id="cadastro-dia"
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            placeholder="DD"
+            formControlName="dia"
+            (input)="onParteNumericaInput('dia', 2, $event)"
+            [attr.aria-invalid]="dataNascimentoInvalida()"
+            [attr.aria-describedby]="obterErroDataNascimento() ? 'cadastro-data-erro' : null"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="cadastro-mes">Mês</label>
+          <select
+            id="cadastro-mes"
+            formControlName="mes"
+            [attr.aria-invalid]="dataNascimentoInvalida()"
+            [attr.aria-describedby]="obterErroDataNascimento() ? 'cadastro-data-erro' : null"
+          >
+            <option value="">Selecionar...</option>
+            @for (mes of opcoesMes; track mes.valor) {
+              <option [value]="mes.valor">{{ mes.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="cadastro-ano">Ano</label>
+          <input
+            id="cadastro-ano"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="AAAA"
+            formControlName="ano"
+            (input)="onParteNumericaInput('ano', 4, $event)"
+            [attr.aria-invalid]="dataNascimentoInvalida()"
+            [attr.aria-describedby]="obterErroDataNascimento() ? 'cadastro-data-erro' : null"
+          />
+        </div>
+      </div>
+
+      @if (obterErroDataNascimento(); as erroData) {
+        <p id="cadastro-data-erro" class="field-error" role="alert">{{ erroData }}</p>
+      }
+    </fieldset>
+
+    <div class="form-field">
+      <label for="cadastro-genero">Gênero</label>
+      <select
+        id="cadastro-genero"
+        formControlName="genero"
+        [attr.aria-invalid]="campoInvalido('genero')"
+        [attr.aria-describedby]="obterErroGenero() ? 'cadastro-genero-erro' : null"
+      >
+        <option value="">Selecionar...</option>
+        @for (opcao of opcoesGenero; track opcao.valor) {
+          <option [value]="opcao.valor">{{ opcao.label }}</option>
+        }
+      </select>
+      @if (obterErroGenero(); as erroGenero) {
+        <p id="cadastro-genero-erro" class="field-error" role="alert">{{ erroGenero }}</p>
+      }
+    </div>
+
+    <p class="terms-note">
+      Ao clicar em Criar conta, eu concordo que li e aceito os <strong>Termos de uso</strong> e a
+      <strong>Política de privacidade</strong>.
+    </p>
+
+    @if (erroSubmissao(); as mensagemErro) {
+      <div class="auth-error-banner" role="alert" aria-live="polite">
+        {{ mensagemErro }}
+      </div>
+    }
+
+    <div class="etapa2-actions">
+      <button type="button" class="back-link-btn" (click)="voltar()">Voltar</button>
+      <button type="submit" class="btn-submit btn-create-account" [disabled]="carregando()">
+        {{ carregando() ? 'Criando conta...' : 'Criar conta' }}
+      </button>
+    </div>
+  </form>
+</app-auth-split-layout>

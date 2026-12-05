@@ -26,7 +26,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
         isApiRequest &&
-        !req.url.includes('/api/auth/login')
+        !req.url.includes('/api/auth/')
       ) {
         authService.clearSession();
         void router.navigate(['/login']);
