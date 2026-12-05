@@ -28,11 +28,7 @@ export const routes: Routes = [
         path: 'login',
         canActivate: [guestGuard],
         title: 'Entrar | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Login',
-          description: 'Autenticação de usuário com JWT (RF14).',
-        },
+        loadComponent: () => import('./features/public/login/login').then((m) => m.Login),
       },
       {
         path: 'cadastro',
