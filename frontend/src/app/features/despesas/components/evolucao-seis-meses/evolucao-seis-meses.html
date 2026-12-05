@@ -1,0 +1,86 @@
+<section class="evolucao-card" aria-label="Evolução dos últimos 6 meses">
+  <header class="evolucao-header">
+    <h2 class="card-titulo">Evolução dos últimos 6 meses</h2>
+
+    <div class="legenda" aria-hidden="true">
+      <span class="legenda-item">
+        <span class="legenda-cor legenda-cor--essencial"></span>
+        Essencial
+      </span>
+      <span class="legenda-item">
+        <span class="legenda-cor legenda-cor--nao-essencial"></span>
+        Não essencial
+      </span>
+      @if (tetoGastosGlobal() > 0) {
+        <span class="legenda-item">
+          <span class="legenda-linha"></span>
+          Teto {{ formatarMoeda(tetoGastosGlobal()) }}
+        </span>
+      }
+    </div>
+  </header>
+
+  <div class="grafico-area">
+    @if (posicaoLinhaTetoPercentual() !== null) {
+      <div
+        class="linha-teto"
+        [style.bottom.%]="posicaoLinhaTetoPercentual()"
+      >
+        <span class="linha-teto-label">Teto {{ formatarMoeda(tetoGastosGlobal()) }}</span>
+      </div>
+    }
+
+    <div class="colunas-grid" role="list" aria-label="Totais mensais dos últimos 6 meses">
+      @for (ponto of pontos(); track ponto.mesReferencia) {
+        <div
+          class="coluna-mes"
+          [class.coluna-mes--selecionado]="ponto.mesReferencia === mesSelecionado()"
+          role="listitem"
+          [attr.aria-label]="
+            ponto.rotuloCurto +
+            ': total ' +
+            formatarMoeda(ponto.totalDespesas) +
+            ', essenciais ' +
+            formatarMoeda(ponto.totalEssenciais) +
+            ', não essenciais ' +
+            formatarMoeda(ponto.totalNaoEssenciais)
+          "
+        >
+          <span
+            class="coluna-total"
+            [class.text-danger]="ponto.ultrapassaTeto"
+          >
+            {{ formatarMoeda(ponto.totalDespesas) }}
+          </span>
+
+          <div class="barra-trilha">
+            <div
+              class="barra-pilha"
+              [class.barra-pilha--alerta]="ponto.ultrapassaTeto"
+              [style.height.%]="calcularAlturaPercentual(ponto.totalDespesas)"
+              [attr.title]="
+                'Essenciais: ' +
+                formatarMoeda(ponto.totalEssenciais) +
+                ' | Não essenciais: ' +
+                formatarMoeda(ponto.totalNaoEssenciais)
+              "
+            >
+              @if (ponto.totalDespesas > 0) {
+                <div
+                  class="pilha-nao-essencial"
+                  [style.height.%]="(ponto.totalNaoEssenciais / ponto.totalDespesas) * 100"
+                ></div>
+                <div
+                  class="pilha-essencial"
+                  [style.height.%]="(ponto.totalEssenciais / ponto.totalDespesas) * 100"
+                ></div>
+              }
+            </div>
+          </div>
+
+          <span class="coluna-rotulo">{{ ponto.rotuloCurto }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>

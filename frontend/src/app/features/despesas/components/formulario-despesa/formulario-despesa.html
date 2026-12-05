@@ -1,0 +1,204 @@
+<aside class="form-card" aria-labelledby="form-despesa-titulo">
+  <header class="form-header">
+    <h2 id="form-despesa-titulo">
+      {{ despesaEmEdicao() ? 'Editar despesa' : 'Registrar despesa' }}
+    </h2>
+    @if (despesaEmEdicao()) {
+      <button type="button" class="btn-link" (click)="aoCancelarEdicao()">
+        Cancelar edição
+      </button>
+    }
+  </header>
+
+  <form [formGroup]="formulario" (ngSubmit)="aoSubmeter()" novalidate class="despesa-form">
+    <div class="campo">
+      <label for="despesa-valor">Valor</label>
+      <input
+        id="despesa-valor"
+        type="text"
+        inputmode="decimal"
+        formControlName="valorTexto"
+        placeholder="R$ 0,00"
+        [attr.aria-invalid]="campoInvalido('valorTexto')"
+      />
+      @if (campoInvalido('valorTexto')) {
+        <span class="erro-campo">Informe um valor maior que zero.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="despesa-data">Data</label>
+      <input
+        id="despesa-data"
+        type="date"
+        formControlName="dataDespesa"
+        [attr.aria-invalid]="campoInvalido('dataDespesa')"
+      />
+      @if (campoInvalido('dataDespesa')) {
+        <span class="erro-campo">Informe a data da despesa.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="despesa-categoria">Categoria</label>
+      <select
+        id="despesa-categoria"
+        formControlName="idCategoria"
+        [attr.aria-invalid]="campoInvalido('idCategoria')"
+      >
+        <option value="">Selecionar...</option>
+        @for (categoria of categorias(); track categoria.idCategoria) {
+          <option [value]="categoria.idCategoria">
+            {{ categoria.nomeCategoria }}
+          </option>
+        }
+      </select>
+      @if (campoInvalido('idCategoria')) {
+        <span class="erro-campo">Selecione uma categoria.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="despesa-vinculo">Vinculada a</label>
+      <select id="despesa-vinculo" formControlName="idDependente">
+        @for (opcao of opcoesVinculo(); track opcao.valor) {
+          <option [value]="opcao.valor">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </div>
+
+    <fieldset class="campo-fieldset">
+      <legend>Classificação (obrigatória)</legend>
+      <div class="radio-grupo">
+        <label class="radio-opcao">
+          <input type="radio" formControlName="essencial" [value]="true" />
+          <span>Essencial</span>
+        </label>
+        <label class="radio-opcao">
+          <input type="radio" formControlName="essencial" [value]="false" />
+          <span>Não essencial</span>
+        </label>
+      </div>
+      <p class="ajuda-campo">Toda despesa é essencial ou não essencial. Não há outra opção.</p>
+      @if (campoInvalido('essencial')) {
+        <span class="erro-campo">Selecione Essencial ou Não essencial.</span>
+      }
+    </fieldset>
+
+    <div class="campo">
+      <label for="despesa-observacao">Nota ou observação (obrigatória)</label>
+      <textarea
+        id="despesa-observacao"
+        rows="3"
+        formControlName="observacao"
+        placeholder="Descreva o gasto"
+        [attr.aria-invalid]="campoInvalido('observacao')"
+      ></textarea>
+      @if (campoInvalido('observacao')) {
+        <span class="erro-campo">A nota ou observação é obrigatória.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="despesa-tags">Tags (opcional)</label>
+      <div class="tag-input-row">
+        <input
+          id="despesa-tags"
+          type="text"
+          [value]="novaTagTexto()"
+          (input)="atualizarTextoNovaTag($event)"
+          (keydown)="aoPressionarTeclaTag($event)"
+          placeholder="Digite uma tag e pressione Enter"
+        />
+        <button
+          type="button"
+          class="btn-tag-add"
+          (click)="adicionarTagAtual()"
+          aria-label="Adicionar tag"
+        >
+          Adicionar
+        </button>
+      </div>
+
+      @if (tags().length > 0) {
+        <div class="tags-lista" aria-label="Tags adicionadas">
+          @for (tag of tags(); track tag) {
+            <span class="tag-chip">
+              #{{ tag }}
+              <button
+                type="button"
+                class="tag-remover"
+                (click)="removerTag(tag)"
+                [attr.aria-label]="'Remover tag ' + tag"
+              >
+                ×
+              </button>
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <div
+      class="impacto-box"
+      [class.impacto-box--alerta]="impactoTeto()?.requerConfirmacao"
+      aria-live="polite"
+    >
+      @if (impactoTeto(); as impacto) {
+        <p class="impacto-titulo">Impacto no teto em tempo real:</p>
+
+        @if (impacto.categoria; as cat) {
+          <p class="impacto-linha" [class.text-danger]="cat.disparaAlerta">
+            <strong>{{ impacto.categoriaNome }}:</strong>
+            @if (cat.teto > 0) {
+              {{ formatarMoeda(cat.totalProjetado) }} / {{ formatarMoeda(cat.teto) }}
+              ({{ cat.percentualProjetado }}%)
+              @if (cat.status === 'ULTRAPASSADO') {
+                — ultrapassa em {{ formatarMoeda(cat.valorExcedido) }}
+              } @else if (cat.status === 'ATINGIDO') {
+                — teto atingido
+              }
+            } @else {
+              sem teto definido
+            }
+          </p>
+        }
+
+        <p class="impacto-linha" [class.text-danger]="impacto.global.disparaAlerta">
+          <strong>Teto global:</strong>
+          @if (impacto.global.teto > 0) {
+            {{ formatarMoeda(impacto.global.totalProjetado) }} /
+            {{ formatarMoeda(impacto.global.teto) }} ({{ impacto.global.percentualProjetado }}%)
+            @if (impacto.global.status === 'ULTRAPASSADO') {
+              — ultrapassa em {{ formatarMoeda(impacto.global.valorExcedido) }}
+            } @else if (impacto.global.status === 'ATINGIDO') {
+              — teto atingido
+            }
+          } @else {
+            sem teto global configurado
+          }
+        </p>
+
+        @if (impacto.requerConfirmacao) {
+          <p class="impacto-aviso text-danger">
+            Ao salvar, será solicitada sua confirmação explícita.
+          </p>
+        }
+      } @else {
+        <p class="impacto-placeholder">
+          Impacto no teto: preencha o valor e a categoria para ver o resultado na hora.
+        </p>
+      }
+    </div>
+
+    <button type="submit" class="btn-primary" [disabled]="salvando()">
+      @if (salvando()) {
+        Salvando...
+      } @else if (despesaEmEdicao()) {
+        Salvar alterações
+      } @else {
+        Salvar despesa
+      }
+    </button>
+  </form>
+</aside>

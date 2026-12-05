@@ -1,0 +1,141 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.despesas-page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  max-width: 1360px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: $spacing-md;
+
+  h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    color: $color-text;
+  }
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: $color-text-muted;
+}
+
+.seletor-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  select {
+    min-width: 190px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: 0.875rem;
+    @include focus-ring;
+  }
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+
+  &--sucesso {
+    border: 1px solid $color-primary;
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+
+  &--erro {
+    border: 1px solid $color-danger;
+    background-color: $color-danger-soft;
+    color: $color-danger;
+  }
+}
+
+.btn-recarregar {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid $color-danger;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  color: $color-danger;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.banner-tetos {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  border: 1px solid $color-danger;
+  background-color: $color-danger-soft;
+  color: $color-danger;
+  font-size: 0.875rem;
+
+  ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.25rem;
+  }
+
+  li {
+    margin-top: 0.2rem;
+  }
+}
+
+.estado-carregando {
+  padding: $spacing-xl;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.despesas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: $spacing-lg;
+  align-items: start;
+}
+
+.coluna-principal {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  min-width: 0;
+}
+
+.coluna-formulario {
+  position: sticky;
+  top: $spacing-md;
+}
+
+@include respond-below(1100px) {
+  .despesas-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .coluna-formulario {
+    position: static;
+  }
+}
