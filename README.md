@@ -7,7 +7,6 @@
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
 - [Como executar](#como-executar)
-- [Fluxo de trabalho](#fluxo-de-trabalho)
 - [Equipe](#conheça-nosso-time-equipe-bugit)
 
 ---
@@ -84,52 +83,19 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 ```bash
 # Clonar o repositório
-$ git clone https://github.com/pedro-chvs/BudgeIT
+$ git clone [https://github.com/pedro-chvs/BudgeIT](https://github.com/pedro-chvs/BudgeIT)
 $ cd BudgeIT
 
 # 1. Banco de dados (na raiz do projeto)
 $ docker compose up -d
 
 # 2. Backend (em outro terminal)
-$ cd backend
-$ ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+$cd backend$ ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 
 # 3. Frontend (em outro terminal)
-$ cd frontend
-$ npm install                     # só na primeira vez
+$cd frontend$ npm install                     # só na primeira vez
 $ ng serve
 
 # Acessar
 # Backend:  http://localhost:8080
 # Frontend: http://localhost:4200
-```
-
-> O Docker sobe **somente o PostgreSQL**. O backend e o frontend rodam direto na máquina.
-
-### Configuração do banco
-
-Para desenvolvimento local, o banco usa `budgeit` como nome, usuário e senha. Para mudar, defina `DB_NAME`, `DB_USER` e `DB_PASSWORD` antes de subir o banco e o backend. O PostgreSQL usa a porta 5432: se ela já estiver ocupada na sua máquina, pare o outro serviço.
-
----
-
-## Fluxo de trabalho
-
-- Uma branch por tarefa, criada a partir da `develop` (ex.: `backend/B-01-esqueleto`, `frontend/F-03-login`)
-- Pull Request para a `develop`, revisado pelo líder da área
-- A `develop` é integrada à `main` em marcos estáveis
-- Commits pequenos e descritivos
-
----
-
-## _Conheça nosso time: Equipe BugIT_
-
-<div align="center">
-
-| Nome | Função |
-| :---: | :---: |
-| Mariana Silva de Holanda | Líder Front-End |
-| Pedro Chaves da Silva Sousa | Líder Back-End |
-| Maria Gabriele da Silva Dantas | Back-End |
-| Maria Iara de Oliveira Costa | Front-End |
-
-</div>
