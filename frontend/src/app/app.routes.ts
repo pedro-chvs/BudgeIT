@@ -99,13 +99,10 @@ export const routes: Routes = [
         redirectTo: 'inicio',
       },
       {
-        path: 'inicio',
-        title: 'Início | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Início',
-          description: 'Resumo mensal, saldo disponível, poupado e balanço essencial/não essencial.',
-        },
+      path: 'inicio',
+      title: 'Início | BudgeIT',
+      loadComponent: () =>
+        import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'despesas',
