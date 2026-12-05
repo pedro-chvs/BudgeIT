@@ -19,17 +19,40 @@ import {
 const TOKEN_STORAGE_KEY = 'budgeit_auth_token';
 const USER_STORAGE_KEY = 'budgeit_auth_user';
 const MOCK_CONTAS_STORAGE_KEY = 'budgeit_mock_contas';
+const MOCK_REDEFINICAO_STORAGE_KEY = 'budgeit_mock_redefinicao_senha';
 
 export const TAMANHO_CODIGO_ATIVACAO = 6;
 export const MAX_TENTATIVAS_CODIGO = 5;
 export const VALIDADE_CODIGO_HORAS = 24;
+export const VALIDADE_LINK_REDEFINICAO_HORAS = 1;
 export const MOCK_DEMO_EMAIL = 'demo@budgeit.com';
 export const MOCK_DEMO_SENHA = 'demo123';
 
 const VALIDADE_CODIGO_MS = VALIDADE_CODIGO_HORAS * 60 * 60 * 1000;
+const VALIDADE_LINK_REDEFINICAO_MS = VALIDADE_LINK_REDEFINICAO_HORAS * 60 * 60 * 1000;
 const MOCK_EMAIL_JA_CADASTRADO = 'existente@budgeit.com';
 const MOCK_CODIGO_ATIVACAO_INICIAL = '123456';
 const MOCK_CODIGO_ATIVACAO_REENVIADO = '654321';
+const MOCK_TOKENS_EXPIRADOS = new Set(['expirado', 'invalido']);
+
+export interface SolicitarRedefinicaoSenhaRequest {
+  email: string;
+}
+
+export interface RedefinirSenhaRequest {
+  token: string;
+  novaSenha: string;
+  confirmacaoSenha: string;
+}
+
+export interface AuthMensagemResponse {
+  mensagem: string;
+}
+
+interface MockSolicitacaoRedefinicao {
+  email: string;
+  expiraEm: number;
+}
 
 interface MockContaCadastro {
   id: string;
@@ -143,6 +166,40 @@ export class AuthService {
     );
   }
 
+  solicitarRedefinicaoSenha(
+    payload: SolicitarRedefinicaoSenhaRequest
+  ): Observable<AuthMensagemResponse> {
+    const normalizedPayload: SolicitarRedefinicaoSenhaRequest = {
+      email: payload.email.trim().toLowerCase(),
+    };
+
+    if (environment.useMocks) {
+      return this.executeMockSolicitarRedefinicao(normalizedPayload);
+    }
+
+    return this.http.post<AuthMensagemResponse>(
+      `${this.apiBaseUrl}/redefinir-senha/solicitar`,
+      normalizedPayload
+    );
+  }
+
+  redefinirSenha(payload: RedefinirSenhaRequest): Observable<AuthMensagemResponse> {
+    const normalizedPayload: RedefinirSenhaRequest = {
+      token: payload.token.trim(),
+      novaSenha: payload.novaSenha,
+      confirmacaoSenha: payload.confirmacaoSenha,
+    };
+
+    if (environment.useMocks) {
+      return this.executeMockRedefinirSenha(normalizedPayload);
+    }
+
+    return this.http.post<AuthMensagemResponse>(
+      `${this.apiBaseUrl}/redefinir-senha`,
+      normalizedPayload
+    );
+  }
+
   logout(): void {
     this.clearSession();
   }
@@ -249,6 +306,75 @@ export class AuthService {
     return of({
       token: 'mock-jwt-token-budgeit',
       usuario: conta.usuario,
+    });
+  }
+
+  private executeMockSolicitarRedefinicao(
+    payload: SolicitarRedefinicaoSenhaRequest
+  ): Observable<AuthMensagemResponse> {
+    const solicitacao: MockSolicitacaoRedefinicao = {
+      email: payload.email,
+      expiraEm: Date.now() + VALIDADE_LINK_REDEFINICAO_MS,
+    };
+    localStorage.setItem(MOCK_REDEFINICAO_STORAGE_KEY, JSON.stringify(solicitacao));
+
+    return of({
+      mensagem: 'Se o e-mail existir, enviamos o link para redefinir sua senha.',
+    });
+  }
+
+  private executeMockRedefinirSenha(
+    payload: RedefinirSenhaRequest
+  ): Observable<AuthMensagemResponse> {
+    const tokenNormalizado = payload.token.trim().toLowerCase();
+
+    if (!tokenNormalizado || MOCK_TOKENS_EXPIRADOS.has(tokenNormalizado)) {
+      return throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 410,
+            statusText: 'Gone',
+            error: {
+              code: 'LINK_EXPIRADO',
+              mensagem: 'Link inválido ou expirado.',
+            },
+          })
+      );
+    }
+
+    const raw = localStorage.getItem(MOCK_REDEFINICAO_STORAGE_KEY);
+    if (raw) {
+      try {
+        const solicitacao = JSON.parse(raw) as MockSolicitacaoRedefinicao;
+        if (Date.now() > solicitacao.expiraEm) {
+          localStorage.removeItem(MOCK_REDEFINICAO_STORAGE_KEY);
+          return throwError(
+            () =>
+              new HttpErrorResponse({
+                status: 410,
+                statusText: 'Gone',
+                error: {
+                  code: 'LINK_EXPIRADO',
+                  mensagem: 'Este link expirou (validade de 1 hora).',
+                },
+              })
+          );
+        }
+
+        const conta = this.mockContas.get(solicitacao.email);
+        if (conta) {
+          conta.senha = payload.novaSenha;
+          this.salvarMockContas();
+        }
+      } catch {
+        localStorage.removeItem(MOCK_REDEFINICAO_STORAGE_KEY);
+      }
+
+      localStorage.removeItem(MOCK_REDEFINICAO_STORAGE_KEY);
+    }
+
+    return of({
+      mensagem: 'Sua senha foi redefinida com sucesso.',
     });
   }
 

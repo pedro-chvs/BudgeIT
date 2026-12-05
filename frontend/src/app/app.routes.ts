@@ -64,19 +64,20 @@ export const routes: Routes = [
       {
         path: 'redefinir-senha',
         title: 'Mudança de senha | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Mudança de Senha',
-          description: 'Solicitação e redefinição de senha via link temporário (RF15).',
-        },
+        loadComponent: () =>
+          import('./features/public/redefinir-senha/redefinir-senha').then(
+            (m) => m.RedefinirSenha
+          ),
       },
       {
         path: 'redefinir-senha/link-expirado',
         title: 'Link expirado | BudgeIT',
-        loadComponent: loadPlaceholder,
+        loadComponent: () =>
+          import('./features/public/redefinir-senha/redefinir-senha').then(
+            (m) => m.RedefinirSenha
+          ),
         data: {
-          title: 'Link expirado',
-          description: 'Aviso de link inválido ou expirado para redefinição de senha (RF15).',
+          linkExpirado: true,
         },
       },
     ],
