@@ -1,12 +1,15 @@
 services:
-  backend:
-    build: ./backend
+  postgres:
+    image: postgres:18
+    container_name: budgeit-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-budgeit}
+      POSTGRES_USER: ${DB_USER:-budgeit}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-budgeit}
     ports:
-      - "8080:8080"
+      - "5432:5432"
+    volumes:
+      - budgeit-pgdata:/var/lib/postgresql
 
-  frontend:
-    build: ./frontend
-    ports:
-      - "4200:80"
-    depends_on:
-      - backend
+volumes:
+  budgeit-pgdata:
