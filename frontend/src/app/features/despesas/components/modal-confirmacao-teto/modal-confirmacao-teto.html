@@ -1,0 +1,114 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-teto-titulo"
+>
+  <div class="modal-card">
+    <header class="modal-header">
+      <span class="badge-alerta">Alerta de teto</span>
+      <h2 id="modal-teto-titulo">Confirmar salvamento da despesa</h2>
+      <p class="modal-descricao">
+        Esta despesa fará o limite configurado ser atingido ou ultrapassado. Confirme se deseja
+        salvar mesmo assim.
+      </p>
+    </header>
+
+    <div class="alertas-lista">
+      @if (impacto().categoria; as cat) {
+        @if (cat.disparaAlerta) {
+          <div class="alerta-bloco">
+            <strong>
+              Categoria {{ impacto().categoriaNome }}:
+              {{ cat.status === 'ULTRAPASSADO' ? 'teto ultrapassado' : 'teto atingido' }}
+            </strong>
+            <p>
+              Total projetado: <strong>{{ formatarMoeda(cat.totalProjetado) }}</strong> de
+              {{ formatarMoeda(cat.teto) }} ({{ cat.percentualProjetado }}%).
+              @if (cat.valorExcedido > 0) {
+                Excesso de <strong class="text-danger">{{ formatarMoeda(cat.valorExcedido) }}</strong>.
+              }
+            </p>
+          </div>
+        }
+      }
+
+      @if (impacto().global.disparaAlerta) {
+        <div class="alerta-bloco">
+          <strong>
+            Teto mensal global:
+            {{ impacto().global.status === 'ULTRAPASSADO' ? 'teto ultrapassado' : 'teto atingido' }}
+          </strong>
+          <p>
+            Total projetado: <strong>{{ formatarMoeda(impacto().global.totalProjetado) }}</strong>
+            de {{ formatarMoeda(impacto().global.teto) }} ({{ impacto().global.percentualProjetado }}%).
+            @if (impacto().global.valorExcedido > 0) {
+              Excesso de
+              <strong class="text-danger">{{ formatarMoeda(impacto().global.valorExcedido) }}</strong>.
+            }
+          </p>
+        </div>
+      }
+    </div>
+
+    @if (exibirProjecaoGlobal()) {
+      <section class="projecao-box" aria-label="Projeção de regularização do teto global">
+        <h3>Projeção de regularização</h3>
+        <p class="projecao-texto">
+          Escolha em quantos meses deseja compensar o valor excedido do teto global:
+        </p>
+
+        <div class="projecao-controles">
+          <label for="projecao-meses">Meses para regularizar</label>
+          <input
+            id="projecao-meses"
+            type="number"
+            [min]="mesesMin"
+            [max]="mesesMax"
+            [value]="numeroMeses()"
+            (input)="atualizarNumeroMeses($event)"
+          />
+          <div class="atalhos-meses">
+            @for (meses of opcoesMesesRapidas; track meses) {
+              <button
+                type="button"
+                class="btn-chip"
+                [class.btn-chip--ativo]="numeroMeses() === meses"
+                (click)="selecionarMesesRapido(meses)"
+              >
+                {{ meses }}m
+              </button>
+            }
+          </div>
+        </div>
+
+        <p class="projecao-resultado">
+          Corte sugerido por mês:
+          <strong>{{ formatarMoeda(projecaoGlobal().corteMensalSugerido) }}</strong>
+          ({{ formatarMoeda(projecaoGlobal().valorExcedido) }} ÷
+          {{ projecaoGlobal().numeroMeses }}
+          {{ projecaoGlobal().numeroMeses === 1 ? 'mês' : 'meses' }})
+        </p>
+      </section>
+    }
+
+    <footer class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="salvando()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="salvando()"
+        (click)="confirmar.emit()"
+      >
+        {{ salvando() ? 'Salvando...' : 'Confirmar e salvar' }}
+      </button>
+    </footer>
+  </div>
+</div>

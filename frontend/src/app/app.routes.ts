@@ -110,11 +110,7 @@ export const routes: Routes = [
       {
         path: 'despesas',
         title: 'Despesas | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Despesas',
-          description: 'Registro, extrato e filtros de despesas (RF07, RF09, RF11, RNF04).',
-        },
+        loadComponent: () => import('./features/despesas/despesas').then((m) => m.Despesas),
       },
       {
         path: 'categorias',

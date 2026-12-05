@@ -1,0 +1,96 @@
+<section class="kpis-grid" aria-label="Indicadores de despesas do mês">
+  <article
+    class="kpi-card"
+    [class.kpi-card--alerta]="tetoGlobalAtingidoOuUltrapassado()"
+  >
+    <span class="kpi-label">Total gasto no mês</span>
+    <strong
+      class="kpi-valor"
+      [class.text-danger]="tetoGlobalAtingidoOuUltrapassado()"
+    >
+      {{ formatarMoeda(balanco().totalGasto) }}
+    </strong>
+    @if (avaliacaoTetoGlobal().teto > 0) {
+      <span
+        class="kpi-meta"
+        [class.text-danger]="tetoGlobalAtingidoOuUltrapassado()"
+      >
+        @if (avaliacaoTetoGlobal().status === 'ULTRAPASSADO') {
+          Teto ultrapassado em {{ formatarMoeda(avaliacaoTetoGlobal().valorExcedido) }}
+        } @else if (avaliacaoTetoGlobal().status === 'ATINGIDO') {
+          Teto global atingido ({{ formatarMoeda(avaliacaoTetoGlobal().teto) }})
+        } @else {
+          {{ avaliacaoTetoGlobal().percentualProjetado }}% do teto ({{ formatarMoeda(avaliacaoTetoGlobal().teto) }})
+        }
+      </span>
+    }
+  </article>
+
+  <article class="kpi-card">
+    <span class="kpi-label">Essenciais</span>
+    <strong class="kpi-valor">{{ formatarMoeda(balanco().totalEssenciais) }}</strong>
+    <span class="kpi-meta">{{ balanco().percentualEssenciais }}%</span>
+  </article>
+
+  <article class="kpi-card">
+    <span class="kpi-label">Não essenciais</span>
+    <strong class="kpi-valor">{{ formatarMoeda(balanco().totalNaoEssenciais) }}</strong>
+    <span class="kpi-meta">{{ balanco().percentualNaoEssenciais }}%</span>
+  </article>
+</section>
+
+<section class="balanco-card" aria-label="Balanço do mês: essenciais x não essenciais">
+  <h2 class="card-titulo">Balanço do mês: essenciais x não essenciais</h2>
+
+  @if (balanco().totalGasto > 0) {
+    <div
+      class="balanco-barra"
+      role="img"
+      [attr.aria-label]="
+        'Essenciais ' +
+        balanco().percentualEssenciais +
+        '% e Não essenciais ' +
+        balanco().percentualNaoEssenciais +
+        '%'
+      "
+    >
+      @if (balanco().percentualEssenciais > 0) {
+        <div
+          class="barra-segmento barra-segmento--essencial"
+          [style.width.%]="balanco().percentualEssenciais"
+        >
+          @if (balanco().percentualEssenciais >= 15) {
+            <span>Essencial</span>
+          }
+        </div>
+      }
+      @if (balanco().percentualNaoEssenciais > 0) {
+        <div
+          class="barra-segmento barra-segmento--nao-essencial"
+          [style.width.%]="balanco().percentualNaoEssenciais"
+        >
+          @if (balanco().percentualNaoEssenciais >= 18) {
+            <span>Não essencial</span>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="balanco-vazio">Nenhuma despesa registrada neste mês.</div>
+  }
+
+  <div class="balanco-legenda">
+    <span>
+      <strong>Essenciais:</strong>
+      {{ formatarMoeda(balanco().totalEssenciais) }} ({{ balanco().percentualEssenciais }}%)
+    </span>
+    <span>
+      <strong>Não essenciais:</strong>
+      {{ formatarMoeda(balanco().totalNaoEssenciais) }} ({{ balanco().percentualNaoEssenciais }}%)
+    </span>
+    <span>
+      <strong>Total:</strong>
+      {{ formatarMoeda(balanco().totalGasto) }}
+    </span>
+  </div>
+</section>
