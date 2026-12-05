@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import {
+  cadastroConfirmacaoGuard,
+  cadastroEtapa2Guard,
+} from './core/guards/cadastro-fluxo.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { PrivateLayout } from './core/layout/private-layout/private-layout';
 import { PublicLayout } from './core/layout/public-layout/public-layout';
@@ -34,31 +38,28 @@ export const routes: Routes = [
         path: 'cadastro',
         canActivate: [guestGuard],
         title: 'Criar conta | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Cadastro — Etapa 1',
-          description: 'Dados iniciais do cadastro (RF13).',
-        },
+        loadComponent: () =>
+          import('./features/public/cadastro/cadastro-etapa1/cadastro-etapa1').then(
+            (m) => m.CadastroEtapa1
+          ),
       },
       {
         path: 'cadastro/confirmar-email',
-        canActivate: [guestGuard],
+        canActivate: [guestGuard, cadastroConfirmacaoGuard],
         title: 'Confirmar e-mail | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Confirmação de E-mail',
-          description: 'Validação do código de ativação de 6 dígitos (RF13).',
-        },
+        loadComponent: () =>
+          import('./features/public/cadastro/confirmar-email/confirmar-email').then(
+            (m) => m.ConfirmarEmail
+          ),
       },
       {
         path: 'cadastro/etapa-2',
-        canActivate: [guestGuard],
-        title: 'Definir senha | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Cadastro — Etapa 2',
-          description: 'Definição de senha e finalização da conta (RF13).',
-        },
+        canActivate: [guestGuard, cadastroEtapa2Guard],
+        title: 'Criar conta — Etapa 2 | BudgeIT',
+        loadComponent: () =>
+          import('./features/public/cadastro/cadastro-etapa2/cadastro-etapa2').then(
+            (m) => m.CadastroEtapa2
+          ),
       },
       {
         path: 'redefinir-senha',

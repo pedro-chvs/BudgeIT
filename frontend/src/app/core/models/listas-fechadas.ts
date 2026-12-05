@@ -1,12 +1,21 @@
-export const GENEROS_USUARIO = [
-  'Masculino',
-  'Feminino',
-  'Não-Binário',
-  'Outro',
-  'Prefiro não informar',
+export interface OpcaoGenero {
+  readonly valor: Genero;
+  readonly label: string;
+}
+
+export const OPCOES_GENERO = [
+  { valor: 'MASCULINO', label: 'Masculino' },
+  { valor: 'FEMININO', label: 'Feminino' },
+  { valor: 'NAO_BINARIO', label: 'Não-Binário' },
+  { valor: 'OUTRO', label: 'Outro' },
+  { valor: 'PREFIRO_NAO_INFORMAR', label: 'Prefiro não informar' },
 ] as const;
 
-export type GeneroUsuario = (typeof GENEROS_USUARIO)[number];
+export type Genero = (typeof OPCOES_GENERO)[number]['valor'];
+
+export const GENEROS_USUARIO = OPCOES_GENERO;
+
+export type GeneroUsuario = Genero;
 
 export const GENEROS_PET = ['Macho', 'Fêmea', 'Outro'] as const;
 

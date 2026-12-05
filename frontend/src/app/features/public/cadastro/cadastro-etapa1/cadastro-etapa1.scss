@@ -1,0 +1,5 @@
+@use 'auth-form' as *;
+
+@include auth-split-card-header;
+@include auth-form-base;
+@include auth-password-field;

@@ -5,6 +5,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthSplitLayout } from '../shared/auth-split-layout/auth-split-layout';
 
 const TAMANHO_MINIMO_SENHA = 6;
 const ROTA_POS_LOGIN_PADRAO = '/app/inicio';
@@ -14,10 +15,12 @@ export const MENSAGEM_ERRO_CONTA_PENDENTE =
   'Confirme seu e-mail e conclua o cadastro antes de entrar.';
 export const MENSAGEM_ERRO_CONEXAO =
   'Não foi possível conectar ao servidor. Tente novamente em instantes.';
+export const MENSAGEM_CADASTRO_CONCLUIDO =
+  'Conta criada com sucesso! Faça login para continuar.';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthSplitLayout],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +42,10 @@ export class Login {
   protected readonly mostrarAjuda = signal(false);
   protected readonly carregando = signal(false);
   protected readonly erroAutenticacao = signal<string | null>(null);
+  protected readonly avisoCadastroConcluido = signal(
+    this.route.snapshot.queryParamMap.get('cadastroConcluido') === 'true'
+  );
+  protected readonly mensagemCadastroConcluido = MENSAGEM_CADASTRO_CONCLUIDO;
 
   constructor() {
     this.loginForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -108,6 +115,7 @@ export class Login {
     const { email, senha, manterConectado } = this.loginForm.getRawValue();
     this.carregando.set(true);
     this.erroAutenticacao.set(null);
+    this.avisoCadastroConcluido.set(false);
 
     this.authService
       .login({ email: email.trim().toLowerCase(), senha }, manterConectado)
