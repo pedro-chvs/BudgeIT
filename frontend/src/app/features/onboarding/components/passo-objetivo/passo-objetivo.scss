@@ -1,0 +1,117 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+@use '../../styles/onboarding-step' as *;
+
+@include onboarding-step-base;
+
+.objetivos-stack {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.objetivo-block {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  &.multi-card {
+    padding: $spacing-md;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: $color-surface;
+  }
+}
+
+.objetivo-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1px solid $color-border;
+}
+
+.objetivo-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: $color-text;
+}
+
+.objetivo-card-controls {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.objetivo-principal-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $color-primary;
+  cursor: pointer;
+
+  input[type='radio'] {
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+}
+
+.btn-remove-objetivo {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $color-danger;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    background: $color-danger-soft;
+  }
+}
+
+.add-objetivo-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-add-objetivo {
+  padding: 0.3rem 0;
+  border: 0;
+  background: transparent;
+  color: $color-primary;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover:not(:disabled) {
+    color: $color-primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-back:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.onboarding-error-banner {
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed $color-danger;
+  border-radius: $radius-sm;
+  background: $color-danger-soft;
+  color: $color-danger;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

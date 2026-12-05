@@ -85,11 +85,7 @@ export const routes: Routes = [
     path: 'onboarding',
     canActivate: [authGuard],
     title: 'Completar perfil | BudgeIT',
-    loadComponent: loadPlaceholder,
-    data: {
-      title: 'Completar Perfil (4 passos)',
-      description: 'Dados principais, sua renda, seus gastos e dependentes e seu objetivo (RF16).',
-    },
+    loadComponent: () => import('./features/onboarding/onboarding').then((m) => m.Onboarding),
   },
   {
     path: 'app',

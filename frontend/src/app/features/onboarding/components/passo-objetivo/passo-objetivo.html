@@ -1,0 +1,147 @@
+<section class="step-section" aria-labelledby="onboarding-passo4-titulo">
+  <header class="step-header">
+    <h1 id="onboarding-passo4-titulo">Seu objetivo</h1>
+    <p>Escolha o que mais importa para você. Usamos essa informação para personalizar o BudgeIT.</p>
+  </header>
+
+  <form class="step-form" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+    <div class="objetivos-stack" formArrayName="objetivos">
+      @for (grupo of objetivosArray.controls; track grupo; let idx = $index) {
+        <div
+          class="objetivo-block"
+          [class.multi-card]="objetivosArray.length > 1"
+          [formGroupName]="idx"
+        >
+          @if (objetivosArray.length > 1) {
+            <div class="objetivo-card-header">
+              <span class="objetivo-card-title">Objetivo {{ idx + 1 }}</span>
+
+              <div class="objetivo-card-controls">
+                <label class="objetivo-principal-radio">
+                  <input
+                    type="radio"
+                    name="objetivoFinalOnboarding"
+                    [checked]="grupo.controls.objetivoFinal.value"
+                    (change)="definirObjetivoFinal(idx)"
+                  />
+                  <span>Objetivo final</span>
+                </label>
+
+                <button
+                  type="button"
+                  class="btn-remove-objetivo"
+                  (click)="removerObjetivo(idx)"
+                  [attr.aria-label]="'Remover objetivo ' + (idx + 1)"
+                >
+                  Remover
+                </button>
+              </div>
+            </div>
+          }
+
+          <div class="form-field">
+            <label [for]="'objetivo-categoria-' + idx">Categoria do objetivo</label>
+            <select
+              [id]="'objetivo-categoria-' + idx"
+              formControlName="categoriaObjetivo"
+              [attr.aria-invalid]="campoInvalido(idx, 'categoriaObjetivo')"
+              [attr.aria-describedby]="
+                campoInvalido(idx, 'categoriaObjetivo') ? 'erro-obj-cat-' + idx : null
+              "
+            >
+              <option value="">Selecionar...</option>
+              @for (categoria of categoriasObjetivo; track categoria) {
+                <option [value]="categoria">{{ categoria }}</option>
+              }
+            </select>
+            @if (campoInvalido(idx, 'categoriaObjetivo')) {
+              <p [id]="'erro-obj-cat-' + idx" class="field-error" role="alert">
+                Selecione uma categoria de objetivo.
+              </p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label [for]="'objetivo-motivo-' + idx">Nome ou motivo do objetivo (opcional)</label>
+            <input
+              [id]="'objetivo-motivo-' + idx"
+              type="text"
+              placeholder="Ex.: Reserva de emergência, comprar um carro..."
+              formControlName="motivo"
+            />
+          </div>
+
+          <div class="form-field">
+            <label [for]="'objetivo-valor-' + idx">Valor objetivado</label>
+            <input
+              [id]="'objetivo-valor-' + idx"
+              type="text"
+              inputmode="numeric"
+              placeholder="R$ 0,00"
+              formControlName="valorObjetivoTexto"
+              (input)="onValorObjetivoInput(idx, $event)"
+              [attr.aria-invalid]="campoInvalido(idx, 'valorObjetivoTexto')"
+              [attr.aria-describedby]="
+                obterErroValor(idx) ? 'erro-obj-valor-' + idx : 'hint-obj-valor-' + idx
+              "
+            />
+            <p [id]="'hint-obj-valor-' + idx" class="field-hint">
+              Quanto você quer alcançar com este objetivo.
+            </p>
+            @if (obterErroValor(idx); as erroValor) {
+              <p [id]="'erro-obj-valor-' + idx" class="field-error" role="alert">
+                {{ erroValor }}
+              </p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label [for]="'objetivo-prazo-' + idx">Prazo para alcançar</label>
+            <select
+              [id]="'objetivo-prazo-' + idx"
+              formControlName="prazo"
+              [attr.aria-invalid]="campoInvalido(idx, 'prazo')"
+              [attr.aria-describedby]="campoInvalido(idx, 'prazo') ? 'erro-obj-prazo-' + idx : null"
+            >
+              <option value="">Selecionar...</option>
+              @for (opcaoPrazo of prazosObjetivo; track opcaoPrazo.codigo) {
+                <option [value]="opcaoPrazo.codigo">{{ opcaoPrazo.label }}</option>
+              }
+            </select>
+            @if (campoInvalido(idx, 'prazo')) {
+              <p [id]="'erro-obj-prazo-' + idx" class="field-error" role="alert">
+                Selecione o prazo para alcançar o objetivo.
+              </p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="add-objetivo-row">
+      <button
+        type="button"
+        class="btn-add-objetivo"
+        (click)="adicionarOutroObjetivo()"
+        [disabled]="enviando()"
+      >
+        + Adicionar outro objetivo
+      </button>
+    </div>
+
+    @if (erroSubmissao(); as mensagemErro) {
+      <div class="onboarding-error-banner" role="alert" aria-live="polite">
+        {{ mensagemErro }}
+      </div>
+    }
+
+    <div class="step-actions">
+      <button type="button" class="btn-back" (click)="onVoltar()" [disabled]="enviando()">
+        Voltar
+      </button>
+      <button type="submit" class="btn-primary-pill" [disabled]="enviando()">
+        {{ enviando() ? 'Concluindo...' : 'Concluir' }}
+      </button>
+    </div>
+  </form>
+</section>
