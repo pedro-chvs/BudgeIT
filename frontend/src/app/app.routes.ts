@@ -139,11 +139,7 @@ export const routes: Routes = [
       {
         path: 'rendas',
         title: 'Rendas | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Rendas',
-          description: 'Lançamento e acompanhamento de rendas do mês (RD04).',
-        },
+        loadComponent: () => import('./features/rendas/rendas').then((m) => m.Rendas),
       },
       {
         path: 'configuracoes',
