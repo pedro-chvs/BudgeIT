@@ -5,63 +5,67 @@ import java.util.UUID;
 
 public class Usuario {
 
-    private UUID id;
-    private String nome;
-    private String sobrenome;
-    private String email;
+    private UUID idUsuario;
+    private String nomeUsuario;
+    private String sobrenomeUsuario;
+    private String emailUsuario;
     private String senha;
     private boolean emailVerificado;
-    private LocalDateTime dataCadastro;
+    private LocalDateTime dataDeCadastroDoUsuario;
 
     
 
-    public Usuario(UUID id, String nome, String sobrenome, String email, String senha, boolean emailVerificado,
-            LocalDateTime dataCadastro) {
+    public Usuario(UUID idUsuario, String nomeUsuario, String sobrenomeUsuario, String emailUsuario, String senha, boolean emailVerificado,
+            LocalDateTime dataDeCadastroDoUsuario) {
 
-        this.id = id;
-        this.nome = nome;
-        this.sobrenome = sobrenome;
-        this.email = email;
+        this.idUsuario = idUsuario;
+        this.nomeUsuario = nomeUsuario;
+        this.sobrenomeUsuario = sobrenomeUsuario;
+        this.emailUsuario = emailUsuario;
         this.senha = senha;
         this.emailVerificado = emailVerificado;
-        this.dataCadastro = dataCadastro;
+        this.dataDeCadastroDoUsuario = dataDeCadastroDoUsuario;
 
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getidUsuario() {
+        return idUsuario;
     }
 
-    //sem set porque id é imutável
+    //sem set porque idUsuario é imutável
 
     public String getNome() {
-        return nome;
+        return nomeUsuario;
     }
 
    //fazer um metodo especifico pra alterar nome
 
-    public String getSobrenome() {
-        return sobrenome;
+    public String getSobrenomeUsuario() {
+        return sobrenomeUsuario;
     }
 
-    //mesmo caso de nome
+    //mesmo caso de nomeUsuario
 
 
     //senha é um caso especifico porque precisa ser evitado exposicao desnecessária
-    public String getEmail() {
-        return email;
+    
+    public String getEmailUsuario() {
+        return emailUsuario;
     }
 
-   //pra alterar email tem que validar antes
+   //pra alterar email tem que validar Usuario antes
 
     public boolean isEmailVerificado() {
         return emailVerificado;
     }
 
+    //nao pode se ter um setter de emailverificado ainda porque precisa de validação
 
-    public LocalDateTime getDataCadastro() {
-        return dataCadastro;
+    public LocalDateTime getDataDeCadastroDoUsuario() {
+        return dataDeCadastroDoUsuario;
     }
+
+    //nao faz sentido alterar a data de criacao do usuario
 
 }   
 
