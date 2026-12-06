@@ -1,0 +1,86 @@
+<section class="confirm-page" aria-labelledby="confirmar-email-heading">
+  <div class="confirm-stage">
+    <span class="confirm-brand">BudgeIT</span>
+
+    <div class="confirm-card">
+      <h1 id="confirmar-email-heading">Confirme seu e-mail</h1>
+
+      <p class="confirm-instructions">
+        Um e-mail foi enviado para <strong>{{ email() }}</strong> contendo o código de ativação da
+        sua conta. Caso não tenha recebido o e-mail,
+        <button
+          type="button"
+          class="resend-inline-btn"
+          (click)="reenviarCodigo()"
+          [disabled]="!podeReenviar()"
+        >
+          @if (reenviando()) {
+            reenviando...
+          } @else if (segundosCooldown() > 0) {
+            aguarde {{ segundosCooldown() }}s para reenviar
+          } @else {
+            clique aqui para reenviar
+          }
+        </button>
+        ou entre em contato pelo e-mail
+        <a class="inline-link" href="mailto:contato@budgeit.com.br">contato&#64;budgeit.com.br</a>.
+      </p>
+
+      <form class="auth-form" [formGroup]="confirmacaoForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-field">
+          <label for="codigo-ativacao">Código de ativação</label>
+          <input
+            id="codigo-ativacao"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [attr.maxlength]="tamanhoCodigo"
+            formControlName="codigo"
+            placeholder="Digite o código de 6 dígitos"
+            (input)="onCodigoInput($event)"
+            [attr.aria-invalid]="campoCodigoInvalido()"
+            [attr.aria-describedby]="obterErroCodigo() ? 'codigo-ativacao-erro' : null"
+          />
+          @if (obterErroCodigo(); as erroCodigo) {
+            <p id="codigo-ativacao-erro" class="field-error" role="alert">{{ erroCodigo }}</p>
+          }
+        </div>
+
+        @if (mensagemSucesso(); as sucesso) {
+          <div class="auth-success-banner" role="status" aria-live="polite">
+            {{ sucesso }}
+          </div>
+        }
+
+        @if (mensagemErro(); as erro) {
+          <div class="auth-error-banner" role="alert" aria-live="polite">
+            {{ erro }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="btn-submit btn-pill"
+          [disabled]="carregando() || confirmacaoForm.invalid"
+        >
+          {{ carregando() ? 'Validando...' : 'Continuar' }}
+        </button>
+      </form>
+
+      <p class="terms-note confirm-terms">
+        Ao se cadastrar você declara estar de acordo com nossos <strong>Termos de Uso</strong> e
+        <strong>Política de Privacidade</strong>.
+      </p>
+
+      <button type="button" class="back-link-btn" (click)="voltar()">Voltar</button>
+    </div>
+  </div>
+
+  <footer class="confirm-footer">
+    <span>© 2026 BudgeIT</span>
+    <span class="footer-links">
+      <span>Termos de uso</span>
+      <span>Privacidade</span>
+    </span>
+  </footer>
+</section>

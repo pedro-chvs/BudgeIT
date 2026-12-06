@@ -1,0 +1,100 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'auth-form' as *;
+
+@include auth-split-card-header;
+@include auth-form-base;
+@include auth-password-field;
+
+.login-success-banner {
+  margin-bottom: $spacing-md;
+}
+
+.btn-secondary {
+  display: block;
+  width: 100%;
+  padding: 0.75rem $spacing-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  @include focus-ring;
+
+  &:hover {
+    background: $color-surface-muted;
+    border-color: $color-primary;
+  }
+}
+
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  font-size: 0.85rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: $color-text-muted;
+  cursor: pointer;
+
+  input {
+    accent-color: $color-primary;
+  }
+}
+
+.login-divider {
+  position: relative;
+  margin: $spacing-lg 0;
+  text-align: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: $color-border;
+  }
+
+  span {
+    position: relative;
+    padding: 0 $spacing-sm;
+    background: $color-surface;
+    color: $color-text-muted;
+    font-size: 0.825rem;
+  }
+}
+
+.login-help {
+  margin-top: $spacing-md;
+  text-align: center;
+}
+
+.help-toggle-btn {
+  border: 0;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: 0.825rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.help-panel {
+  margin-top: $spacing-sm;
+  padding: 0.75rem;
+  border-radius: $radius-sm;
+  background: $color-surface-muted;
+  color: $color-text-muted;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+
+  p {
+    margin: 0 0 0.4rem;
+  }
+}

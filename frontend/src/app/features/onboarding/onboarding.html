@@ -1,0 +1,88 @@
+<div class="onboarding-shell">
+  <header class="onboarding-topbar">
+    <span class="topbar-spacer" aria-hidden="true"></span>
+    <span class="onboarding-brand">BudgeIT</span>
+    <button
+      type="button"
+      class="btn-close-onboarding"
+      (click)="sairOnboarding()"
+      aria-label="Sair do preenchimento do perfil e ir para o início"
+      title="Pular para o início"
+    >
+      &times;
+    </button>
+  </header>
+
+  <nav
+    class="onboarding-stepper"
+    [attr.aria-label]="'Progresso do perfil inicial: passo ' + etapaIndicadorAtual() + ' de 4'"
+  >
+    <ol class="stepper-track">
+      @for (etapa of etapasIndicador; track etapa; let ultima = $last) {
+        <li
+          class="stepper-item"
+          [class.completed]="etapa < etapaIndicadorAtual()"
+          [class.active]="etapa === etapaIndicadorAtual()"
+          [attr.aria-current]="etapa === etapaIndicadorAtual() ? 'step' : null"
+        >
+          <span class="stepper-dot" aria-hidden="true"></span>
+          <span class="sr-only">Passo {{ etapa }} de 4</span>
+          @if (!ultima) {
+            <span
+              class="stepper-line"
+              [class.filled]="etapa < etapaIndicadorAtual()"
+              aria-hidden="true"
+            ></span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <main class="onboarding-main">
+    <div class="onboarding-content">
+      @switch (passoAtual()) {
+        @case ('dados-principais') {
+          <app-passo-dados-principais
+            [dadosIniciais]="dadosPrincipais()"
+            (avancar)="onAvancarDadosPrincipais($event)"
+          />
+        }
+
+        @case ('renda') {
+          <app-passo-renda
+            [dadosIniciais]="renda()"
+            (voltar)="onVoltarDeRenda($event)"
+            (avancar)="onAvancarRenda($event)"
+          />
+        }
+
+        @case ('gastos') {
+          <app-passo-gastos
+            [dadosIniciais]="gastos()"
+            (voltar)="onVoltarDeGastos($event)"
+            (avancar)="onAvancarGastos($event)"
+          />
+        }
+
+        @case ('dependentes') {
+          <app-passo-dependentes
+            [dependentesIniciais]="dependentes()"
+            (voltar)="onVoltarDeDependentes($event)"
+            (avancar)="onAvancarDependentes($event)"
+          />
+        }
+
+        @case ('objetivo') {
+          <app-passo-objetivo
+            [objetivosIniciais]="objetivos()"
+            [enviando]="enviando()"
+            [erroSubmissao]="erroSubmissao()"
+            (voltar)="onVoltarDeObjetivo($event)"
+            (concluir)="onConcluirOnboarding($event)"
+          />
+        }
+      }
+    </div>
+  </main>
+</div>

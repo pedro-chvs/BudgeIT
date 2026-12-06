@@ -1,0 +1,34 @@
+<section class="auth-split-page" [attr.aria-labelledby]="labelledBy()">
+  <div class="auth-split-container">
+    <aside class="auth-split-hero" aria-label="Apresentação do BudgeIT">
+      <div class="auth-split-hero-content">
+        <span class="auth-brand-badge">BudgeIT</span>
+        <h2>BudgeIT - O controle do seu dinheiro começa aqui!</h2>
+        <p>Faça login ou crie uma conta</p>
+      </div>
+    </aside>
+
+    <div class="auth-split-card-wrapper">
+      <div class="auth-split-card">
+        @if (cardNotice(); as aviso) {
+          <div class="auth-split-notice">
+            <span class="auth-notice-icon" aria-hidden="true">i</span>
+            <span>{{ aviso }}</span>
+          </div>
+        }
+
+        <div class="auth-split-card-body">
+          <ng-content />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="auth-split-footer">
+    <span>© 2026 BudgeIT</span>
+    <span class="footer-links">
+      <span>Termos de uso</span>
+      <span>Privacidade</span>
+    </span>
+  </footer>
+</section>

@@ -1,0 +1,252 @@
+<section class="redefinir-page" aria-labelledby="redefinir-heading">
+  <div class="redefinir-container">
+    <aside class="redefinir-hero" aria-label="Recuperação de acesso do BudgeIT">
+      <div class="redefinir-hero-content">
+        <span class="redefinir-brand-badge">BudgeIT</span>
+        <h2>BudgeIT - O controle do seu dinheiro começa aqui!</h2>
+        <p>Recupere o acesso à sua conta com segurança</p>
+      </div>
+    </aside>
+
+    <div class="redefinir-card-wrapper">
+      <div class="redefinir-card">
+        @switch (etapa()) {
+          @case ('solicitar') {
+            <header class="redefinir-card-header">
+              <h1 id="redefinir-heading">Redefinir senha</h1>
+              <p class="redefinir-subtitle">
+                Informe o e-mail cadastrado para receber um link de redefinição válido por 1 hora.
+              </p>
+            </header>
+
+            <form
+              class="redefinir-form"
+              [formGroup]="solicitarForm"
+              (ngSubmit)="onSolicitarRedefinicao()"
+              novalidate
+            >
+              <div class="form-field">
+                <label for="redefinir-email">E-mail</label>
+                <input
+                  id="redefinir-email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="Digite seu e-mail"
+                  autocomplete="email"
+                  [attr.aria-invalid]="emailInvalido()"
+                  [attr.aria-describedby]="obterErroEmail() ? 'redefinir-email-erro' : null"
+                />
+                @if (obterErroEmail(); as erroEmail) {
+                  <p id="redefinir-email-erro" class="field-error" role="alert">{{ erroEmail }}</p>
+                }
+              </div>
+
+              @if (erroMensagem(); as mensagemErro) {
+                <div class="auth-error-banner" role="alert" aria-live="polite">
+                  {{ mensagemErro }}
+                </div>
+              }
+
+              <button type="submit" class="btn-submit" [disabled]="carregando()">
+                {{ carregando() ? 'Enviando...' : 'Enviar link de redefinição' }}
+              </button>
+            </form>
+
+            <div class="redefinir-divider" aria-hidden="true">
+              <span>Ou</span>
+            </div>
+
+            @if (usuarioLogado()) {
+              <a class="btn-secondary" routerLink="/app/configuracoes">Voltar para configurações</a>
+            } @else {
+              <a class="btn-secondary" routerLink="/login">Voltar para o login</a>
+            }
+          }
+
+          @case ('email-enviado') {
+            <header class="redefinir-card-header">
+              <h1 id="redefinir-heading">Verifique seu e-mail</h1>
+              <p class="redefinir-subtitle">
+                Se o e-mail existir, enviamos o link para você redefinir sua senha.
+              </p>
+            </header>
+
+            <div class="auth-success-banner" role="status" aria-live="polite">
+              Verifique sua caixa de entrada e a pasta de spam. O link enviado é válido por
+              <strong>1 hora</strong>.
+            </div>
+
+            <div class="step-actions">
+              @if (usuarioLogado()) {
+                <a class="btn-submit btn-link" routerLink="/app/configuracoes">
+                  Voltar para configurações
+                </a>
+              } @else {
+                <a class="btn-submit btn-link" routerLink="/login">Voltar para o login</a>
+              }
+              <button type="button" class="btn-secondary" (click)="voltarParaSolicitacao()">
+                Solicitar novamente
+              </button>
+            </div>
+
+            @if (modoMock) {
+              <div class="mock-helper">
+                <p>Ambiente de demonstração ativo (mock):</p>
+                <div class="mock-actions">
+                  <button type="button" class="inline-action-btn" (click)="simularLinkValido()">
+                    Simular link válido
+                  </button>
+                  <button type="button" class="inline-action-btn" (click)="simularLinkExpirado()">
+                    Simular link expirado
+                  </button>
+                </div>
+              </div>
+            }
+          }
+
+          @case ('nova-senha') {
+            <header class="redefinir-card-header">
+              <h1 id="redefinir-heading">Criar nova senha</h1>
+              <p class="redefinir-subtitle">
+                Escolha uma nova senha com pelo menos 6 caracteres para acessar sua conta.
+              </p>
+            </header>
+
+            <form
+              class="redefinir-form"
+              [formGroup]="novaSenhaForm"
+              (ngSubmit)="onRedefinirSenha()"
+              novalidate
+            >
+              <div class="form-field">
+                <label for="redefinir-nova-senha">Nova senha</label>
+                <div class="password-input-wrapper" [class.has-error]="novaSenhaInvalida()">
+                  <input
+                    id="redefinir-nova-senha"
+                    [type]="mostrarNovaSenha() ? 'text' : 'password'"
+                    formControlName="novaSenha"
+                    placeholder="Digite sua nova senha"
+                    autocomplete="new-password"
+                    [attr.aria-invalid]="novaSenhaInvalida()"
+                    [attr.aria-describedby]="
+                      obterErroNovaSenha() ? 'redefinir-nova-senha-erro' : null
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password-btn"
+                    (click)="alternarVisibilidadeNovaSenha()"
+                    [attr.aria-pressed]="mostrarNovaSenha()"
+                  >
+                    {{ mostrarNovaSenha() ? 'Ocultar' : 'Mostrar' }}
+                  </button>
+                </div>
+                @if (obterErroNovaSenha(); as erroNovaSenha) {
+                  <p id="redefinir-nova-senha-erro" class="field-error" role="alert">
+                    {{ erroNovaSenha }}
+                  </p>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="redefinir-confirmar-senha">Confirmar nova senha</label>
+                <div class="password-input-wrapper" [class.has-error]="confirmacaoSenhaInvalida()">
+                  <input
+                    id="redefinir-confirmar-senha"
+                    [type]="mostrarConfirmacaoSenha() ? 'text' : 'password'"
+                    formControlName="confirmacaoSenha"
+                    placeholder="Repita sua nova senha"
+                    autocomplete="new-password"
+                    [attr.aria-invalid]="confirmacaoSenhaInvalida()"
+                    [attr.aria-describedby]="
+                      obterErroConfirmacaoSenha() ? 'redefinir-confirmar-senha-erro' : null
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password-btn"
+                    (click)="alternarVisibilidadeConfirmacaoSenha()"
+                    [attr.aria-pressed]="mostrarConfirmacaoSenha()"
+                  >
+                    {{ mostrarConfirmacaoSenha() ? 'Ocultar' : 'Mostrar' }}
+                  </button>
+                </div>
+                @if (obterErroConfirmacaoSenha(); as erroConfirmacao) {
+                  <p id="redefinir-confirmar-senha-erro" class="field-error" role="alert">
+                    {{ erroConfirmacao }}
+                  </p>
+                }
+              </div>
+
+              @if (erroMensagem(); as mensagemErro) {
+                <div class="auth-error-banner" role="alert" aria-live="polite">
+                  {{ mensagemErro }}
+                </div>
+              }
+
+              <button type="submit" class="btn-submit" [disabled]="carregando()">
+                {{ carregando() ? 'Salvando...' : 'Salvar nova senha' }}
+              </button>
+            </form>
+
+            <div class="redefinir-help">
+              <button type="button" class="inline-action-btn" (click)="voltarParaSolicitacao()">
+                Solicitar um novo link de redefinição
+              </button>
+            </div>
+          }
+
+          @case ('link-expirado') {
+            <header class="redefinir-card-header">
+              <h1 id="redefinir-heading">Link expirado</h1>
+              <p class="redefinir-subtitle">
+                Este link de redefinição é inválido, já foi utilizado ou ultrapassou o limite de 1
+                hora.
+              </p>
+            </header>
+
+            <div class="auth-error-banner auth-banner-spaced" role="alert" aria-live="polite">
+              Por segurança, solicite um novo link para criar sua nova senha.
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="btn-submit" (click)="voltarParaSolicitacao()">
+                Solicitar novo link
+              </button>
+              @if (usuarioLogado()) {
+                <a class="btn-secondary" routerLink="/app/configuracoes">Voltar para configurações</a>
+              } @else {
+                <a class="btn-secondary" routerLink="/login">Voltar para o login</a>
+              }
+            </div>
+          }
+
+          @case ('sucesso') {
+            <header class="redefinir-card-header">
+              <h1 id="redefinir-heading">Senha redefinida!</h1>
+              <p class="redefinir-subtitle">
+                Sua nova senha foi salva com sucesso. Você já pode acessar o BudgeIT.
+              </p>
+            </header>
+
+            <div class="auth-success-banner" role="status" aria-live="polite">
+              Utilize seu e-mail e a nova senha cadastrada para entrar na sua conta.
+            </div>
+
+            <div class="step-actions">
+              <a class="btn-submit btn-link" routerLink="/login">Ir para o login</a>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <footer class="redefinir-footer">
+    <span>© 2026 BudgeIT</span>
+    <span class="footer-links">
+      <span>Termos de uso</span>
+      <span>Privacidade</span>
+    </span>
+  </footer>
+</section>

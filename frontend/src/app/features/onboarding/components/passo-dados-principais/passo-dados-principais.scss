@@ -1,0 +1,7 @@
+@use '../../styles/onboarding-step' as *;
+
+@include onboarding-step-base;
+
+.step-actions.single-action {
+  justify-content: flex-end;
+}
