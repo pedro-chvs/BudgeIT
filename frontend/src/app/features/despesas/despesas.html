@@ -1,0 +1,124 @@
+<div class="despesas-page">
+  <header class="page-header">
+    <div>
+      <h1>Despesas</h1>
+      <p class="subtitulo">Registre e acompanhe tudo que você gastou</p>
+    </div>
+
+    <div class="seletor-mes">
+      <label for="mes-cabecalho">Mês</label>
+      <select
+        id="mes-cabecalho"
+        [value]="filtro().mesReferencia"
+        (change)="atualizarMesCabecalho($event)"
+      >
+        @for (mes of opcoesMeses(); track mes.valor) {
+          <option [value]="mes.valor">{{ mes.rotulo }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (erroCarregamento(); as erro) {
+    <div class="banner banner--erro" role="alert">
+      <span>{{ erro }}</span>
+      <button type="button" class="btn-recarregar" (click)="carregarDados()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (carregando()) {
+    <div class="estado-carregando" role="status">Carregando despesas...</div>
+  } @else {
+    @if (mensagemFeedback(); as feedback) {
+      <div class="banner banner--sucesso" role="status">{{ feedback }}</div>
+    }
+
+    @if (erroOperacao(); as erroOp) {
+      <div class="banner banner--erro" role="alert">{{ erroOp }}</div>
+    }
+
+    @if (alertasTetoAtivos().length > 0) {
+      <section class="banner-tetos" role="alert" aria-label="Alertas de teto do mês">
+        <strong>Atenção aos limites do mês:</strong>
+        <ul>
+          @for (alerta of alertasTetoAtivos(); track alerta.titulo) {
+            <li>
+              <strong>{{ alerta.titulo }}</strong>:
+              {{ formatarMoeda(alerta.totalGasto) }} de {{ formatarMoeda(alerta.teto) }}
+              @if (alerta.status === 'ULTRAPASSADO') {
+                — ultrapassado em {{ formatarMoeda(alerta.valorExcedido) }}
+              } @else {
+                — teto atingido
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="despesas-layout">
+      <div class="coluna-principal">
+        <app-resumo-despesas
+          [balanco]="balancoMensal()"
+          [tetoGastosGlobal]="tetoGastosGlobal()"
+        />
+
+        <app-evolucao-seis-meses
+          [pontos]="evolucaoSeisMeses()"
+          [tetoGastosGlobal]="tetoGastosGlobal()"
+          [mesSelecionado]="filtro().mesReferencia"
+        />
+
+        <app-extrato-despesas
+          [despesasFiltradas]="despesasFiltradas()"
+          [filtro]="filtro()"
+          [opcoesMeses]="opcoesMeses()"
+          [opcoesVinculoFiltro]="opcoesVinculoFiltro()"
+          [categorias]="categorias()"
+          [tagsDisponiveis]="tagsDisponiveis()"
+          [nomesCategorias]="nomesCategorias()"
+          [nomesVinculos]="nomesVinculos()"
+          [nomeUsuarioAtual]="nomeUsuarioAtual()"
+          [idDespesaEmEdicao]="despesaEmEdicao()?.idDespesa ?? null"
+          (filtroAlterado)="aoAlterarFiltro($event)"
+          (limparFiltros)="aoLimparFiltros()"
+          (editarDespesa)="iniciarEdicao($event)"
+          (excluirDespesa)="solicitarExclusao($event)"
+        />
+      </div>
+
+      <div class="coluna-formulario">
+        <app-formulario-despesa
+          [categorias]="categorias()"
+          [opcoesVinculo]="opcoesVinculoFormulario()"
+          [despesaEmEdicao]="despesaEmEdicao()"
+          [impactoTeto]="impactoTetoTempoReal()"
+          [salvando]="salvando()"
+          [versaoReset]="versaoResetFormulario()"
+          (rascunhoAlterado)="aoAlterarRascunho($event)"
+          (submeter)="aoSubmeterFormulario($event)"
+          (cancelarEdicao)="cancelarEdicao()"
+        />
+      </div>
+    </div>
+  }
+</div>
+
+@if (submissaoPendenteTeto(); as pendente) {
+  <app-modal-confirmacao-teto
+    [impacto]="pendente.impactoTeto"
+    [salvando]="salvando()"
+    (confirmar)="confirmarSalvamentoComAlerta()"
+    (cancelar)="cancelarConfirmacaoTeto()"
+  />
+}
+
+@if (despesaParaExcluir(); as despesaAlvo) {
+  <app-modal-confirmacao-exclusao
+    [despesa]="despesaAlvo"
+    [nomeCategoria]="nomesCategorias()[despesaAlvo.idCategoria] ?? ''"
+    [excluindo]="excluindo()"
+    (confirmar)="confirmarExclusao()"
+    (cancelar)="cancelarExclusao()"
+  />
+}

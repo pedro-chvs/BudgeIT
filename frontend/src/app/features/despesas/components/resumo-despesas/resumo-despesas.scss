@@ -1,0 +1,117 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.kpi-card,
+.balanco-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+
+  &--alerta {
+    border-color: $color-danger;
+    background-color: $color-danger-soft;
+  }
+}
+
+.kpi-label {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}
+
+.kpi-valor {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: $color-text;
+}
+
+.kpi-meta {
+  font-size: 0.8125rem;
+  color: $color-text-muted;
+}
+
+.card-titulo {
+  margin: 0 0 $spacing-md;
+  font-size: 1rem;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.balanco-barra {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  border-radius: $radius-sm;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  background-color: $color-surface-muted;
+}
+
+.barra-segmento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.2s ease;
+
+  &--essencial {
+    background-color: $color-primary;
+    color: $color-text-inverse;
+  }
+
+  &--nao-essencial {
+    background-color: #d7e2dd;
+    color: $color-text;
+  }
+}
+
+.balanco-vazio {
+  padding: 0.75rem;
+  border-radius: $radius-sm;
+  background-color: $color-surface-muted;
+  color: $color-text-muted;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.balanco-legenda {
+  margin-top: $spacing-sm;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  font-size: 0.8125rem;
+  color: $color-text-muted;
+
+  strong {
+    color: $color-text;
+  }
+}
+
+@include respond-below(768px) {
+  .kpis-grid {
+    grid-template-columns: 1fr;
+  }
+}
