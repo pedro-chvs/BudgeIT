@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import org.aspectj.apache.bcel.generic.RET;
-
 public class Despesa {
 
     private UUID idDespesa;
