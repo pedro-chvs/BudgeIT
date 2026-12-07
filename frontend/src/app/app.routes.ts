@@ -21,12 +21,9 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Home Deslogada',
-          description: 'Apresentação pública do BudgeIT (PRJ3).',
-        },
+        title: 'BudgeIT — Seu dinheiro sob controle',
+        loadComponent: () =>
+          import('./features/public/landing-page/landing-page').then((m) => m.LandingPage),
       },
       {
         path: 'login',
