@@ -1,12 +1,18 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { PRAZOS_OBJETIVO, PrazoObjetivo, ResumoMensal } from '../../../core/models';
 import {
-  CategoriaObjetivoEnum,
+  CategoriaObjetivo,
+  normalizarCategoriaObjetivo as normalizarCategoriaObjetivoCore,
+  Objetivo,
+  obterLabelCategoriaObjetivo as obterLabelCategoriaObjetivoCore,
+  OPCOES_CATEGORIA_OBJETIVO,
+  PRAZOS_OBJETIVO,
+  PrazoObjetivo,
+  ResumoMensal,
+} from '../../../core/models';
+import {
   InfoPrazoObjetivo,
   ObjetivoApiDto,
   ObjetivoExibicao,
-  ObjetivoRegistro,
-  OPCOES_CATEGORIA_OBJETIVO,
   ResumoPoupanca,
 } from '../models/objetivos-feature.model';
 
@@ -25,21 +31,6 @@ const FORMATADOR_MOEDA_BRL = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-
-const MAPA_LABEL_POR_CODIGO: Readonly<Record<CategoriaObjetivoEnum, string>> =
-  OPCOES_CATEGORIA_OBJETIVO.reduce(
-    (acc, item) => ({ ...acc, [item.codigo]: item.label }),
-    {} as Record<CategoriaObjetivoEnum, string>
-  );
-
-function normalizarTextoComparacao(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-}
 
 export function arredondarMoeda(valor: number): number {
   if (!Number.isFinite(valor)) {
@@ -91,23 +82,12 @@ export function valorMonetarioPositivoValidator(): ValidatorFn {
 
 export function normalizarCategoriaObjetivo(
   valor: string | null | undefined
-): CategoriaObjetivoEnum {
-  if (!valor || valor.trim().length === 0) {
-    return 'SEGURANCA_E_DIVIDAS';
-  }
-
-  const chaveNormalizada = normalizarTextoComparacao(valor);
-  const encontrada = OPCOES_CATEGORIA_OBJETIVO.find(
-    (opcao) =>
-      opcao.codigo === chaveNormalizada ||
-      normalizarTextoComparacao(opcao.label) === chaveNormalizada
-  );
-
-  return encontrada ? encontrada.codigo : 'SEGURANCA_E_DIVIDAS';
+): CategoriaObjetivo {
+  return normalizarCategoriaObjetivoCore(valor) ?? 'SEGURANCA_E_DIVIDAS';
 }
 
-export function obterLabelCategoriaObjetivo(codigo: CategoriaObjetivoEnum): string {
-  return MAPA_LABEL_POR_CODIGO[codigo] ?? OPCOES_CATEGORIA_OBJETIVO[0].label;
+export function obterLabelCategoriaObjetivo(codigo: CategoriaObjetivo): string {
+  return obterLabelCategoriaObjetivoCore(codigo) ?? OPCOES_CATEGORIA_OBJETIVO[0].label;
 }
 
 export function obterMesesDoPrazo(prazo: PrazoObjetivo): number {
@@ -229,7 +209,7 @@ export function calcularInfoPrazo(dataLimite: string, dataBase = new Date()): In
  * Adapta respostas no contrato oficial PRJ4, rótulos de listas-fechadas
  * ou atributos legados do esqueleto Objetivo.java para o modelo canônico da feature.
  */
-export function adaptarObjetivoDto(dto: ObjetivoApiDto): ObjetivoRegistro {
+export function adaptarObjetivoDto(dto: ObjetivoApiDto): Objetivo {
   const idObjetivo = String(dto.idObjetivo ?? dto.id ?? '').trim();
   const categoriaObjetivo = normalizarCategoriaObjetivo(dto.categoriaObjetivo ?? dto.nome);
   const valorObjetivoBruto = Number(dto.valorObjetivo ?? 0);
@@ -261,7 +241,7 @@ export function calcularTotalPoupado(resumosMensais: readonly ResumoMensal[]): n
  */
 export function calcularResumoPoupanca(
   resumosMensais: readonly ResumoMensal[],
-  objetivos: readonly ObjetivoRegistro[]
+  objetivos: readonly Objetivo[]
 ): ResumoPoupanca {
   const totalPoupado = calcularTotalPoupado(resumosMensais);
   const totalDistribuido = arredondarMoeda(
@@ -279,7 +259,7 @@ export function calcularResumoPoupanca(
 }
 
 export function calcularObjetivoExibicao(
-  objetivo: ObjetivoRegistro,
+  objetivo: Objetivo,
   dataBase = new Date()
 ): ObjetivoExibicao {
   const percentualBruto =
@@ -307,9 +287,9 @@ export function calcularObjetivoExibicao(
  * RD08: Garante que exista no máximo um objetivo com objetivoFinal = true.
  */
 export function garantirObjetivoFinalUnico(
-  objetivos: readonly ObjetivoRegistro[],
+  objetivos: readonly Objetivo[],
   idPreferencial?: string | null
-): readonly ObjetivoRegistro[] {
+): readonly Objetivo[] {
   if (objetivos.length === 0) {
     return [];
   }

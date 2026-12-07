@@ -19,8 +19,8 @@
           [attr.aria-describedby]="campoInvalido('categoriaObjetivo') ? 'erro-objetivo-categoria' : null"
         >
           <option value="">Selecionar...</option>
-          @for (categoria of categoriasObjetivo; track categoria.codigo) {
-            <option [value]="categoria.codigo">{{ categoria.label }}</option>
+          @for (categoria of categoriasObjetivo; track categoria.valor) {
+            <option [value]="categoria.valor">{{ categoria.label }}</option>
           }
         </select>
         @if (campoInvalido('categoriaObjetivo')) {

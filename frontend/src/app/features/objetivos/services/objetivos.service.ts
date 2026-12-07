@@ -2,14 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ResumoMensal } from '../../../core/models';
+import { Objetivo, ResumoMensal } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   AdicionarValorObjetivoRequest,
   ContextoObjetivos,
   CriarObjetivoRequest,
   ObjetivoApiDto,
-  ObjetivoRegistro,
 } from '../models/objetivos-feature.model';
 import {
   adaptarObjetivoDto,
@@ -76,7 +75,7 @@ export class ObjetivosService {
     });
   }
 
-  criarObjetivo(payload: CriarObjetivoRequest): Observable<ObjetivoRegistro> {
+  criarObjetivo(payload: CriarObjetivoRequest): Observable<Objetivo> {
     const payloadNormalizado = this.normalizarPayloadCriacao(payload);
 
     if (environment.useMocks) {
@@ -91,7 +90,7 @@ export class ObjetivosService {
   adicionarValor(
     idObjetivo: string,
     payload: AdicionarValorObjetivoRequest
-  ): Observable<ObjetivoRegistro> {
+  ): Observable<Objetivo> {
     const payloadNormalizado: AdicionarValorObjetivoRequest = {
       valor: arredondarMoeda(payload.valor),
     };
@@ -108,7 +107,7 @@ export class ObjetivosService {
       .pipe(map((resposta) => adaptarObjetivoDto(resposta)));
   }
 
-  definirObjetivoFinal(idObjetivo: string): Observable<ObjetivoRegistro> {
+  definirObjetivoFinal(idObjetivo: string): Observable<Objetivo> {
     if (environment.useMocks) {
       return this.executarMockDefinirObjetivoFinal(idObjetivo);
     }
@@ -136,11 +135,11 @@ export class ObjetivosService {
     };
   }
 
-  private executarMockCriar(payload: CriarObjetivoRequest): Observable<ObjetivoRegistro> {
+  private executarMockCriar(payload: CriarObjetivoRequest): Observable<Objetivo> {
     const atuais = this.obterOuInicializarObjetivosMock();
     const deveSerFinal = atuais.length === 0 ? true : payload.objetivoFinal;
 
-    const novoObjetivo: ObjetivoRegistro = {
+    const novoObjetivo: Objetivo = {
       idObjetivo: this.gerarIdMock(),
       categoriaObjetivo: payload.categoriaObjetivo,
       valorObjetivo: payload.valorObjetivo,
@@ -162,7 +161,7 @@ export class ObjetivosService {
   private executarMockAdicionarValor(
     idObjetivo: string,
     payload: AdicionarValorObjetivoRequest
-  ): Observable<ObjetivoRegistro> {
+  ): Observable<Objetivo> {
     const objetivos = this.obterOuInicializarObjetivosMock();
     const alvo = objetivos.find((item) => item.idObjetivo === idObjetivo);
 
@@ -178,7 +177,7 @@ export class ObjetivosService {
       return throwError(() => new Error(erroValidacao));
     }
 
-    const atualizado: ObjetivoRegistro = {
+    const atualizado: Objetivo = {
       ...alvo,
       valorGuardado: arredondarMoeda(alvo.valorGuardado + payload.valor),
     };
@@ -191,7 +190,7 @@ export class ObjetivosService {
     return of(atualizado);
   }
 
-  private executarMockDefinirObjetivoFinal(idObjetivo: string): Observable<ObjetivoRegistro> {
+  private executarMockDefinirObjetivoFinal(idObjetivo: string): Observable<Objetivo> {
     const objetivos = this.obterOuInicializarObjetivosMock();
     const alvo = objetivos.find((item) => item.idObjetivo === idObjetivo);
 
@@ -223,14 +222,14 @@ export class ObjetivosService {
   }
 
   private obterUsuarioIdMock(): string {
-    return this.authService.usuarioAtual()?.id ?? USUARIO_ANONIMO_STORAGE_KEY;
+    return this.authService.usuarioAtual()?.idUsuario ?? USUARIO_ANONIMO_STORAGE_KEY;
   }
 
   private obterChaveStorageMock(): string {
     return `${MOCK_OBJETIVOS_STORAGE_PREFIX}${this.obterUsuarioIdMock()}`;
   }
 
-  private obterOuInicializarObjetivosMock(): readonly ObjetivoRegistro[] {
+  private obterOuInicializarObjetivosMock(): readonly Objetivo[] {
     const chave = this.obterChaveStorageMock();
     const bruto = localStorage.getItem(chave);
 
@@ -250,11 +249,11 @@ export class ObjetivosService {
     return iniciais;
   }
 
-  private salvarObjetivosMock(objetivos: readonly ObjetivoRegistro[]): void {
+  private salvarObjetivosMock(objetivos: readonly Objetivo[]): void {
     localStorage.setItem(this.obterChaveStorageMock(), JSON.stringify(objetivos));
   }
 
-  private importarObjetivosOnboardingMock(): readonly ObjetivoRegistro[] | null {
+  private importarObjetivosOnboardingMock(): readonly Objetivo[] | null {
     const bruto = localStorage.getItem(`${MOCK_ONBOARDING_STORAGE_PREFIX}${this.obterUsuarioIdMock()}`);
     if (!bruto) {
       return null;
@@ -281,7 +280,7 @@ export class ObjetivosService {
     }
   }
 
-  private criarObjetivosMockIniciais(): readonly ObjetivoRegistro[] {
+  private criarObjetivosMockIniciais(): readonly Objetivo[] {
     return [
       {
         idObjetivo: 'obj-mock-1',

@@ -1,11 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import {
-  ContextoObjetivos,
-  CriarObjetivoRequest,
-  ObjetivoRegistro,
-} from './models/objetivos-feature.model';
+import { Objetivo } from '../../core/models';
+import { ContextoObjetivos, CriarObjetivoRequest } from './models/objetivos-feature.model';
 import { Objetivos } from './objetivos';
 import { ObjetivosService } from './services/objetivos.service';
 
@@ -71,7 +68,7 @@ describe('Objetivos', () => {
           idObjetivo: 'obj-novo',
           ...payload,
           valorGuardado: 0,
-        } as ObjetivoRegistro)
+        } as Objetivo)
       ),
       adicionarValor: vi.fn().mockImplementation((id: string, body: { valor: number }) => {
         const alvo = contexto.objetivos.find((item) => item.idObjetivo === id)!;

@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ResumoMensal } from '../../core/models';
+import { Objetivo, ResumoMensal } from '../../core/models';
 import { CardObjetivoFinal } from './components/card-objetivo-final/card-objetivo-final';
 import { FormularioObjetivo } from './components/formulario-objetivo/formulario-objetivo';
 import { ListaOutrosObjetivos } from './components/lista-outros-objetivos/lista-outros-objetivos';
@@ -19,7 +19,6 @@ import {
   CriarObjetivoRequest,
   EnvioNovoObjetivo,
   ObjetivoExibicao,
-  ObjetivoRegistro,
 } from './models/objetivos-feature.model';
 import { ObjetivosService } from './services/objetivos.service';
 import {
@@ -67,7 +66,7 @@ export class Objetivos implements OnInit {
   protected readonly erroOperacao = signal<string | null>(null);
   protected readonly erroModalAporte = signal<string | null>(null);
 
-  protected readonly objetivos = signal<readonly ObjetivoRegistro[]>([]);
+  protected readonly objetivos = signal<readonly Objetivo[]>([]);
   protected readonly resumosMensais = signal<readonly ResumoMensal[]>([]);
   protected readonly versaoResetFormulario = signal(0);
 
@@ -151,7 +150,7 @@ export class Objetivos implements OnInit {
       .subscribe({
         next: (criado) => {
           const deveSerFinal = criado.objetivoFinal || this.objetivos().length === 0;
-          const atualizado: ObjetivoRegistro = { ...criado, objetivoFinal: deveSerFinal };
+          const atualizado: Objetivo = { ...criado, objetivoFinal: deveSerFinal };
 
           this.objetivos.update((atuais) =>
             garantirObjetivoFinalUnico(
@@ -170,7 +169,7 @@ export class Objetivos implements OnInit {
       });
   }
 
-  protected abrirModalAdicionarValor(objetivo: ObjetivoRegistro): void {
+  protected abrirModalAdicionarValor(objetivo: Objetivo): void {
     this.erroOperacao.set(null);
     this.mensagemFeedback.set(null);
     this.erroModalAporte.set(null);
@@ -224,7 +223,7 @@ export class Objetivos implements OnInit {
       });
   }
 
-  protected aoDefinirObjetivoFinal(objetivo: ObjetivoRegistro): void {
+  protected aoDefinirObjetivoFinal(objetivo: Objetivo): void {
     this.erroOperacao.set(null);
     this.mensagemFeedback.set(null);
     this.definindoFinalId.set(objetivo.idObjetivo);
@@ -254,7 +253,7 @@ export class Objetivos implements OnInit {
       });
   }
 
-  protected solicitarRemocao(objetivo: ObjetivoRegistro): void {
+  protected solicitarRemocao(objetivo: Objetivo): void {
     this.erroOperacao.set(null);
     this.mensagemFeedback.set(null);
     this.idObjetivoParaRemover.set(objetivo.idObjetivo);

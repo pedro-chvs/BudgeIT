@@ -1,6 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { ResumoMensal } from '../../../core/models';
-import { ObjetivoRegistro } from '../models/objetivos-feature.model';
+import { Objetivo, ResumoMensal } from '../../../core/models';
 import {
   adaptarObjetivoDto,
   calcularDataLimitePorMeses,
@@ -29,7 +28,7 @@ const RESUMO_BASE: ResumoMensal = {
   totalNaoEssenciais: 1200,
 };
 
-const OBJETIVO_BASE: ObjetivoRegistro = {
+const OBJETIVO_BASE: Objetivo = {
   idObjetivo: 'obj-1',
   categoriaObjetivo: 'SEGURANCA_E_DIVIDAS',
   valorObjetivo: 10000,
@@ -152,7 +151,7 @@ describe('objetivos-calculos.util', () => {
   });
 
   it('deve garantir apenas um objetivo final por vez (RD08)', () => {
-    const lista: readonly ObjetivoRegistro[] = [
+    const lista: readonly Objetivo[] = [
       { ...OBJETIVO_BASE, idObjetivo: 'obj-1', objetivoFinal: true },
       { ...OBJETIVO_BASE, idObjetivo: 'obj-2', objetivoFinal: true },
     ];

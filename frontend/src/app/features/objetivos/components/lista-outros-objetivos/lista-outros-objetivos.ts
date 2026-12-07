@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ObjetivoExibicao, ObjetivoRegistro } from '../../models/objetivos-feature.model';
+import { Objetivo } from '../../../../core/models';
+import { ObjetivoExibicao } from '../../models/objetivos-feature.model';
 import { formatarMoedaBr } from '../../utils/objetivos-calculos.util';
 
 @Component({
@@ -13,9 +14,9 @@ export class ListaOutrosObjetivos {
   readonly possuiPoupadoLivre = input<boolean>(false);
   readonly definindoFinalId = input<string | null>(null);
 
-  readonly adicionarValor = output<ObjetivoRegistro>();
-  readonly definirComoFinal = output<ObjetivoRegistro>();
-  readonly removerObjetivo = output<ObjetivoRegistro>();
+  readonly adicionarValor = output<Objetivo>();
+  readonly definirComoFinal = output<Objetivo>();
+  readonly removerObjetivo = output<Objetivo>();
 
   protected readonly formatarMoeda = formatarMoedaBr;
 }
