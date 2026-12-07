@@ -1,0 +1,107 @@
+<section class="configuracoes-page" aria-labelledby="titulo-configuracoes">
+  <header class="page-header">
+    <div>
+      <h1 id="titulo-configuracoes">Configurações</h1>
+      <p class="subtitulo">Perfil financeiro, segurança da conta e preferências de alertas.</p>
+    </div>
+    <a class="link-perfil" routerLink="/app/perfil">Gerenciar dados pessoais</a>
+  </header>
+
+  @if (mensagemSucesso(); as sucesso) {
+    <div class="banner banner--sucesso" role="status" aria-live="polite">
+      <span>{{ sucesso }}</span>
+      <button
+        type="button"
+        class="btn-fechar-banner"
+        (click)="limparFeedback()"
+        aria-label="Fechar mensagem de sucesso"
+      >
+        Fechar
+      </button>
+    </div>
+  }
+
+  @if (mensagemErro(); as erro) {
+    <div class="banner banner--erro" role="alert">
+      <span>{{ erro }}</span>
+      <button
+        type="button"
+        class="btn-recarregar"
+        (click)="carregando() ? limparFeedback() : carregarDadosIniciais()"
+      >
+        Tentar novamente
+      </button>
+    </div>
+  }
+
+  @if (carregando()) {
+    <div class="estado-carregando" role="status" aria-live="polite">
+      Carregando configurações do seu perfil financeiro...
+    </div>
+  } @else if (perfilFinanceiro(); as perfil) {
+    <nav class="tabs-bar" role="tablist" aria-label="Seções de configurações">
+      @for (aba of abas; track aba.id; let indice = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [id]="'tab-' + aba.id"
+          [class.tab-btn--ativa]="abaAtiva() === aba.id"
+          [attr.aria-selected]="abaAtiva() === aba.id"
+          [attr.aria-controls]="'panel-' + aba.id"
+          [attr.tabindex]="abaAtiva() === aba.id ? 0 : -1"
+          (click)="selecionarAba(aba.id)"
+          (keydown)="aoPressionarTeclaAba($event, indice)"
+        >
+          {{ aba.label }}
+        </button>
+      }
+    </nav>
+
+    <div class="panel-surface">
+      @if (abaAtiva() === 'perfil-financeiro') {
+        <div
+          id="panel-perfil-financeiro"
+          role="tabpanel"
+          aria-labelledby="tab-perfil-financeiro"
+          tabindex="0"
+        >
+          <app-aba-perfil-financeiro
+            [perfil]="perfil"
+            [salvando]="salvandoPerfil()"
+            (salvar)="onSalvarPerfilFinanceiro($event)"
+          />
+        </div>
+      }
+
+      @if (abaAtiva() === 'seguranca') {
+        <div id="panel-seguranca" role="tabpanel" aria-labelledby="tab-seguranca" tabindex="0">
+          <app-aba-seguranca
+            [emailUsuario]="emailUsuario()"
+            [alterandoSenha]="alterandoSenha()"
+            [excluindoConta]="excluindoConta()"
+            [resetSenhaTrigger]="resetSenhaTrigger()"
+            (alterarSenha)="onAlterarSenha($event)"
+            (sairConta)="onSairConta()"
+            (excluirConta)="onExcluirConta()"
+          />
+        </div>
+      }
+
+      @if (abaAtiva() === 'preferencias') {
+        <div
+          id="panel-preferencias"
+          role="tabpanel"
+          aria-labelledby="tab-preferencias"
+          tabindex="0"
+        >
+          <app-aba-preferencias
+            [preferencias]="preferencias()"
+            [salvando]="salvandoPreferencias()"
+            (salvar)="onSalvarPreferencias($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</section>
