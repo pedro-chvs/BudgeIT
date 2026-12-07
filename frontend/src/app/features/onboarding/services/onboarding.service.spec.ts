@@ -8,7 +8,7 @@ import { OnboardingService } from './onboarding.service';
 
 const PAYLOAD_BASE: ConcluirOnboardingRequest = {
   dadosPrincipais: {
-    estadoCivil: 'Solteiro(a)',
+    estadoCivil: 'SOLTEIRO',
     celular: '(85) 99988-7766',
     uf: 'CE',
     cidade: 'Maracanaú',
@@ -23,22 +23,22 @@ const PAYLOAD_BASE: ConcluirOnboardingRequest = {
       nomeDependente: 'Thor',
       tipoDependente: 'PET',
       grauParentesco: null,
-      tipoAnimal: 'Cachorro',
+      tipoAnimal: 'CACHORRO',
       genero: null,
-      generoPet: 'Macho',
+      generoPet: 'MACHO',
       gastosFixosMensais: 250,
     },
   ],
   objetivos: [
     {
-      categoriaObjetivo: 'Segurança e Dívidas',
+      categoriaObjetivo: 'SEGURANCA_E_DIVIDAS',
       valorObjetivo: 10000,
       dataLimite: '2027-12-05',
       motivo: '',
       objetivoFinal: true,
     },
     {
-      categoriaObjetivo: 'Lazer e Viagens',
+      categoriaObjetivo: 'LAZER_E_VIAGENS',
       valorObjetivo: 5000,
       dataLimite: '2028-12-05',
       motivo: '',

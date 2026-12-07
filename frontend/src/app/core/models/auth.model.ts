@@ -65,3 +65,7 @@ export interface RedefinirSenhaRequest {
   novaSenha: string;
   confirmacaoSenha: string;
 }
+
+export interface AuthMensagemResponse {
+  mensagem: string;
+}

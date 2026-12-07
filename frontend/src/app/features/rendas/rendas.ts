@@ -3,14 +3,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { RegimeRenda } from '../../core/models/perfil-financeiro.model';
-import { Renda, TIPOS_RENDA, TipoRenda } from '../../core/models/renda.model';
+import {
+  obterLabelTipoRenda,
+  OPCOES_TIPO_RENDA,
+  Renda,
+  TipoRenda,
+} from '../../core/models';
 import { RendaService, RendasMesResumo } from '../../core/services/renda.service';
 
-export const LABELS_TIPO_RENDA: Record<TipoRenda, string> = {
-  SALARIO: 'Salário',
-  INVESTIMENTO: 'Investimento',
-  FREELANCE: 'Freelance',
+export const LABELS_TIPO_RENDA: Readonly<Record<TipoRenda, string>> = {
+  FIXA: 'Fixa',
+  VARIAVEL: 'Variável',
 };
 
 function obterMesAtualISO(): string {
@@ -43,11 +46,11 @@ export class Rendas {
   private readonly rendaService = inject(RendaService);
 
   protected readonly modoMock = environment.useMocks;
-  protected readonly tiposRenda = TIPOS_RENDA;
-  protected readonly labelsTipoRenda = LABELS_TIPO_RENDA;
+  protected readonly opcoesTipoRenda = OPCOES_TIPO_RENDA;
+  protected readonly obterLabelTipo = obterLabelTipoRenda;
 
   protected readonly mesSelecionado = signal(obterMesAtualISO());
-  protected readonly regimeMock = signal<RegimeRenda>('FIXA');
+  protected readonly regimeMock = signal<TipoRenda>('FIXA');
   protected readonly filtroTipo = signal<'TODOS' | TipoRenda>('TODOS');
 
   protected readonly carregando = signal(true);
@@ -64,7 +67,7 @@ export class Rendas {
     descricaoRenda: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     valorRenda: [0, [Validators.required, Validators.min(0.01)]],
     dataRenda: [obterDataPadraoParaMes(obterMesAtualISO()), [Validators.required]],
-    tipoRenda: ['SALARIO' as TipoRenda, [Validators.required]],
+    tipoRenda: ['FIXA' as TipoRenda, [Validators.required]],
   });
 
   protected readonly rendasFiltradas = computed<Renda[]>(() => {
@@ -77,7 +80,7 @@ export class Rendas {
     return lista.filter((item) => item.tipoRenda === filtro);
   });
 
-  protected readonly regimeAtual = computed<RegimeRenda>(
+  protected readonly regimeAtual = computed<TipoRenda>(
     () => this.resumo()?.perfil.tipoRenda ?? this.regimeMock()
   );
 
@@ -112,7 +115,7 @@ export class Rendas {
     this.carregarRendas();
   }
 
-  protected alternarRegimeMock(regime: RegimeRenda): void {
+  protected alternarRegimeMock(regime: TipoRenda): void {
     this.regimeMock.set(regime);
     this.carregarRendas();
   }
@@ -146,7 +149,7 @@ export class Rendas {
       descricaoRenda: '',
       valorRenda: 0,
       dataRenda: obterDataPadraoParaMes(this.mesSelecionado()),
-      tipoRenda: 'SALARIO',
+      tipoRenda: 'FIXA',
     });
   }
 

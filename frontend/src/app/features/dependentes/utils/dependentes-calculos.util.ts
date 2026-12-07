@@ -2,19 +2,23 @@ import {
   Categoria,
   Dependente,
   Despesa,
-  Genero,
-  OPCOES_GENERO,
+  normalizarGenero,
+  normalizarGeneroPet,
+  normalizarGrauParentesco,
+  normalizarTipoAnimal,
+  normalizarTipoDependente,
+  obterLabelGenero,
+  obterLabelGeneroPet,
+  obterLabelGrauParentesco,
+  obterLabelTipoAnimal,
   ResumoMensal,
-  TipoDependente,
 } from '../../../core/models';
 import {
   CardDependenteView,
-  DependenteRegistro,
   DespesaDependenteItem,
   OpcaoMesDependentes,
   ResumoDependentesMes,
   SegmentoDespesaPessoa,
-  TipoDependenteDominio,
 } from '../models/dependentes-feature.model';
 
 export const LIMITE_MESES_HISTORICO_DEPENDENTES = 6;
@@ -173,19 +177,24 @@ export function listarOpcoesMesesDependentes(
     }));
 }
 
-export function obterLabelGenero(genero: Genero | null | undefined): string | null {
-  if (!genero) {
-    return null;
-  }
-
-  return OPCOES_GENERO.find((opcao) => opcao.valor === genero)?.label ?? null;
+export interface DependenteArmazenadoLegado {
+  readonly idDependente?: string;
+  readonly nomeDependente?: string;
+  readonly tipoDependente?: string | null;
+  readonly naturezaDependente?: string | null;
+  readonly grauParentesco?: string | null;
+  readonly tipoAnimal?: string | null;
+  readonly genero?: string | null;
+  readonly generoPet?: string | null;
+  readonly gastosFixosMensais?: number | string;
 }
 
-export function obterResumoMetadadosDependente(dependente: DependenteRegistro): string {
+export function obterResumoMetadadosDependente(dependente: Dependente): string {
   if (dependente.tipoDependente === 'PESSOA') {
     const partes: string[] = ['Pessoa'];
-    if (dependente.grauParentesco) {
-      partes.push(dependente.grauParentesco);
+    const labelParentesco = obterLabelGrauParentesco(dependente.grauParentesco);
+    if (labelParentesco) {
+      partes.push(labelParentesco);
     }
     const labelGenero = obterLabelGenero(dependente.genero);
     if (labelGenero) {
@@ -195,79 +204,42 @@ export function obterResumoMetadadosDependente(dependente: DependenteRegistro): 
   }
 
   const partes: string[] = ['Animal doméstico'];
-  if (dependente.tipoAnimal) {
-    partes.push(dependente.tipoAnimal);
+  const labelAnimal = obterLabelTipoAnimal(dependente.tipoAnimal);
+  if (labelAnimal) {
+    partes.push(labelAnimal);
   }
-  if (dependente.generoPet) {
-    partes.push(dependente.generoPet);
+  const labelGeneroPet = obterLabelGeneroPet(dependente.generoPet);
+  if (labelGeneroPet) {
+    partes.push(labelGeneroPet);
   }
   return partes.join(' • ');
 }
 
-export function normalizarDependenteParaRegistro(
-  origem: Dependente | DependenteRegistro
-): DependenteRegistro {
-  const tipo = resolverTipoDependenteDominio(origem);
-  return {
-    idDependente: origem.idDependente,
-    nomeDependente: origem.nomeDependente,
-    tipoDependente: tipo,
-    grauParentesco: tipo === 'PESSOA' ? (origem.grauParentesco ?? null) : null,
-    tipoAnimal: tipo === 'PET' ? (origem.tipoAnimal ?? null) : null,
-    genero: tipo === 'PESSOA' ? (origem.genero ?? null) : null,
-    generoPet: tipo === 'PET' ? (origem.generoPet ?? null) : null,
-    gastosFixosMensais: arredondarMoeda(
-      Math.max(0, Number.isFinite(origem.gastosFixosMensais) ? origem.gastosFixosMensais : 0)
-    ),
-  };
-}
-
 /**
- * Converte o contrato PRJ4 (PESSOA | PET) para o formato legado de core/models/dependente.model.ts
- * usado no snapshot mock compartilhado com a tela de Despesas, sem alterar arquivos em core/.
+ * Normaliza registros de Dependente vindos do contrato PRJ4 ou de snapshots legados no localStorage
+ * (ex.: tipoDependente FILHO|CONJUGE|OUTRO, naturezaDependente e rótulos acentuados).
  */
-export function converterRegistroParaCoreDependente(registro: DependenteRegistro): Dependente {
-  let tipoLegado: TipoDependente = 'OUTRO';
-  if (registro.tipoDependente === 'PESSOA') {
-    if (registro.grauParentesco === 'Filho(a)') {
-      tipoLegado = 'FILHO';
-    } else if (
-      registro.grauParentesco === 'Cônjuge' ||
-      registro.grauParentesco === 'Companheiro(a)'
-    ) {
-      tipoLegado = 'CONJUGE';
-    }
-  }
+export function normalizarDependenteArmazenado(origem: Dependente | DependenteArmazenadoLegado): Dependente {
+  const legado = origem as DependenteArmazenadoLegado;
+  const tipo =
+    normalizarTipoDependente(legado.tipoDependente, {
+      naturezaDependente: legado.naturezaDependente,
+      tipoAnimal: legado.tipoAnimal,
+      generoPet: legado.generoPet,
+    }) ?? 'PESSOA';
+
+  const gastosBrutos = Number(legado.gastosFixosMensais ?? 0);
 
   return {
-    idDependente: registro.idDependente,
-    nomeDependente: registro.nomeDependente,
-    tipoDependente: tipoLegado,
-    naturezaDependente: registro.tipoDependente,
-    grauParentesco: registro.grauParentesco,
-    tipoAnimal: registro.tipoAnimal,
-    genero: registro.genero,
-    generoPet: registro.generoPet,
-    gastosFixosMensais: registro.gastosFixosMensais,
+    idDependente: String(legado.idDependente ?? '').trim(),
+    nomeDependente: String(legado.nomeDependente ?? '').trim(),
+    tipoDependente: tipo,
+    grauParentesco: tipo === 'PESSOA' ? normalizarGrauParentesco(legado.grauParentesco) : null,
+    tipoAnimal: tipo === 'PET' ? normalizarTipoAnimal(legado.tipoAnimal) : null,
+    genero: tipo === 'PESSOA' ? normalizarGenero(legado.genero) : null,
+    generoPet: tipo === 'PET' ? normalizarGeneroPet(legado.generoPet) : null,
+    gastosFixosMensais: arredondarMoeda(Math.max(0, Number.isFinite(gastosBrutos) ? gastosBrutos : 0)),
   };
-}
-
-function resolverTipoDependenteDominio(
-  origem: Dependente | DependenteRegistro
-): TipoDependenteDominio {
-  if (origem.tipoDependente === 'PESSOA' || origem.tipoDependente === 'PET') {
-    return origem.tipoDependente;
-  }
-
-  if ('naturezaDependente' in origem && origem.naturezaDependente) {
-    return origem.naturezaDependente;
-  }
-
-  if (origem.tipoAnimal) {
-    return 'PET';
-  }
-
-  return 'PESSOA';
 }
 
 /**
@@ -277,7 +249,7 @@ function resolverTipoDependenteDominio(
  */
 export function calcularResumoDependentesMes(
   despesasDoMes: readonly Despesa[],
-  dependentes: readonly DependenteRegistro[],
+  dependentes: readonly Dependente[],
   primeiroNomeUsuario: string
 ): ResumoDependentesMes {
   const totalDespesasNoMes = arredondarMoeda(
@@ -351,7 +323,7 @@ export function calcularResumoDependentesMes(
 }
 
 export function montarCardsDependentes(
-  dependentes: readonly DependenteRegistro[],
+  dependentes: readonly Dependente[],
   despesasDoMes: readonly Despesa[]
 ): readonly CardDependenteView[] {
   return dependentes.map((dependente) => {
@@ -372,7 +344,7 @@ export function montarCardsDependentes(
 export function montarDespesasDependentes(
   despesasDoMes: readonly Despesa[],
   categorias: readonly Categoria[],
-  dependentes: readonly DependenteRegistro[]
+  dependentes: readonly Dependente[]
 ): readonly DespesaDependenteItem[] {
   const nomesCategorias = new Map(
     categorias.map((categoria) => [categoria.idCategoria, categoria.nomeCategoria])

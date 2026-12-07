@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { ESTADOS_CIVIS, EstadoCivil, UFS, Uf } from '../../../../core/models';
+import { EstadoCivil, OPCOES_ESTADO_CIVIL, UFS, Uf } from '../../../../core/models';
 import { DadosPrincipaisOnboarding } from '../../models/onboarding.model';
 import { LocalidadesService } from '../../services/localidades.service';
 import {
@@ -34,7 +34,7 @@ export class PassoDadosPrincipais implements OnInit {
   readonly dadosIniciais = input<DadosPrincipaisOnboarding | null>(null);
   readonly avancar = output<DadosPrincipaisOnboarding>();
 
-  protected readonly estadosCivis = ESTADOS_CIVIS;
+  protected readonly opcoesEstadoCivil = OPCOES_ESTADO_CIVIL;
   protected readonly ufs = UFS;
   protected readonly cidadesDisponiveis = signal<readonly string[]>([]);
   protected readonly carregandoCidades = signal(false);

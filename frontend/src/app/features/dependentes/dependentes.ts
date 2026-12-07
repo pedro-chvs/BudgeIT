@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Categoria, Despesa, ResumoMensal } from '../../core/models';
+import { Categoria, Dependente, Despesa, ResumoMensal } from '../../core/models';
 import { DespesasPorPessoa } from './components/despesas-por-pessoa/despesas-por-pessoa';
 import {
   FormularioDependente,
@@ -18,10 +18,7 @@ import { ListaDependentes } from './components/lista-dependentes/lista-dependent
 import { ModalConfirmacaoRemocao } from './components/modal-confirmacao-remocao/modal-confirmacao-remocao';
 import { ResumoPerfilDependentes } from './components/resumo-perfil-dependentes/resumo-perfil-dependentes';
 import { TabelaDespesasDependentes } from './components/tabela-despesas-dependentes/tabela-despesas-dependentes';
-import {
-  DependenteRegistro,
-  ResumoPerfilUsuario,
-} from './models/dependentes-feature.model';
+import { ResumoPerfilUsuario } from './models/dependentes-feature.model';
 import { DependentesService } from './services/dependentes.service';
 import {
   calcularResumoDependentesMes,
@@ -59,15 +56,15 @@ export class Dependentes implements OnInit {
   protected readonly erroOperacao = signal<string | null>(null);
   protected readonly versaoResetFormulario = signal(0);
 
-  protected readonly dependentes = signal<readonly DependenteRegistro[]>([]);
+  protected readonly dependentes = signal<readonly Dependente[]>([]);
   protected readonly despesas = signal<readonly Despesa[]>([]);
   protected readonly categorias = signal<readonly Categoria[]>([]);
   protected readonly resumosMensais = signal<readonly ResumoMensal[]>([]);
   protected readonly resumoPerfil = signal<ResumoPerfilUsuario | null>(null);
 
   protected readonly mesSelecionado = signal<string>(obterMesAtualReferencia());
-  protected readonly dependenteEmEdicao = signal<DependenteRegistro | null>(null);
-  protected readonly dependenteParaRemover = signal<DependenteRegistro | null>(null);
+  protected readonly dependenteEmEdicao = signal<Dependente | null>(null);
+  protected readonly dependenteParaRemover = signal<Dependente | null>(null);
 
   protected readonly opcoesMeses = computed(() =>
     listarOpcoesMesesDependentes(
@@ -139,7 +136,7 @@ export class Dependentes implements OnInit {
     this.mesSelecionado.set((evento.target as HTMLSelectElement).value);
   }
 
-  protected iniciarEdicao(dependente: DependenteRegistro): void {
+  protected iniciarEdicao(dependente: Dependente): void {
     this.erroOperacao.set(null);
     this.mensagemFeedback.set(null);
     this.dependenteEmEdicao.set(dependente);
@@ -185,7 +182,7 @@ export class Dependentes implements OnInit {
     });
   }
 
-  protected solicitarRemocao(dependente: DependenteRegistro): void {
+  protected solicitarRemocao(dependente: Dependente): void {
     this.erroOperacao.set(null);
     this.mensagemFeedback.set(null);
     this.dependenteParaRemover.set(dependente);

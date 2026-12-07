@@ -1,31 +1,20 @@
 import {
   Categoria,
+  Dependente,
   Despesa,
   Genero,
   GeneroPet,
   GrauParentesco,
   PerfilFinanceiro,
-  RegimeRenda,
   ResumoMensal,
   TipoAnimal,
+  TipoDependente,
+  TipoRenda,
 } from '../../../core/models';
-
-export type TipoDependenteDominio = 'PESSOA' | 'PET';
-
-export interface DependenteRegistro {
-  readonly idDependente: string;
-  readonly nomeDependente: string;
-  readonly tipoDependente: TipoDependenteDominio;
-  readonly grauParentesco: GrauParentesco | null;
-  readonly tipoAnimal: TipoAnimal | null;
-  readonly genero: Genero | null;
-  readonly generoPet: GeneroPet | null;
-  readonly gastosFixosMensais: number;
-}
 
 export interface CriarDependenteRequest {
   readonly nomeDependente: string;
-  readonly tipoDependente: TipoDependenteDominio;
+  readonly tipoDependente: TipoDependente;
   readonly grauParentesco: GrauParentesco | null;
   readonly tipoAnimal: TipoAnimal | null;
   readonly genero: Genero | null;
@@ -39,14 +28,14 @@ export interface ResumoPerfilUsuario {
   readonly nomeCompleto: string;
   readonly primeiroNome: string;
   readonly rendaMensal: number;
-  readonly tipoRenda: RegimeRenda;
+  readonly tipoRenda: TipoRenda;
   readonly estadoCivil: string | null;
   readonly cidadeUf: string | null;
   readonly celular: string | null;
 }
 
 export interface ContextoDependentes {
-  readonly dependentes: readonly DependenteRegistro[];
+  readonly dependentes: readonly Dependente[];
   readonly despesas: readonly Despesa[];
   readonly categorias: readonly Categoria[];
   readonly perfilFinanceiro: PerfilFinanceiro;
@@ -65,7 +54,7 @@ export interface SegmentoDespesaPessoa {
 }
 
 export interface CardDependenteView {
-  readonly dependente: DependenteRegistro;
+  readonly dependente: Dependente;
   readonly metadadosResumo: string;
   readonly gastoNoMes: number;
 }

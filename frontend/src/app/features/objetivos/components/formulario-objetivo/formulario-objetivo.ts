@@ -9,13 +9,14 @@ import {
   untracked,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PRAZOS_OBJETIVO, PrazoObjetivo } from '../../../../core/models';
-import { textoObrigatorioValidator } from '../../../../shared/validators/dominio.validators';
 import {
-  CategoriaObjetivoEnum,
-  EnvioNovoObjetivo,
+  CategoriaObjetivo,
   OPCOES_CATEGORIA_OBJETIVO,
-} from '../../models/objetivos-feature.model';
+  PRAZOS_OBJETIVO,
+  PrazoObjetivo,
+} from '../../../../core/models';
+import { textoObrigatorioValidator } from '../../../../shared/validators/dominio.validators';
+import { EnvioNovoObjetivo } from '../../models/objetivos-feature.model';
 import {
   converterTextoMoedaParaNumero,
   mascararInputMoedaBrl,
@@ -45,7 +46,7 @@ export class FormularioObjetivo {
   protected readonly submetido = signal(false);
 
   protected readonly formulario = this.formBuilder.group({
-    categoriaObjetivo: ['' as CategoriaObjetivoEnum | '', [Validators.required]],
+    categoriaObjetivo: ['' as CategoriaObjetivo | '', [Validators.required]],
     valorObjetivoTexto: ['', [valorMonetarioPositivoValidator()]],
     prazo: ['' as PrazoObjetivo | '', [Validators.required]],
     motivo: ['', [textoObrigatorioValidator, Validators.maxLength(MAX_TAMANHO_MOTIVO)]],

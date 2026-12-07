@@ -14,8 +14,8 @@
         [attr.aria-describedby]="campoInvalido('estadoCivil') ? 'erro-estado-civil' : null"
       >
         <option value="">Selecionar...</option>
-        @for (estadoCivil of estadosCivis; track estadoCivil) {
-          <option [value]="estadoCivil">{{ estadoCivil }}</option>
+        @for (opcao of opcoesEstadoCivil; track opcao.valor) {
+          <option [value]="opcao.valor">{{ opcao.label }}</option>
         }
       </select>
       @if (campoInvalido('estadoCivil')) {

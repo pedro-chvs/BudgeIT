@@ -13,6 +13,8 @@ import {
   Categoria,
   Dependente,
   Despesa,
+  obterLabelGrauParentesco,
+  obterLabelTipoAnimal,
   PerfilFinanceiro,
   ResumoMensal,
 } from '../../core/models';
@@ -95,7 +97,7 @@ export class Despesas implements OnInit {
   protected readonly versaoResetFormulario = signal(0);
 
   protected readonly nomeUsuarioAtual = computed(
-    () => this.authService.usuarioAtual()?.nome ?? 'Você'
+    () => this.authService.usuarioAtual()?.nomeUsuario ?? 'Você'
   );
 
   protected readonly tetoGastosGlobal = computed(
@@ -412,10 +414,10 @@ export class Despesas implements OnInit {
   }
 
   private formatarRotuloDependente(dependente: Dependente): string {
-    const isPet = dependente.naturezaDependente === 'PET' || Boolean(dependente.tipoAnimal);
+    const isPet = dependente.tipoDependente === 'PET';
     const detalhe = isPet
-      ? dependente.tipoAnimal ?? 'Pet'
-      : dependente.grauParentesco ?? 'Dependente';
+      ? (obterLabelTipoAnimal(dependente.tipoAnimal) ?? 'Pet')
+      : (obterLabelGrauParentesco(dependente.grauParentesco) ?? 'Dependente');
     return `${dependente.nomeDependente} (${detalhe})`;
   }
 }

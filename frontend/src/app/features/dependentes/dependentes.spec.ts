@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import { Dependente } from '../../core/models';
 import { Dependentes } from './dependentes';
 import {
   ContextoDependentes,
   CriarDependenteRequest,
-  DependenteRegistro,
 } from './models/dependentes-feature.model';
 import { DependentesService } from './services/dependentes.service';
 import { obterMesAtualReferencia } from './utils/dependentes-calculos.util';
@@ -19,7 +19,7 @@ const CONTEXTO_TESTE: ContextoDependentes = {
       idDependente: 'dep-maria',
       nomeDependente: 'Maria',
       tipoDependente: 'PESSOA',
-      grauParentesco: 'Filho(a)',
+      grauParentesco: 'FILHO',
       tipoAnimal: null,
       genero: 'FEMININO',
       generoPet: null,
@@ -30,9 +30,9 @@ const CONTEXTO_TESTE: ContextoDependentes = {
       nomeDependente: 'Thor',
       tipoDependente: 'PET',
       grauParentesco: null,
-      tipoAnimal: 'Cachorro',
+      tipoAnimal: 'CACHORRO',
       genero: null,
-      generoPet: 'Macho',
+      generoPet: 'MACHO',
       gastosFixosMensais: 250,
     },
   ],
@@ -107,7 +107,7 @@ describe('Dependentes', () => {
         of({
           idDependente: 'dep-novo',
           ...payload,
-        } as DependenteRegistro)
+        } as Dependente)
       ),
       atualizarDependente: vi
         .fn()
@@ -115,7 +115,7 @@ describe('Dependentes', () => {
           of({
             idDependente: id,
             ...payload,
-          } as DependenteRegistro)
+          } as Dependente)
         ),
       removerDependente: vi.fn().mockReturnValue(of(void 0)),
     };
@@ -168,11 +168,11 @@ describe('Dependentes', () => {
     inputNome.dispatchEvent(new Event('input'));
 
     const selectAnimal = el.querySelector('#dependente-tipo-animal') as HTMLSelectElement;
-    selectAnimal.value = 'Gato';
+    selectAnimal.value = 'GATO';
     selectAnimal.dispatchEvent(new Event('change'));
 
     const selectGeneroPet = el.querySelector('#dependente-genero-pet') as HTMLSelectElement;
-    selectGeneroPet.value = 'Fêmea';
+    selectGeneroPet.value = 'FEMEA';
     selectGeneroPet.dispatchEvent(new Event('change'));
 
     const inputGastos = el.querySelector('#dependente-gastos-fixos') as HTMLInputElement;
@@ -187,9 +187,9 @@ describe('Dependentes', () => {
       nomeDependente: 'Luna',
       tipoDependente: 'PET',
       grauParentesco: null,
-      tipoAnimal: 'Gato',
+      tipoAnimal: 'GATO',
       genero: null,
-      generoPet: 'Fêmea',
+      generoPet: 'FEMEA',
       gastosFixosMensais: 150,
     });
     expect(el.textContent).toContain('Dependente "Luna" cadastrado com sucesso.');

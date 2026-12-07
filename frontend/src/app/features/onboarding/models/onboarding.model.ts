@@ -5,8 +5,9 @@ import {
   GeneroPet,
   GrauParentesco,
   PrazoObjetivo,
-  RegimeRenda,
   TipoAnimal,
+  TipoDependente,
+  TipoRenda,
   Uf,
 } from '../../../core/models';
 
@@ -17,8 +18,6 @@ export type PassoOnboarding =
   | 'dependentes'
   | 'objetivo';
 
-export type TipoDependenteOnboarding = 'PESSOA' | 'PET';
-
 export interface DadosPrincipaisOnboarding {
   readonly estadoCivil: EstadoCivil;
   readonly celular: string;
@@ -27,7 +26,7 @@ export interface DadosPrincipaisOnboarding {
 }
 
 export interface RendaOnboarding {
-  readonly tipoRenda: RegimeRenda;
+  readonly tipoRenda: TipoRenda;
   readonly rendaMensal: number;
 }
 
@@ -39,7 +38,7 @@ export interface GastosOnboarding {
 export interface DependenteOnboarding {
   readonly idTemporario: string;
   readonly nomeDependente: string;
-  readonly tipoDependente: TipoDependenteOnboarding;
+  readonly tipoDependente: TipoDependente;
   readonly grauParentesco: GrauParentesco | null;
   readonly tipoAnimal: TipoAnimal | null;
   readonly genero: Genero | null;
@@ -49,7 +48,7 @@ export interface DependenteOnboarding {
 
 export interface DependenteOnboardingRequest {
   readonly nomeDependente: string;
-  readonly tipoDependente: TipoDependenteOnboarding;
+  readonly tipoDependente: TipoDependente;
   readonly grauParentesco: GrauParentesco | null;
   readonly tipoAnimal: TipoAnimal | null;
   readonly genero: Genero | null;
@@ -74,7 +73,7 @@ export interface ObjetivoOnboardingRequest {
 }
 
 export interface PerfilFinanceiroOnboardingRequest {
-  readonly tipoRenda: RegimeRenda;
+  readonly tipoRenda: TipoRenda;
   readonly rendaMensal: number;
   readonly gastosFixosMensais: number;
 }

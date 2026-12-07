@@ -6,6 +6,8 @@ import {
   Categoria,
   Dependente,
   Despesa,
+  normalizarEstadoCivil,
+  obterLabelEstadoCivil,
   PerfilFinanceiro,
   ResumoMensal,
 } from '../../../core/models';
@@ -14,22 +16,21 @@ import {
   AtualizarDependenteRequest,
   ContextoDependentes,
   CriarDependenteRequest,
-  DependenteRegistro,
   ResumoPerfilUsuario,
 } from '../models/dependentes-feature.model';
 import {
   arredondarMoeda,
-  converterRegistroParaCoreDependente,
+  DependenteArmazenadoLegado,
   listarUltimosMesesReferencia,
-  normalizarDependenteParaRegistro,
+  normalizarDependenteArmazenado,
   obterMesAtualReferencia,
 } from '../utils/dependentes-calculos.util';
 
 /**
  * Contratos REST esperados no backend (alinhados ao PRJ4):
- * - GET    /api/dependentes                  -> DependenteRegistro[]
- * - POST   /api/dependentes                  (body: CriarDependenteRequest)     -> DependenteRegistro
- * - PUT    /api/dependentes/{idDependente}   (body: AtualizarDependenteRequest) -> DependenteRegistro
+ * - GET    /api/dependentes                  -> Dependente[]
+ * - POST   /api/dependentes                  (body: CriarDependenteRequest)     -> Dependente
+ * - PUT    /api/dependentes/{idDependente}   (body: AtualizarDependenteRequest) -> Dependente
  * - DELETE /api/dependentes/{idDependente}                                      -> void
  * - GET    /api/despesas                     -> Despesa[]
  * - GET    /api/categorias                   -> Categoria[]
@@ -77,10 +78,9 @@ export class DependentesService {
   carregarContextoInicial(): Observable<ContextoDependentes> {
     if (environment.useMocks) {
       const estado = this.obterOuInicializarEstadoMock();
-      const dependentes = estado.dependentes.map((item) => normalizarDependenteParaRegistro(item));
 
       return of({
-        dependentes,
+        dependentes: [...estado.dependentes],
         despesas: [...estado.despesas],
         categorias: [...estado.categorias],
         perfilFinanceiro: { ...estado.perfilFinanceiro },
@@ -91,8 +91,8 @@ export class DependentesService {
 
     return forkJoin({
       dependentes: this.http
-        .get<(Dependente | DependenteRegistro)[]>(this.dependentesUrl)
-        .pipe(map((lista) => lista.map((item) => normalizarDependenteParaRegistro(item)))),
+        .get<(Dependente | DependenteArmazenadoLegado)[]>(this.dependentesUrl)
+        .pipe(map((lista) => lista.map((item) => normalizarDependenteArmazenado(item)))),
       despesas: this.http.get<Despesa[]>(this.despesasUrl),
       categorias: this.http.get<Categoria[]>(this.categoriasUrl),
       perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
@@ -105,7 +105,7 @@ export class DependentesService {
     );
   }
 
-  criarDependente(payload: CriarDependenteRequest): Observable<DependenteRegistro> {
+  criarDependente(payload: CriarDependenteRequest): Observable<Dependente> {
     const payloadNormalizado = this.normalizarPayload(payload);
 
     if (environment.useMocks) {
@@ -113,14 +113,14 @@ export class DependentesService {
     }
 
     return this.http
-      .post<Dependente | DependenteRegistro>(this.dependentesUrl, payloadNormalizado)
-      .pipe(map((resposta) => normalizarDependenteParaRegistro(resposta)));
+      .post<Dependente | DependenteArmazenadoLegado>(this.dependentesUrl, payloadNormalizado)
+      .pipe(map((resposta) => normalizarDependenteArmazenado(resposta)));
   }
 
   atualizarDependente(
     idDependente: string,
     payload: AtualizarDependenteRequest
-  ): Observable<DependenteRegistro> {
+  ): Observable<Dependente> {
     const payloadNormalizado = this.normalizarPayload(payload);
 
     if (environment.useMocks) {
@@ -128,11 +128,11 @@ export class DependentesService {
     }
 
     return this.http
-      .put<Dependente | DependenteRegistro>(
+      .put<Dependente | DependenteArmazenadoLegado>(
         `${this.dependentesUrl}/${idDependente}`,
         payloadNormalizado
       )
-      .pipe(map((resposta) => normalizarDependenteParaRegistro(resposta)));
+      .pipe(map((resposta) => normalizarDependenteArmazenado(resposta)));
   }
 
   removerDependente(idDependente: string): Observable<void> {
@@ -159,17 +159,14 @@ export class DependentesService {
     };
   }
 
-  private executarMockCriar(payload: CriarDependenteRequest): Observable<DependenteRegistro> {
+  private executarMockCriar(payload: CriarDependenteRequest): Observable<Dependente> {
     const estado = this.obterOuInicializarEstadoMock();
-    const novoRegistro: DependenteRegistro = {
+    const novoRegistro: Dependente = {
       idDependente: this.gerarIdMock(),
       ...payload,
     };
 
-    const dependentesAtualizados = [
-      ...estado.dependentes,
-      converterRegistroParaCoreDependente(novoRegistro),
-    ];
+    const dependentesAtualizados = [...estado.dependentes, novoRegistro];
 
     this.salvarEstadoMock({
       ...estado,
@@ -187,7 +184,7 @@ export class DependentesService {
   private executarMockAtualizar(
     idDependente: string,
     payload: AtualizarDependenteRequest
-  ): Observable<DependenteRegistro> {
+  ): Observable<Dependente> {
     const estado = this.obterOuInicializarEstadoMock();
     const existe = estado.dependentes.some((item) => item.idDependente === idDependente);
 
@@ -195,15 +192,13 @@ export class DependentesService {
       return throwError(() => new Error('Dependente não encontrado.'));
     }
 
-    const atualizado: DependenteRegistro = {
+    const atualizado: Dependente = {
       idDependente,
       ...payload,
     };
 
     const dependentesAtualizados = estado.dependentes.map((item) =>
-      item.idDependente === idDependente
-        ? converterRegistroParaCoreDependente(atualizado)
-        : item
+      item.idDependente === idDependente ? atualizado : item
     );
 
     this.salvarEstadoMock({
@@ -274,11 +269,13 @@ export class DependentesService {
     const usuario = this.authService.usuarioAtual();
     const dadosOnboarding = environment.useMocks ? this.lerDadosOnboardingMock() : null;
 
-    const primeiroNome = usuario?.nome?.trim() || 'Você';
-    const sobrenome = usuario?.sobrenome?.trim() || '';
+    const primeiroNome = usuario?.nomeUsuario?.trim() || 'Você';
+    const sobrenome = usuario?.sobrenomeUsuario?.trim() || '';
     const nomeCompleto = sobrenome ? `${primeiroNome} ${sobrenome}` : primeiroNome;
 
-    const estadoCivil = usuario?.estadoCivil ?? dadosOnboarding?.dadosPrincipais?.estadoCivil ?? null;
+    const estadoCivilBruto = usuario?.estadoCivil ?? dadosOnboarding?.dadosPrincipais?.estadoCivil ?? null;
+    const estadoCivilNormalizado = normalizarEstadoCivil(estadoCivilBruto);
+    const estadoCivil = obterLabelEstadoCivil(estadoCivilNormalizado) ?? estadoCivilBruto;
     const celular = usuario?.celular ?? dadosOnboarding?.dadosPrincipais?.celular ?? null;
     const cidade = usuario?.cidade ?? dadosOnboarding?.dadosPrincipais?.cidade ?? null;
     const uf = usuario?.uf ?? dadosOnboarding?.dadosPrincipais?.uf ?? null;
@@ -304,7 +301,7 @@ export class DependentesService {
   }
 
   private lerDadosOnboardingMock(): MockOnboardingParcial | null {
-    const usuarioId = this.authService.usuarioAtual()?.id ?? USUARIO_ANONIMO_STORAGE_KEY;
+    const usuarioId = this.authService.usuarioAtual()?.idUsuario ?? USUARIO_ANONIMO_STORAGE_KEY;
     const bruto = localStorage.getItem(`${MOCK_ONBOARDING_STORAGE_PREFIX}${usuarioId}`);
     if (!bruto) {
       return null;
@@ -318,7 +315,7 @@ export class DependentesService {
   }
 
   private obterChaveStorageMock(): string {
-    const usuarioId = this.authService.usuarioAtual()?.id ?? USUARIO_ANONIMO_STORAGE_KEY;
+    const usuarioId = this.authService.usuarioAtual()?.idUsuario ?? USUARIO_ANONIMO_STORAGE_KEY;
     return `${MOCK_STORAGE_PREFIX}${usuarioId}`;
   }
 
@@ -336,7 +333,12 @@ export class DependentesService {
           Array.isArray(parsed.resumosMensais) &&
           parsed.perfilFinanceiro
         ) {
-          return parsed as MockEstadoCompartilhado;
+          return {
+            ...(parsed as MockEstadoCompartilhado),
+            dependentes: parsed.dependentes.map((item) =>
+              normalizarDependenteArmazenado(item as DependenteArmazenadoLegado)
+            ),
+          };
         }
       } catch {
         localStorage.removeItem(chave);
@@ -369,19 +371,21 @@ export class DependentesService {
       {
         idDependente: 'dep-maria',
         nomeDependente: 'Maria',
-        tipoDependente: 'FILHO',
-        naturezaDependente: 'PESSOA',
-        grauParentesco: 'Filho(a)',
+        tipoDependente: 'PESSOA',
+        grauParentesco: 'FILHO',
+        tipoAnimal: null,
         genero: 'FEMININO',
+        generoPet: null,
         gastosFixosMensais: 450,
       },
       {
         idDependente: 'dep-thor',
         nomeDependente: 'Thor',
-        tipoDependente: 'OUTRO',
-        naturezaDependente: 'PET',
-        tipoAnimal: 'Cachorro',
-        generoPet: 'Macho',
+        tipoDependente: 'PET',
+        grauParentesco: null,
+        tipoAnimal: 'CACHORRO',
+        genero: null,
+        generoPet: 'MACHO',
         gastosFixosMensais: 220,
       },
     ];

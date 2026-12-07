@@ -1,6 +1,7 @@
-export const TIPOS_RENDA = ['SALARIO', 'INVESTIMENTO', 'FREELANCE'] as const;
+import { OPCOES_TIPO_RENDA, TIPOS_RENDA, TipoRenda } from './listas-fechadas';
 
-export type TipoRenda = (typeof TIPOS_RENDA)[number];
+export { OPCOES_TIPO_RENDA, TIPOS_RENDA };
+export type { TipoRenda };
 
 export interface Renda {
   idRenda: string;

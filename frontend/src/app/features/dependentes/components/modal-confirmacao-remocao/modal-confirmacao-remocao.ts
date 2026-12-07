@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { DependenteRegistro } from '../../models/dependentes-feature.model';
+import { Dependente } from '../../../../core/models';
 import {
   formatarMoedaBr,
   obterResumoMetadadosDependente,
@@ -12,7 +12,7 @@ import {
   styleUrl: './modal-confirmacao-remocao.scss',
 })
 export class ModalConfirmacaoRemocao {
-  readonly dependente = input.required<DependenteRegistro>();
+  readonly dependente = input.required<Dependente>();
   readonly removendo = input<boolean>(false);
 
   readonly confirmar = output<void>();

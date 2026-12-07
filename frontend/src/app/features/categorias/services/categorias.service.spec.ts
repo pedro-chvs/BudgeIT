@@ -25,12 +25,12 @@ describe('CategoriasService', () => {
           provide: AuthService,
           useValue: {
             usuarioAtual: signal({
-              id: 'user-categorias-test',
-              nome: 'Ana',
-              sobrenome: 'Souza',
-              email: 'ana@budgeit.com',
+              idUsuario: 'user-categorias-test',
+              nomeUsuario: 'Ana',
+              sobrenomeUsuario: 'Souza',
+              emailUsuario: 'ana@budgeit.com',
               emailVerificado: true,
-              dataCadastro: '2026-01-01T00:00:00.000Z',
+              dataCriacao: '2026-01-01T00:00:00.000Z',
             }).asReadonly(),
           },
         },
