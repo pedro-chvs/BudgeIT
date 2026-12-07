@@ -1,0 +1,102 @@
+<section class="preferencias-section" aria-labelledby="titulo-preferencias">
+  <header class="section-header">
+    <h2 id="titulo-preferencias">Alertas e notificações de limites</h2>
+    <p class="section-subtitle">
+      Escolha quais avisos de proximidade e excesso de teto deseja visualizar na plataforma (RF24).
+    </p>
+  </header>
+
+  <div class="grupo-preferencias">
+    <h3>Proximidade do teto global</h3>
+    <ul class="switches-lista">
+      @for (opcao of opcoesTetoGlobal; track opcao.chave) {
+        <li class="switch-item">
+          <div class="switch-item__texto">
+            <span [id]="'label-' + opcao.chave" class="switch-item__titulo">{{ opcao.titulo }}</span>
+            <p [id]="'desc-' + opcao.chave" class="switch-item__descricao">{{ opcao.descricao }}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            class="switch-btn"
+            [class.switch-btn--ativo]="rascunho()[opcao.chave]"
+            [attr.aria-checked]="rascunho()[opcao.chave]"
+            [attr.aria-labelledby]="'label-' + opcao.chave"
+            [attr.aria-describedby]="'desc-' + opcao.chave"
+            [disabled]="salvando()"
+            (click)="alternarPreferencia(opcao.chave)"
+          >
+            <span class="switch-btn__thumb" aria-hidden="true"></span>
+            <span class="sr-only">
+              {{ rascunho()[opcao.chave] ? 'Ativado' : 'Desativado' }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="grupo-preferencias">
+    <h3>Excesso de teto e regularização</h3>
+    <ul class="switches-lista">
+      @for (opcao of opcoesExcessos; track opcao.chave) {
+        <li class="switch-item">
+          <div class="switch-item__texto">
+            <span [id]="'label-' + opcao.chave" class="switch-item__titulo">{{ opcao.titulo }}</span>
+            <p [id]="'desc-' + opcao.chave" class="switch-item__descricao">{{ opcao.descricao }}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            class="switch-btn"
+            [class.switch-btn--ativo]="rascunho()[opcao.chave]"
+            [attr.aria-checked]="rascunho()[opcao.chave]"
+            [attr.aria-labelledby]="'label-' + opcao.chave"
+            [attr.aria-describedby]="'desc-' + opcao.chave"
+            [disabled]="salvando()"
+            (click)="alternarPreferencia(opcao.chave)"
+          >
+            <span class="switch-btn__thumb" aria-hidden="true"></span>
+            <span class="sr-only">
+              {{ rascunho()[opcao.chave] ? 'Ativado' : 'Desativado' }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="preferencias-actions">
+    <button
+      type="button"
+      class="btn-link"
+      (click)="restaurarPadrao()"
+      [disabled]="usandoPadrao() || salvando()"
+    >
+      Restaurar padrão
+    </button>
+
+    <div class="preferencias-actions__direita">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="descartarAlteracoes()"
+        [disabled]="!houveAlteracoes() || salvando()"
+      >
+        Descartar
+      </button>
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="confirmarSalvamento()"
+        [disabled]="!houveAlteracoes() || salvando()"
+      >
+        @if (salvando()) {
+          Salvando...
+        } @else {
+          Salvar preferências
+        }
+      </button>
+    </div>
+  </div>
+</section>
