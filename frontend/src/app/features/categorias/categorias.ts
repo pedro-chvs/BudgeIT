@@ -60,7 +60,7 @@ export class Categorias implements OnInit {
   protected readonly idCategoriaSelecionada = signal<string | null>(null);
 
   protected readonly nomeUsuarioAtual = computed(
-    () => this.authService.usuarioAtual()?.nome ?? 'Você'
+    () => this.authService.usuarioAtual()?.nomeUsuario ?? 'Você'
   );
 
   protected readonly opcoesMeses = computed(() =>

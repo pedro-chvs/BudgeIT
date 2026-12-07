@@ -6,6 +6,11 @@ import {
   Categoria,
   Dependente,
   Despesa,
+  normalizarGenero,
+  normalizarGeneroPet,
+  normalizarGrauParentesco,
+  normalizarTipoAnimal,
+  normalizarTipoDependente,
   PerfilFinanceiro,
   ResumoMensal,
 } from '../../../core/models';
@@ -164,7 +169,7 @@ export class CategoriasService {
   }
 
   private obterChaveStorageMock(): string {
-    const usuarioId = this.authService.usuarioAtual()?.id ?? USUARIO_ANONIMO_STORAGE_KEY;
+    const usuarioId = this.authService.usuarioAtual()?.idUsuario ?? USUARIO_ANONIMO_STORAGE_KEY;
     return `${MOCK_STORAGE_PREFIX}${usuarioId}`;
   }
 
@@ -182,7 +187,10 @@ export class CategoriasService {
           Array.isArray(parsed.resumosMensais) &&
           parsed.perfilFinanceiro
         ) {
-          return parsed as MockEstadoCompartilhado;
+          return {
+            ...(parsed as MockEstadoCompartilhado),
+            dependentes: parsed.dependentes.map((item) => this.normalizarDependenteMock(item)),
+          };
         }
       } catch {
         localStorage.removeItem(chave);
@@ -192,6 +200,47 @@ export class CategoriasService {
     const estadoInicial = this.criarEstadoMockInicial();
     this.salvarEstadoMock(estadoInicial);
     return estadoInicial;
+  }
+
+  private normalizarDependenteMock(origem: unknown): Dependente {
+    const item = (origem ?? {}) as Record<string, unknown>;
+    const tipoDependente =
+      normalizarTipoDependente(
+        typeof item['tipoDependente'] === 'string' ? item['tipoDependente'] : null,
+        {
+          naturezaDependente:
+            typeof item['naturezaDependente'] === 'string' ? item['naturezaDependente'] : null,
+          tipoAnimal: typeof item['tipoAnimal'] === 'string' ? item['tipoAnimal'] : null,
+          generoPet: typeof item['generoPet'] === 'string' ? item['generoPet'] : null,
+        }
+      ) ?? 'PESSOA';
+
+    const gastos = Number(item['gastosFixosMensais'] ?? 0);
+
+    return {
+      idDependente: String(item['idDependente'] ?? ''),
+      nomeDependente: String(item['nomeDependente'] ?? ''),
+      tipoDependente,
+      grauParentesco:
+        tipoDependente === 'PESSOA'
+          ? normalizarGrauParentesco(
+              typeof item['grauParentesco'] === 'string' ? item['grauParentesco'] : null
+            )
+          : null,
+      tipoAnimal:
+        tipoDependente === 'PET'
+          ? normalizarTipoAnimal(typeof item['tipoAnimal'] === 'string' ? item['tipoAnimal'] : null)
+          : null,
+      genero:
+        tipoDependente === 'PESSOA'
+          ? normalizarGenero(typeof item['genero'] === 'string' ? item['genero'] : null)
+          : null,
+      generoPet:
+        tipoDependente === 'PET'
+          ? normalizarGeneroPet(typeof item['generoPet'] === 'string' ? item['generoPet'] : null)
+          : null,
+      gastosFixosMensais: arredondarMoeda(Math.max(0, Number.isFinite(gastos) ? gastos : 0)),
+    };
   }
 
   private salvarEstadoMock(estado: MockEstadoCompartilhado): void {
@@ -215,19 +264,21 @@ export class CategoriasService {
       {
         idDependente: 'dep-maria',
         nomeDependente: 'Maria',
-        tipoDependente: 'FILHO',
-        naturezaDependente: 'PESSOA',
-        grauParentesco: 'Filho(a)',
+        tipoDependente: 'PESSOA',
+        grauParentesco: 'FILHO',
+        tipoAnimal: null,
         genero: 'FEMININO',
+        generoPet: null,
         gastosFixosMensais: 450,
       },
       {
         idDependente: 'dep-thor',
         nomeDependente: 'Thor',
-        tipoDependente: 'OUTRO',
-        naturezaDependente: 'PET',
-        tipoAnimal: 'Cachorro',
-        generoPet: 'Macho',
+        tipoDependente: 'PET',
+        grauParentesco: null,
+        tipoAnimal: 'CACHORRO',
+        genero: null,
+        generoPet: 'MACHO',
         gastosFixosMensais: 220,
       },
     ];
