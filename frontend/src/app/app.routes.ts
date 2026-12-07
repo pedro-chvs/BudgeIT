@@ -143,12 +143,8 @@ export const routes: Routes = [
       },
       {
         path: 'perfil',
-        title: 'Perfil | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Perfil',
-          description: 'Dados pessoais e pendências de cadastro do usuário.',
-        },
+        title: 'Meu Perfil | BudgeIT',
+        loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
       },
     ],
   },
