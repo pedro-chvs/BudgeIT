@@ -132,11 +132,8 @@ export const routes: Routes = [
       {
         path: 'configuracoes',
         title: 'Configurações | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Configurações',
-          description: 'Perfil financeiro, teto global, segurança e preferências.',
-        },
+        loadComponent: () =>
+          import('./features/configuracoes/configuracoes').then((m) => m.Configuracoes),
       },
       {
         path: 'perfil',

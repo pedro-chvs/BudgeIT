@@ -1,0 +1,160 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.configuracoes-page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  max-width: 1080px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: $spacing-md;
+
+  h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    color: $color-text;
+  }
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: $color-text-muted;
+}
+
+.link-perfil {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  color: $color-primary;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  @include focus-ring;
+
+  &:hover {
+    border-color: $color-primary;
+    background-color: $color-primary-soft;
+  }
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  padding: 0.8rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+
+  &--sucesso {
+    border: 1px solid $color-primary;
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+
+  &--erro {
+    border: 1px solid $color-danger;
+    background-color: $color-danger-soft;
+    color: $color-danger;
+  }
+}
+
+.btn-fechar-banner,
+.btn-recarregar {
+  padding: 0.35rem 0.75rem;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.btn-fechar-banner {
+  border: 1px solid $color-primary;
+  color: $color-primary;
+}
+
+.btn-recarregar {
+  border: 1px solid $color-danger;
+  color: $color-danger;
+}
+
+.estado-carregando {
+  padding: $spacing-xl;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border-radius: $radius-md;
+  background-color: $color-surface-muted;
+  border: 1px solid $color-border;
+}
+
+.tab-btn {
+  flex: 1 1 160px;
+  min-height: 2.5rem;
+  padding: 0.55rem $spacing-md;
+  border: 1px solid transparent;
+  border-radius: $radius-sm;
+  background-color: transparent;
+  color: $color-text-muted;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  @include focus-ring;
+
+  &:hover:not(&--ativa) {
+    color: $color-text;
+    background-color: rgba($color-surface, 0.7);
+  }
+
+  &--ativa {
+    background-color: $color-surface;
+    border-color: $color-border;
+    color: $color-primary;
+    box-shadow: $shadow-sm;
+  }
+}
+
+.panel-surface {
+  padding: $spacing-lg;
+  border-radius: $radius-lg;
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-sm;
+}
+
+@include respond-below(640px) {
+  .panel-surface {
+    padding: $spacing-md;
+  }
+
+  .tabs-bar {
+    flex-direction: column;
+  }
+
+  .tab-btn {
+    flex: none;
+    width: 100%;
+    text-align: left;
+  }
+}
