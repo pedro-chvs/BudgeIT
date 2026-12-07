@@ -9,21 +9,19 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  GENEROS_PET,
+  Dependente,
   Genero,
   GeneroPet,
-  GRAUS_PARENTESCO,
   GrauParentesco,
   OPCOES_GENERO,
-  TIPOS_ANIMAL,
+  OPCOES_GENERO_PET,
+  OPCOES_GRAU_PARENTESCO,
+  OPCOES_TIPO_ANIMAL,
   TipoAnimal,
+  TipoDependente,
 } from '../../../../core/models';
 import { textoObrigatorioValidator } from '../../../../shared/validators/dominio.validators';
-import {
-  CriarDependenteRequest,
-  DependenteRegistro,
-  TipoDependenteDominio,
-} from '../../models/dependentes-feature.model';
+import { CriarDependenteRequest } from '../../models/dependentes-feature.model';
 import {
   converterTextoMoedaParaNumero,
   formatarMoedaBr,
@@ -46,23 +44,23 @@ export interface SubmissaoDependenteEvento {
 export class FormularioDependente {
   private readonly formBuilder = inject(NonNullableFormBuilder);
 
-  readonly dependenteEmEdicao = input<DependenteRegistro | null>(null);
+  readonly dependenteEmEdicao = input<Dependente | null>(null);
   readonly salvando = input<boolean>(false);
   readonly versaoReset = input<number>(0);
 
   readonly submeter = output<SubmissaoDependenteEvento>();
   readonly cancelarEdicao = output<void>();
 
-  protected readonly grausParentesco = GRAUS_PARENTESCO;
+  protected readonly opcoesGrauParentesco = OPCOES_GRAU_PARENTESCO;
   protected readonly opcoesGenero = OPCOES_GENERO;
-  protected readonly tiposAnimal = TIPOS_ANIMAL;
-  protected readonly generosPet = GENEROS_PET;
+  protected readonly opcoesTipoAnimal = OPCOES_TIPO_ANIMAL;
+  protected readonly opcoesGeneroPet = OPCOES_GENERO_PET;
   protected readonly maxTamanhoNome = MAX_TAMANHO_NOME_DEPENDENTE;
 
-  protected readonly tipoSelecionado = signal<TipoDependenteDominio>('PESSOA');
+  protected readonly tipoSelecionado = signal<TipoDependente>('PESSOA');
 
   protected readonly formulario = this.formBuilder.group({
-    tipoDependente: ['PESSOA' as TipoDependenteDominio, [Validators.required]],
+    tipoDependente: ['PESSOA' as TipoDependente, [Validators.required]],
     nomeDependente: [
       '',
       [textoObrigatorioValidator, Validators.maxLength(MAX_TAMANHO_NOME_DEPENDENTE)],
@@ -109,7 +107,7 @@ export class FormularioDependente {
     });
   }
 
-  protected onTipoChange(tipo: TipoDependenteDominio): void {
+  protected onTipoChange(tipo: TipoDependente): void {
     this.tipoSelecionado.set(tipo);
     this.formulario.controls.tipoDependente.setValue(tipo);
     this.atualizarValidadoresPorTipo(tipo);
@@ -157,7 +155,7 @@ export class FormularioDependente {
     });
   }
 
-  private atualizarValidadoresPorTipo(tipo: TipoDependenteDominio): void {
+  private atualizarValidadoresPorTipo(tipo: TipoDependente): void {
     const grauControl = this.formulario.controls.grauParentesco;
     const generoControl = this.formulario.controls.genero;
     const animalControl = this.formulario.controls.tipoAnimal;
@@ -181,7 +179,7 @@ export class FormularioDependente {
     animalControl.markAsUntouched();
   }
 
-  private resetarFormulario(tipoAtual: TipoDependenteDominio): void {
+  private resetarFormulario(tipoAtual: TipoDependente): void {
     this.tipoSelecionado.set(tipoAtual);
     this.formulario.reset(
       {

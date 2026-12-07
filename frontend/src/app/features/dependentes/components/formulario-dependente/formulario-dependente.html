@@ -66,8 +66,8 @@
           [attr.aria-describedby]="campoInvalido('grauParentesco') ? 'erro-dep-parentesco' : null"
         >
           <option value="">Selecionar...</option>
-          @for (grau of grausParentesco; track grau) {
-            <option [value]="grau">{{ grau }}</option>
+          @for (opcao of opcoesGrauParentesco; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.label }}</option>
           }
         </select>
         @if (campoInvalido('grauParentesco')) {
@@ -96,8 +96,8 @@
           [attr.aria-describedby]="campoInvalido('tipoAnimal') ? 'erro-dep-animal' : null"
         >
           <option value="">Selecionar...</option>
-          @for (animal of tiposAnimal; track animal) {
-            <option [value]="animal">{{ animal }}</option>
+          @for (opcao of opcoesTipoAnimal; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.label }}</option>
           }
         </select>
         @if (campoInvalido('tipoAnimal')) {
@@ -111,8 +111,8 @@
         <label for="dependente-genero-pet">Gênero (opcional)</label>
         <select id="dependente-genero-pet" formControlName="generoPet">
           <option value="">Selecionar...</option>
-          @for (generoPet of generosPet; track generoPet) {
-            <option [value]="generoPet">{{ generoPet }}</option>
+          @for (opcao of opcoesGeneroPet; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.label }}</option>
           }
         </select>
       </div>

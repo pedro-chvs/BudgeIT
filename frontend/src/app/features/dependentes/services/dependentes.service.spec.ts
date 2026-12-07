@@ -24,12 +24,13 @@ describe('DependentesService', () => {
           provide: AuthService,
           useValue: {
             usuarioAtual: signal({
-              id: 'user-dep-test',
-              nome: 'Ana',
-              sobrenome: 'Souza',
-              email: 'ana@budgeit.com',
+              idUsuario: 'user-dep-test',
+              nomeUsuario: 'Ana',
+              sobrenomeUsuario: 'Souza',
+              emailUsuario: 'ana@budgeit.com',
               emailVerificado: true,
-              dataCadastro: '2026-01-01T00:00:00.000Z',
+              estadoCivil: 'SOLTEIRO' as const,
+              dataCriacao: '2026-01-01T00:00:00.000Z',
             }).asReadonly(),
           },
         },
@@ -55,9 +56,9 @@ describe('DependentesService', () => {
         nomeDependente: '  Luna  ',
         tipoDependente: 'PET',
         grauParentesco: null,
-        tipoAnimal: 'Gato',
+        tipoAnimal: 'GATO',
         genero: null,
-        generoPet: 'Fêmea',
+        generoPet: 'FEMEA',
         gastosFixosMensais: 180,
       })
     );
@@ -70,9 +71,9 @@ describe('DependentesService', () => {
         nomeDependente: 'Luna Silva',
         tipoDependente: 'PET',
         grauParentesco: null,
-        tipoAnimal: 'Gato',
+        tipoAnimal: 'GATO',
         genero: null,
-        generoPet: 'Fêmea',
+        generoPet: 'FEMEA',
         gastosFixosMensais: 220,
       })
     );
@@ -81,6 +82,7 @@ describe('DependentesService', () => {
 
     const aposUpdate = await firstValueFrom(service.carregarContextoInicial());
     expect(aposUpdate.resumosMensais.at(-1)?.valorPoupado).toBe(poupadoAntes);
+    expect(aposUpdate.resumoPerfil.estadoCivil).toBe('Solteiro(a)');
 
     await firstValueFrom(service.removerDependente(criado.idDependente));
     const aposRemocao = await firstValueFrom(service.carregarContextoInicial());
@@ -95,7 +97,7 @@ describe('DependentesService', () => {
     const payload = {
       nomeDependente: 'Lucas',
       tipoDependente: 'PESSOA' as const,
-      grauParentesco: 'Filho(a)' as const,
+      grauParentesco: 'FILHO' as const,
       tipoAnimal: null,
       genero: 'MASCULINO' as const,
       generoPet: null,
