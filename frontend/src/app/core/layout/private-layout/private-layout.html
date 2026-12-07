@@ -16,7 +16,7 @@
 
     <div class="sidebar-footer">
       <a class="nav-link" routerLink="/app/perfil" routerLinkActive="active">
-        {{ usuarioAtual()?.nome ?? 'Perfil' }}
+        {{ usuarioAtual()?.nomeUsuario ?? 'Perfil' }}
       </a>
       <button type="button" class="logout-btn" (click)="abrirConfirmacaoSaida()">
         Sair

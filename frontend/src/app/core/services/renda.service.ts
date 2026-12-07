@@ -2,7 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PerfilFinanceiro, RegimeRenda } from '../models/perfil-financeiro.model';
+import { normalizarTipoRenda } from '../models/listas-fechadas';
+import { PerfilFinanceiro } from '../models/perfil-financeiro.model';
 import { Renda, TipoRenda } from '../models/renda.model';
 
 export interface CriarRendaRequest {
@@ -30,7 +31,7 @@ const MOCK_RENDAS_STORAGE_KEY = 'budgeit_mock_rendas';
  * - Renda VARIÁVEL: apenas a soma das rendas lançadas no mês.
  */
 export function calcularRendaTotalDoMes(
-  regime: RegimeRenda,
+  regime: TipoRenda,
   rendaMensalPerfil: number,
   rendasDoMes: Renda[]
 ): number {
@@ -62,7 +63,7 @@ export class RendaService {
 
   listarPorMes(
     mesReferencia: string,
-    regimeMock: RegimeRenda = 'FIXA'
+    regimeMock: TipoRenda = 'FIXA'
   ): Observable<RendasMesResumo> {
     if (environment.useMocks) {
       return of(this.montarResumoMock(mesReferencia, regimeMock)).pipe(delay(200));
@@ -121,7 +122,7 @@ export class RendaService {
     return this.http.delete<void>(`${this.apiBaseUrl}/${idRenda}`);
   }
 
-  private montarResumoMock(mesReferencia: string, regimeMock: RegimeRenda): RendasMesResumo {
+  private montarResumoMock(mesReferencia: string, regimeMock: TipoRenda): RendasMesResumo {
     const perfil: PerfilFinanceiro = {
       ...this.perfilBaseMock,
       tipoRenda: regimeMock,
@@ -144,9 +145,11 @@ export class RendaService {
     const raw = localStorage.getItem(MOCK_RENDAS_STORAGE_KEY);
     if (raw) {
       try {
-        const parsed = JSON.parse(raw) as Renda[];
+        const parsed = JSON.parse(raw) as unknown;
         if (Array.isArray(parsed)) {
-          return parsed;
+          return parsed
+            .map((item) => this.normalizarRendaArmazenada(item))
+            .filter((item): item is Renda => item !== null);
         }
       } catch {
         localStorage.removeItem(MOCK_RENDAS_STORAGE_KEY);
@@ -156,6 +159,33 @@ export class RendaService {
     const iniciais = this.gerarRendasIniciaisMock();
     this.salvarMockRendas(iniciais);
     return iniciais;
+  }
+
+  private normalizarRendaArmazenada(origem: unknown): Renda | null {
+    if (!origem || typeof origem !== 'object') {
+      return null;
+    }
+
+    const item = origem as Partial<Record<keyof Renda, unknown>>;
+    const idRenda = String(item.idRenda ?? '').trim();
+    const descricaoRenda = String(item.descricaoRenda ?? '').trim();
+    const dataRenda = String(item.dataRenda ?? '').trim();
+    const valorRenda = Number(item.valorRenda);
+
+    if (!idRenda || !descricaoRenda || !dataRenda || !Number.isFinite(valorRenda)) {
+      return null;
+    }
+
+    const tipoNormalizado =
+      normalizarTipoRenda(typeof item.tipoRenda === 'string' ? item.tipoRenda : null) ?? 'VARIAVEL';
+
+    return {
+      idRenda,
+      descricaoRenda,
+      valorRenda,
+      dataRenda,
+      tipoRenda: tipoNormalizado,
+    };
   }
 
   private salvarMockRendas(rendas: Renda[]): void {
@@ -174,14 +204,14 @@ export class RendaService {
         descricaoRenda: 'Projeto freela landing page',
         valorRenda: 1200,
         dataRenda: `${prefixo}-10`,
-        tipoRenda: 'FREELANCE',
+        tipoRenda: 'VARIAVEL',
       },
       {
         idRenda: 'renda-mock-2',
         descricaoRenda: 'Dividendos FIIs e CDB',
         valorRenda: 320.5,
         dataRenda: `${prefixo}-05`,
-        tipoRenda: 'INVESTIMENTO',
+        tipoRenda: 'VARIAVEL',
       },
     ];
   }

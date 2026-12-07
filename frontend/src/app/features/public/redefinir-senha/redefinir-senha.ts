@@ -72,7 +72,7 @@ export class RedefinirSenha {
   );
 
   constructor() {
-    const emailUsuarioLogado = this.authService.usuarioAtual()?.email;
+    const emailUsuarioLogado = this.authService.usuarioAtual()?.emailUsuario;
     if (emailUsuarioLogado) {
       this.solicitarForm.controls.email.setValue(emailUsuarioLogado);
     }
