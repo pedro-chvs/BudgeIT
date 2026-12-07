@@ -124,11 +124,8 @@ export const routes: Routes = [
       {
         path: 'objetivos',
         title: 'Objetivos | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Objetivos',
-          description: 'Metas financeiras, poupado livre e objetivo final (RD07, RD08).',
-        },
+        loadComponent: () =>
+          import('./features/objetivos/objetivos').then((m) => m.Objetivos),
       },
       {
         path: 'rendas',
