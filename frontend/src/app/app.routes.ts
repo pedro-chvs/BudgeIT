@@ -112,20 +112,14 @@ export const routes: Routes = [
       {
         path: 'categorias',
         title: 'Categorias | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Categorias',
-          description: 'Categorias padrão, personalizadas e tetos mensais (RF03, RF09).',
-        },
+        loadComponent: () =>
+          import('./features/categorias/categorias').then((m) => m.Categorias),
       },
       {
         path: 'dependentes',
         title: 'Dependentes | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Dependentes',
-          description: 'Gestão de dependentes pessoas e pets e gastos fixos informativos (RD06).',
-        },
+        loadComponent: () =>
+          import('./features/dependentes/dependentes').then((m) => m.Dependentes),
       },
       {
         path: 'objetivos',
