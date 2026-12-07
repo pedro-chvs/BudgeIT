@@ -235,6 +235,41 @@ export class AuthService {
     return this.isAuthenticated();
   }
 
+  atualizarUsuarioAtual(usuarioAtualizado: Usuario): void {
+    const atual = this.usuarioSignal();
+    const usuarioMesclado: Usuario = {
+      idUsuario: atual?.idUsuario ?? usuarioAtualizado.idUsuario,
+      nomeUsuario: usuarioAtualizado.nomeUsuario.trim(),
+      sobrenomeUsuario: usuarioAtualizado.sobrenomeUsuario.trim(),
+      emailUsuario: atual?.emailUsuario ?? usuarioAtualizado.emailUsuario,
+      emailVerificado: atual?.emailVerificado ?? usuarioAtualizado.emailVerificado,
+      dataCriacao: atual?.dataCriacao ?? usuarioAtualizado.dataCriacao,
+      dataNascimento: usuarioAtualizado.dataNascimento?.trim() || null,
+      genero: normalizarGenero(usuarioAtualizado.genero),
+      estadoCivil: normalizarEstadoCivil(usuarioAtualizado.estadoCivil),
+      celular: usuarioAtualizado.celular?.trim() || null,
+      uf: normalizarUf(usuarioAtualizado.uf),
+      cidade: usuarioAtualizado.cidade?.trim() || null,
+    };
+
+    const usarSessionStorage =
+      !localStorage.getItem(TOKEN_STORAGE_KEY) &&
+      !localStorage.getItem(USER_STORAGE_KEY) &&
+      Boolean(sessionStorage.getItem(TOKEN_STORAGE_KEY) || sessionStorage.getItem(USER_STORAGE_KEY));
+
+    const targetStorage = usarSessionStorage ? sessionStorage : localStorage;
+    targetStorage.setItem(USER_STORAGE_KEY, JSON.stringify(usuarioMesclado));
+
+    const emailChave = usuarioMesclado.emailUsuario.trim().toLowerCase();
+    const contaMock = this.mockContas.get(emailChave);
+    if (contaMock) {
+      contaMock.usuario = usuarioMesclado;
+      this.salvarMockContas();
+    }
+
+    this.usuarioSignal.set(usuarioMesclado);
+  }
+
   private isContaElegivel(usuario: Usuario | null): boolean {
     if (!usuario || !usuario.emailVerificado) {
       return false;
