@@ -1,0 +1,274 @@
+<section class="perfil-page" aria-labelledby="perfil-titulo">
+  <header class="page-header">
+    <div>
+      <h1 id="perfil-titulo">Meu Perfil</h1>
+      <p class="subtitulo">
+        Consulte o status da sua conta e mantenha seus dados pessoais atualizados.
+      </p>
+    </div>
+  </header>
+
+  @if (usuarioAtual(); as usuario) {
+    <article class="card resumo-card" aria-label="Identificação da conta">
+      <div class="identidade-grupo">
+        <div class="avatar" aria-hidden="true">{{ iniciaisUsuario() }}</div>
+        <div class="identidade-texto">
+          <h2 class="nome-completo">{{ nomeCompleto() }}</h2>
+          <p class="email-principal">{{ usuario.emailUsuario }}</p>
+          @if (dataCriacaoExtenso(); as textoCriacao) {
+            <p class="meta-criacao">{{ textoCriacao }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="badges-status">
+        <span
+          class="badge"
+          [class.badge--sucesso]="usuario.emailVerificado"
+          [class.badge--aviso]="!usuario.emailVerificado"
+        >
+          {{ usuario.emailVerificado ? 'E-mail verificado' : 'E-mail pendente' }}
+        </span>
+        <span
+          class="badge"
+          [class.badge--sucesso]="statusCadastral().completo"
+          [class.badge--aviso]="!statusCadastral().completo"
+        >
+          {{ statusCadastral().completo ? 'Cadastro completo' : 'Dados complementares pendentes' }}
+        </span>
+      </div>
+    </article>
+
+    @if (!statusCadastral().completo) {
+      <div class="banner banner--aviso" role="status">
+        <p>
+          Alguns dados complementares ainda estão pendentes:
+          <strong>{{ statusCadastral().camposPendentes.join(', ') }}</strong>. Você pode preenchê-los abaixo quando preferir.
+        </p>
+      </div>
+    }
+
+    @if (mensagemSucesso(); as sucesso) {
+      <div class="banner banner--sucesso" role="status" aria-live="polite">
+        <span>{{ sucesso }}</span>
+        <button
+          type="button"
+          class="banner-close"
+          aria-label="Fechar aviso de sucesso"
+          (click)="fecharFeedbackSucesso()"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    @if (mensagemErro(); as erro) {
+      <div class="banner banner--erro" role="alert">
+        <span>{{ erro }}</span>
+        <button
+          type="button"
+          class="banner-close"
+          aria-label="Fechar aviso de erro"
+          (click)="fecharFeedbackErro()"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    <form class="card perfil-form" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+      <div class="secao-cabecalho">
+        <h2>Dados pessoais</h2>
+        <p>Os campos obrigatórios garantem a identificação e a segurança da sua conta.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="perfil-nome">Nome <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            id="perfil-nome"
+            type="text"
+            autocomplete="given-name"
+            maxlength="100"
+            formControlName="nomeUsuario"
+            [attr.aria-invalid]="campoInvalido('nomeUsuario')"
+            [attr.aria-describedby]="obterErroNome('nomeUsuario') ? 'erro-perfil-nome' : null"
+          />
+          @if (obterErroNome('nomeUsuario'); as erroNome) {
+            <p id="erro-perfil-nome" class="field-error" role="alert">{{ erroNome }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-sobrenome">Sobrenome <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            id="perfil-sobrenome"
+            type="text"
+            autocomplete="family-name"
+            maxlength="100"
+            formControlName="sobrenomeUsuario"
+            [attr.aria-invalid]="campoInvalido('sobrenomeUsuario')"
+            [attr.aria-describedby]="
+              obterErroNome('sobrenomeUsuario') ? 'erro-perfil-sobrenome' : null
+            "
+          />
+          @if (obterErroNome('sobrenomeUsuario'); as erroSobrenome) {
+            <p id="erro-perfil-sobrenome" class="field-error" role="alert">{{ erroSobrenome }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-data-nascimento">
+            Data de nascimento <span class="obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="perfil-data-nascimento"
+            type="date"
+            autocomplete="bday"
+            min="1900-01-01"
+            [attr.max]="dataMaximaNascimento"
+            formControlName="dataNascimento"
+            [attr.aria-invalid]="campoInvalido('dataNascimento')"
+            [attr.aria-describedby]="obterErroDataNascimento() ? 'erro-perfil-nascimento' : null"
+          />
+          @if (obterErroDataNascimento(); as erroNascimento) {
+            <p id="erro-perfil-nascimento" class="field-error" role="alert">{{ erroNascimento }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-genero">Gênero <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <select
+            id="perfil-genero"
+            formControlName="genero"
+            [attr.aria-invalid]="campoInvalido('genero')"
+            [attr.aria-describedby]="campoInvalido('genero') ? 'erro-perfil-genero' : null"
+          >
+            <option value="">Selecionar...</option>
+            @for (opcao of opcoesGenero; track opcao.valor) {
+              <option [value]="opcao.valor">{{ opcao.label }}</option>
+            }
+          </select>
+          @if (campoInvalido('genero')) {
+            <p id="erro-perfil-genero" class="field-error" role="alert">Selecione seu gênero.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-estado-civil">Estado civil</label>
+          <select id="perfil-estado-civil" formControlName="estadoCivil">
+            <option value="">Não informado</option>
+            @for (opcao of opcoesEstadoCivil; track opcao.valor) {
+              <option [value]="opcao.valor">{{ opcao.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-celular">Celular</label>
+          <input
+            id="perfil-celular"
+            type="tel"
+            inputmode="numeric"
+            maxlength="15"
+            autocomplete="tel-national"
+            placeholder="(00) 00000-0000"
+            formControlName="celular"
+            (input)="onCelularInput($event)"
+            [attr.aria-invalid]="campoInvalido('celular')"
+            [attr.aria-describedby]="obterErroCelular() ? 'erro-perfil-celular' : null"
+          />
+          @if (obterErroCelular(); as erroCelular) {
+            <p id="erro-perfil-celular" class="field-error" role="alert">{{ erroCelular }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-uf">UF (Unidade da Federação)</label>
+          <select id="perfil-uf" formControlName="uf" (change)="onUfChange()">
+            <option value="">Selecionar...</option>
+            @for (uf of ufs; track uf) {
+              <option [value]="uf">{{ uf }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="perfil-cidade">Cidade</label>
+          <select
+            id="perfil-cidade"
+            formControlName="cidade"
+            [attr.aria-invalid]="campoInvalido('cidade')"
+            [attr.aria-describedby]="campoInvalido('cidade') ? 'erro-perfil-cidade' : null"
+          >
+            <option value="">
+              @if (carregandoCidades()) {
+                Carregando cidades...
+              } @else if (!formulario.controls.uf.value) {
+                Selecione uma UF primeiro
+              } @else {
+                Selecionar...
+              }
+            </option>
+            @for (cidade of cidadesDisponiveis(); track cidade) {
+              <option [value]="cidade">{{ cidade }}</option>
+            }
+          </select>
+          @if (campoInvalido('cidade')) {
+            <p id="erro-perfil-cidade" class="field-error" role="alert">
+              Selecione a cidade correspondente à UF informada.
+            </p>
+          }
+        </div>
+      </div>
+
+      <fieldset class="secao-somente-leitura">
+        <legend>Informações da conta (somente leitura)</legend>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="perfil-email">E-mail</label>
+            <input
+              id="perfil-email"
+              type="email"
+              [value]="usuario.emailUsuario"
+              readonly
+              aria-describedby="ajuda-perfil-email"
+            />
+            <p id="ajuda-perfil-email" class="field-hint">
+              A alteração de e-mail requer confirmação de segurança e não pode ser feita diretamente nesta tela.
+            </p>
+          </div>
+
+          <div class="form-field">
+            <label for="perfil-data-criacao">Data de criação da conta</label>
+            <input
+              id="perfil-data-criacao"
+              type="text"
+              [value]="dataCriacaoFormatada()"
+              readonly
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="formulario.pristine || salvando()"
+          (click)="descartarAlteracoes()"
+        >
+          Descartar alterações
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="!podeSalvar()">
+          {{ salvando() ? 'Salvando...' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="card estado-vazio" role="alert">
+      <p>Não foi possível carregar os dados do seu perfil. Faça login novamente.</p>
+    </div>
+  }
+</section>
