@@ -1,0 +1,75 @@
+<section class="lista-card" aria-labelledby="titulo-suas-categorias">
+  <h2 id="titulo-suas-categorias">Suas categorias</h2>
+
+  @if (resumos().length === 0) {
+    <div class="estado-vazio">
+      Nenhuma categoria encontrada para a busca informada.
+    </div>
+  } @else {
+    <ul class="categorias-lista">
+      @for (resumo of resumos(); track resumo.categoria.idCategoria) {
+        @let selecionada = resumo.categoria.idCategoria === idCategoriaSelecionada();
+        @let alerta = resumo.avaliacaoTeto.disparaAlerta;
+
+        <li>
+          <button
+            type="button"
+            class="categoria-item"
+            [class.categoria-item--selecionada]="selecionada"
+            [class.categoria-item--alerta]="alerta"
+            [attr.aria-pressed]="selecionada"
+            (click)="selecionarCategoria.emit(resumo.categoria.idCategoria)"
+          >
+            <div class="categoria-identificacao">
+              <span class="categoria-nome">
+                @if (alerta) {
+                  <span class="icone-alerta" aria-hidden="true">!</span>
+                }
+                {{ resumo.categoria.nomeCategoria }}
+              </span>
+
+              <span
+                class="badge-tipo"
+                [class.badge-tipo--personalizada]="resumo.categoria.personalizada"
+              >
+                {{ resumo.categoria.personalizada ? 'Personalizada' : 'Padrão' }}
+              </span>
+            </div>
+
+            <div class="categoria-metricas">
+              @if (resumo.avaliacaoTeto.status === 'SEM_TETO') {
+                <span class="valores-texto">
+                  {{ formatarMoeda(resumo.totalGasto) }}
+                </span>
+                <span class="sem-teto-badge">Sem teto</span>
+              } @else {
+                <span class="valores-texto" [class.texto-perigo]="alerta">
+                  {{ formatarMoeda(resumo.totalGasto) }} de {{ formatarMoeda(resumo.avaliacaoTeto.teto) }}
+                </span>
+
+                <div
+                  class="barra-progresso"
+                  role="progressbar"
+                  [attr.aria-valuenow]="resumo.avaliacaoTeto.percentualGasto"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'Uso do teto de ' + resumo.categoria.nomeCategoria"
+                >
+                  <div
+                    class="barra-preenchimento"
+                    [class.barra-preenchimento--alerta]="alerta"
+                    [style.width.%]="resumo.avaliacaoTeto.percentualBarra"
+                  ></div>
+                </div>
+
+                <span class="percentual-texto" [class.texto-perigo]="alerta">
+                  {{ resumo.avaliacaoTeto.percentualGasto }}%
+                </span>
+              }
+            </div>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

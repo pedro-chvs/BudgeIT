@@ -1,0 +1,147 @@
+<section class="form-card" aria-labelledby="titulo-form-dependente">
+  <header class="form-header">
+    <h2 id="titulo-form-dependente">
+      {{ dependenteEmEdicao() ? 'Editar dependente' : 'Cadastrar dependente' }}
+    </h2>
+
+    @if (dependenteEmEdicao()) {
+      <button type="button" class="btn-cancelar" (click)="cancelarEdicao.emit()">
+        Cancelar edição
+      </button>
+    }
+  </header>
+
+  <form class="dependente-form" [formGroup]="formulario" (ngSubmit)="aoSubmeter()" novalidate>
+    <fieldset class="campo-tipo">
+      <legend>Tipo</legend>
+
+      <label class="radio-opcao">
+        <input
+          type="radio"
+          name="tipoDependente"
+          formControlName="tipoDependente"
+          value="PESSOA"
+          (change)="onTipoChange('PESSOA')"
+        />
+        <span>Pessoa</span>
+      </label>
+
+      <label class="radio-opcao">
+        <input
+          type="radio"
+          name="tipoDependente"
+          formControlName="tipoDependente"
+          value="PET"
+          (change)="onTipoChange('PET')"
+        />
+        <span>Animal doméstico</span>
+      </label>
+    </fieldset>
+
+    <div class="campo">
+      <label for="dependente-nome">Nome</label>
+      <input
+        id="dependente-nome"
+        type="text"
+        placeholder="Nome do dependente"
+        [attr.maxlength]="maxTamanhoNome"
+        formControlName="nomeDependente"
+        [attr.aria-invalid]="campoInvalido('nomeDependente')"
+        [attr.aria-describedby]="campoInvalido('nomeDependente') ? 'erro-dep-nome' : null"
+      />
+      @if (campoInvalido('nomeDependente')) {
+        <span id="erro-dep-nome" class="erro-campo" role="alert">
+          Informe o nome do dependente.
+        </span>
+      }
+    </div>
+
+    @if (tipoSelecionado() === 'PESSOA') {
+      <div class="campo">
+        <label for="dependente-parentesco">Grau de parentesco</label>
+        <select
+          id="dependente-parentesco"
+          formControlName="grauParentesco"
+          [attr.aria-invalid]="campoInvalido('grauParentesco')"
+          [attr.aria-describedby]="campoInvalido('grauParentesco') ? 'erro-dep-parentesco' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (grau of grausParentesco; track grau) {
+            <option [value]="grau">{{ grau }}</option>
+          }
+        </select>
+        @if (campoInvalido('grauParentesco')) {
+          <span id="erro-dep-parentesco" class="erro-campo" role="alert">
+            Selecione o grau de parentesco.
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="dependente-genero">Gênero (opcional)</label>
+        <select id="dependente-genero" formControlName="genero">
+          <option value="">Selecionar...</option>
+          @for (opcao of opcoesGenero; track opcao.valor) {
+            <option [value]="opcao.valor">{{ opcao.label }}</option>
+          }
+        </select>
+      </div>
+    } @else {
+      <div class="campo">
+        <label for="dependente-tipo-animal">Tipo de animal</label>
+        <select
+          id="dependente-tipo-animal"
+          formControlName="tipoAnimal"
+          [attr.aria-invalid]="campoInvalido('tipoAnimal')"
+          [attr.aria-describedby]="campoInvalido('tipoAnimal') ? 'erro-dep-animal' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (animal of tiposAnimal; track animal) {
+            <option [value]="animal">{{ animal }}</option>
+          }
+        </select>
+        @if (campoInvalido('tipoAnimal')) {
+          <span id="erro-dep-animal" class="erro-campo" role="alert">
+            Selecione o tipo de animal.
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="dependente-genero-pet">Gênero (opcional)</label>
+        <select id="dependente-genero-pet" formControlName="generoPet">
+          <option value="">Selecionar...</option>
+          @for (generoPet of generosPet; track generoPet) {
+            <option [value]="generoPet">{{ generoPet }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="campo">
+      <label for="dependente-gastos-fixos">Gastos fixos mensais</label>
+      <input
+        id="dependente-gastos-fixos"
+        type="text"
+        inputmode="numeric"
+        placeholder="R$ 0,00"
+        formControlName="gastosFixosTexto"
+        (input)="onGastosInput($event)"
+        aria-describedby="ajuda-dep-gastos"
+      />
+      <span id="ajuda-dep-gastos" class="ajuda-campo">
+        Valor apenas informativo (não entra no saldo nem nos tetos).
+      </span>
+    </div>
+
+    <div class="acoes">
+      <button type="submit" class="btn-salvar" [disabled]="salvando()">
+        @if (salvando()) {
+          Salvando...
+        } @else {
+          {{ dependenteEmEdicao() ? 'Salvar alterações' : 'Salvar dependente' }}
+        }
+      </button>
+    </div>
+  </form>
+</section>

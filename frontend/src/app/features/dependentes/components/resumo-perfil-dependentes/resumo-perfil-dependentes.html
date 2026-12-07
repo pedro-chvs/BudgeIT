@@ -1,0 +1,32 @@
+<section class="perfil-card" aria-labelledby="titulo-seu-perfil">
+  <h2 id="titulo-seu-perfil">Seu perfil</h2>
+
+  <p class="perfil-nome">{{ perfil().nomeCompleto }}</p>
+
+  <dl class="perfil-dados">
+    <div class="perfil-linha">
+      <dt>Renda mensal:</dt>
+      <dd>
+        {{ formatarMoeda(perfil().rendaMensal) }}
+        ({{ perfil().tipoRenda === 'FIXA' ? 'renda fixa' : 'renda variável' }})
+      </dd>
+    </div>
+
+    <div class="perfil-linha">
+      <dt>Estado civil:</dt>
+      <dd>{{ perfil().estadoCivil || 'Não informado' }}</dd>
+    </div>
+
+    <div class="perfil-linha">
+      <dt>Cidade:</dt>
+      <dd>{{ perfil().cidadeUf || 'Não informada' }}</dd>
+    </div>
+
+    <div class="perfil-linha">
+      <dt>Celular:</dt>
+      <dd>{{ perfil().celular || 'Não informado' }}</dd>
+    </div>
+  </dl>
+
+  <a class="link-editar-perfil" routerLink="/app/configuracoes">Editar perfil</a>
+</section>

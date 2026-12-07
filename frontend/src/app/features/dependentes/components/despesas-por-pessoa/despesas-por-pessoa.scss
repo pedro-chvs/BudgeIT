@@ -1,0 +1,122 @@
+@use 'variables' as *;
+
+.distribuicao-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  height: 100%;
+
+  h2 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.estado-vazio {
+  padding: $spacing-md;
+  border-radius: $radius-sm;
+  background-color: $color-surface-muted;
+  color: $color-text-muted;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.barra-segmentada {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  border-radius: $radius-sm;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  background-color: $color-surface-muted;
+}
+
+.barra-segmento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8px;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &--cor-0 {
+    background-color: $color-primary;
+    color: $color-text-inverse;
+  }
+
+  &--cor-1 {
+    background-color: #4c8c74;
+    color: $color-text-inverse;
+  }
+
+  &--cor-2 {
+    background-color: #8ab8a6;
+    color: $color-text;
+  }
+
+  &--cor-3 {
+    background-color: #bfd8ce;
+    color: $color-text;
+  }
+
+  &--cor-4 {
+    background-color: #dcebe5;
+    color: $color-text;
+  }
+}
+
+.legenda-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem $spacing-md;
+}
+
+.legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: $color-text;
+}
+
+.legenda-ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+
+  &--cor-0 {
+    background-color: $color-primary;
+  }
+
+  &--cor-1 {
+    background-color: #4c8c74;
+  }
+
+  &--cor-2 {
+    background-color: #8ab8a6;
+  }
+
+  &--cor-3 {
+    background-color: #bfd8ce;
+  }
+
+  &--cor-4 {
+    background-color: #dcebe5;
+  }
+}
+
+.legenda-item--total {
+  color: $color-text;
+}
