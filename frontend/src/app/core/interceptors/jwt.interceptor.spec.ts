@@ -51,6 +51,26 @@ describe('jwtInterceptor', () => {
     await reqPromise;
   });
 
+  it('não deve anexar o header Authorization em rotas públicas /api/auth/* nem em URLs externas', async () => {
+    const rotasPublicas = [
+      `${environment.apiUrl}/api/auth/login`,
+      `${environment.apiUrl}/api/auth/cadastro/etapa-1`,
+      `${environment.apiUrl}/api/auth/cadastro/confirmar-email`,
+      `${environment.apiUrl}/api/auth/cadastro/etapa-2`,
+      `${environment.apiUrl}/api/auth/esqueci-senha`,
+      `${environment.apiUrl}/api/auth/redefinir-senha`,
+      'https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios',
+    ];
+
+    for (const url of rotasPublicas) {
+      const reqPromise = firstValueFrom(http.post(url, {}));
+      const req = httpMock.expectOne(url);
+      expect(req.request.headers.has('Authorization')).toBe(false);
+      req.flush({});
+      await reqPromise;
+    }
+  });
+
   it('deve limpar sessão e redirecionar para /login ao receber 401 em rota protegida', async () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
@@ -70,6 +90,8 @@ describe('jwtInterceptor', () => {
       '/api/auth/login',
       '/api/auth/cadastro/confirmar-email',
       '/api/auth/cadastro/etapa-2',
+      '/api/auth/esqueci-senha',
+      '/api/auth/redefinir-senha',
     ]) {
       const reqPromise = firstValueFrom(http.post(`${environment.apiUrl}${rota}`, {}));
       const req = httpMock.expectOne(`${environment.apiUrl}${rota}`);

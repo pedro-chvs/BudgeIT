@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   AuthMensagemResponse,
@@ -99,11 +99,17 @@ export class AuthService {
   );
 
   login(credentials: LoginRequest, manterConectado = true): Observable<LoginResponse> {
+    const normalizedCredentials: LoginRequest = {
+      email: credentials.email.trim().toLowerCase(),
+      senha: credentials.senha,
+    };
+
     const request$ = environment.useMocks
-      ? this.executeMockLogin(credentials)
-      : this.http.post<LoginResponse>(`${this.apiBaseUrl}/login`, credentials);
+      ? this.executeMockLogin(normalizedCredentials)
+      : this.http.post<LoginResponse>(`${this.apiBaseUrl}/login`, normalizedCredentials);
 
     return request$.pipe(
+      map((response) => this.normalizarLoginResponse(response)),
       switchMap((response) => this.validateAccountEligibility(response)),
       tap((response) => this.persistSession(response, manterConectado))
     );
@@ -172,6 +178,10 @@ export class AuthService {
         );
 
     return request$.pipe(
+      map((response) => ({
+        ...response,
+        usuario: this.normalizarUsuarioArmazenado(response?.usuario) ?? response?.usuario,
+      })),
       tap((response) => {
         if (response.token && this.isContaElegivel(response.usuario)) {
           this.persistSession({ token: response.token, usuario: response.usuario }, true);
@@ -192,7 +202,7 @@ export class AuthService {
     }
 
     return this.http.post<AuthMensagemResponse>(
-      `${this.apiBaseUrl}/redefinir-senha/solicitar`,
+      `${this.apiBaseUrl}/esqueci-senha`,
       normalizedPayload
     );
   }
@@ -276,15 +286,25 @@ export class AuthService {
     }
 
     return Boolean(
-      usuario.nomeUsuario?.trim() &&
+      usuario.idUsuario?.trim() &&
+        usuario.emailUsuario?.trim() &&
+        usuario.nomeUsuario?.trim() &&
         usuario.sobrenomeUsuario?.trim() &&
         usuario.dataNascimento?.trim() &&
         usuario.genero
     );
   }
 
+  private normalizarLoginResponse(response: LoginResponse): LoginResponse {
+    const usuarioNormalizado = this.normalizarUsuarioArmazenado(response?.usuario);
+    return {
+      token: typeof response?.token === 'string' ? response.token : '',
+      usuario: usuarioNormalizado ?? response?.usuario,
+    };
+  }
+
   private validateAccountEligibility(response: LoginResponse): Observable<LoginResponse> {
-    const usuario = response.usuario;
+    const usuario = response?.usuario ?? null;
 
     if (!this.isContaElegivel(usuario)) {
       return throwError(
@@ -293,7 +313,7 @@ export class AuthService {
             status: 403,
             statusText: 'Forbidden',
             error: {
-              code: usuario.emailVerificado ? 'CADASTRO_INCOMPLETO' : 'EMAIL_NAO_CONFIRMADO',
+              code: usuario?.emailVerificado ? 'CADASTRO_INCOMPLETO' : 'EMAIL_NAO_CONFIRMADO',
             },
           })
       );
