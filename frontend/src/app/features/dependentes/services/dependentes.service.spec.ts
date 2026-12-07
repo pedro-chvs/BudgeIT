@@ -115,4 +115,72 @@ describe('DependentesService', () => {
     expect(reqDelete.request.method).toBe('DELETE');
     reqDelete.flush(null);
   });
+
+  it('deve carregar contexto inicial e enviar PUT /api/dependentes/{id} quando useMocks for false', async () => {
+    environment.useMocks = false;
+
+    const contextoPromise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([
+      {
+        idDependente: 'dep-1',
+        nomeDependente: 'Maria',
+        tipoDependente: 'PESSOA',
+        grauParentesco: 'FILHO',
+        genero: 'FEMININO',
+        gastosFixosMensais: 450,
+      },
+    ]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([
+      {
+        idDespesa: 'd-1',
+        valorDespesa: 120,
+        dataDespesa: '2026-12-03',
+        essencial: true,
+        observacao: 'Material',
+        tags: null,
+        idCategoria: 'cat-1',
+      },
+    ]);
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/perfil-financeiro`).flush({
+      idPerfil: 'perfil-1',
+      tipoRenda: 'FIXA',
+      rendaMensal: 6000,
+      gastosFixosMensais: 1800,
+      metaEconomiaMensal: 1200,
+      tetoGastosGlobal: 4800,
+    });
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+
+    const contexto = await contextoPromise;
+    expect(contexto.dependentes[0].nomeDependente).toBe('Maria');
+    expect(contexto.despesas[0].tags).toEqual([]);
+    expect(contexto.resumoPerfil.rendaMensal).toBe(6000);
+
+    const putPromise = firstValueFrom(
+      service.atualizarDependente('dep/1', {
+        nomeDependente: '  Maria Clara  ',
+        tipoDependente: 'PESSOA',
+        grauParentesco: 'FILHO',
+        tipoAnimal: 'CACHORRO',
+        genero: 'FEMININO',
+        generoPet: 'FEMEA',
+        gastosFixosMensais: 500,
+      })
+    );
+    const reqPut = httpMock.expectOne(`${environment.apiUrl}/api/dependentes/dep%2F1`);
+    expect(reqPut.request.method).toBe('PUT');
+    expect(reqPut.request.body).toEqual({
+      nomeDependente: 'Maria Clara',
+      tipoDependente: 'PESSOA',
+      grauParentesco: 'FILHO',
+      tipoAnimal: null,
+      genero: 'FEMININO',
+      generoPet: null,
+      gastosFixosMensais: 500,
+    });
+    reqPut.flush({ idDependente: 'dep/1', ...reqPut.request.body });
+    const atualizado = await putPromise;
+    expect(atualizado.nomeDependente).toBe('Maria Clara');
+  });
 });

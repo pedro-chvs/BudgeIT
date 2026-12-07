@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, Observable, of, throwError } from 'rxjs';
+import { forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Categoria,
@@ -82,10 +82,14 @@ export class DespesasService {
 
     return forkJoin({
       categorias: this.http.get<Categoria[]>(this.categoriasUrl),
-      dependentes: this.http.get<Dependente[]>(this.dependentesUrl),
+      dependentes: this.http
+        .get<Dependente[]>(this.dependentesUrl)
+        .pipe(map((lista) => lista.map((item) => this.normalizarDependenteMock(item)))),
       perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
       resumosMensais: this.http.get<ResumoMensal[]>(this.resumosMensaisUrl),
-      despesas: this.http.get<Despesa[]>(this.despesasUrl),
+      despesas: this.http
+        .get<Despesa[]>(this.despesasUrl)
+        .pipe(map((lista) => lista.map((item) => this.normalizarDespesaResposta(item)))),
     });
   }
 
@@ -112,7 +116,9 @@ export class DespesasService {
       params = params.set('tag', normalizarTag(filtro.tag));
     }
 
-    return this.http.get<Despesa[]>(this.despesasUrl, { params });
+    return this.http
+      .get<Despesa[]>(this.despesasUrl, { params })
+      .pipe(map((lista) => lista.map((item) => this.normalizarDespesaResposta(item))));
   }
 
   listarResumosMensais(): Observable<readonly ResumoMensal[]> {
@@ -130,7 +136,9 @@ export class DespesasService {
       return this.executarMockCriarDespesa(payloadNormalizado);
     }
 
-    return this.http.post<Despesa>(this.despesasUrl, payloadNormalizado);
+    return this.http
+      .post<Despesa>(this.despesasUrl, payloadNormalizado)
+      .pipe(map((item) => this.normalizarDespesaResposta(item)));
   }
 
   atualizarDespesa(idDespesa: string, payload: AtualizarDespesaRequest): Observable<Despesa> {
@@ -140,7 +148,9 @@ export class DespesasService {
       return this.executarMockAtualizarDespesa(idDespesa, payloadNormalizado);
     }
 
-    return this.http.put<Despesa>(`${this.despesasUrl}/${idDespesa}`, payloadNormalizado);
+    return this.http
+      .put<Despesa>(`${this.despesasUrl}/${encodeURIComponent(idDespesa)}`, payloadNormalizado)
+      .pipe(map((item) => this.normalizarDespesaResposta(item)));
   }
 
   excluirDespesa(idDespesa: string): Observable<void> {
@@ -148,7 +158,22 @@ export class DespesasService {
       return this.executarMockExcluirDespesa(idDespesa);
     }
 
-    return this.http.delete<void>(`${this.despesasUrl}/${idDespesa}`);
+    return this.http.delete<void>(`${this.despesasUrl}/${encodeURIComponent(idDespesa)}`);
+  }
+
+  private normalizarDespesaResposta(despesa: Despesa): Despesa {
+    const tagsBrutas = Array.isArray(despesa.tags) ? despesa.tags : [];
+    const valor = Number(despesa.valorDespesa);
+    return {
+      idDespesa: String(despesa.idDespesa ?? ''),
+      valorDespesa: arredondarMoeda(Number.isFinite(valor) ? valor : 0),
+      dataDespesa: String(despesa.dataDespesa ?? '').trim(),
+      essencial: Boolean(despesa.essencial),
+      observacao: String(despesa.observacao ?? '').trim(),
+      tags: tagsBrutas.map((tag) => String(tag)).filter((tag) => tag.length > 0),
+      idCategoria: String(despesa.idCategoria ?? ''),
+      idDependente: despesa.idDependente ?? null,
+    };
   }
 
   private normalizarPayload(payload: CriarDespesaRequest): CriarDespesaRequest {

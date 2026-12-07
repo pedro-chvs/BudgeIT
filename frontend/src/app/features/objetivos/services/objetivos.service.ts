@@ -101,7 +101,7 @@ export class ObjetivosService {
 
     return this.http
       .patch<ObjetivoApiDto>(
-        `${this.objetivosUrl}/${idObjetivo}/adicionar-valor`,
+        `${this.objetivosUrl}/${encodeURIComponent(idObjetivo)}/adicionar-valor`,
         payloadNormalizado
       )
       .pipe(map((resposta) => adaptarObjetivoDto(resposta)));
@@ -113,7 +113,10 @@ export class ObjetivosService {
     }
 
     return this.http
-      .patch<ObjetivoApiDto>(`${this.objetivosUrl}/${idObjetivo}/objetivo-final`, {})
+      .patch<ObjetivoApiDto>(
+        `${this.objetivosUrl}/${encodeURIComponent(idObjetivo)}/objetivo-final`,
+        {}
+      )
       .pipe(map((resposta) => adaptarObjetivoDto(resposta)));
   }
 
@@ -122,7 +125,7 @@ export class ObjetivosService {
       return this.executarMockRemover(idObjetivo);
     }
 
-    return this.http.delete<void>(`${this.objetivosUrl}/${idObjetivo}`);
+    return this.http.delete<void>(`${this.objetivosUrl}/${encodeURIComponent(idObjetivo)}`);
   }
 
   private normalizarPayloadCriacao(payload: CriarObjetivoRequest): CriarObjetivoRequest {
