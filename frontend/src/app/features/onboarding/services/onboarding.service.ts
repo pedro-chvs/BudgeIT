@@ -1,16 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   ConcluirOnboardingRequest,
   ConcluirOnboardingResponse,
+  DadosPrincipaisOnboarding,
   ObjetivoOnboardingRequest,
 } from '../models/onboarding.model';
 
 const MOCK_ONBOARDING_STORAGE_PREFIX = 'budgeit_mock_onboarding_';
 const USUARIO_ANONIMO_STORAGE_KEY = 'anonimo';
+
+function arredondarMoedaNaoNegativa(valor: number): number {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero) || numero < 0) {
+    return 0;
+  }
+  return Number(numero.toFixed(2));
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,11 +32,28 @@ export class OnboardingService {
   concluirOnboarding(payload: ConcluirOnboardingRequest): Observable<ConcluirOnboardingResponse> {
     const payloadNormalizado = this.normalizarPayload(payload);
 
-    if (environment.useMocks) {
-      return this.executarMockConcluirOnboarding(payloadNormalizado);
+    const request$ = environment.useMocks
+      ? this.executarMockConcluirOnboarding(payloadNormalizado)
+      : this.http.put<ConcluirOnboardingResponse>(this.apiUrl, payloadNormalizado);
+
+    return request$.pipe(
+      tap(() => this.sincronizarUsuarioAtual(payloadNormalizado.dadosPrincipais))
+    );
+  }
+
+  private sincronizarUsuarioAtual(dadosPrincipais: DadosPrincipaisOnboarding): void {
+    const atual = this.authService.usuarioAtual();
+    if (!atual) {
+      return;
     }
 
-    return this.http.put<ConcluirOnboardingResponse>(this.apiUrl, payloadNormalizado);
+    this.authService.atualizarUsuarioAtual({
+      ...atual,
+      estadoCivil: dadosPrincipais.estadoCivil,
+      celular: dadosPrincipais.celular,
+      uf: dadosPrincipais.uf,
+      cidade: dadosPrincipais.cidade,
+    });
   }
 
   private normalizarPayload(payload: ConcluirOnboardingRequest): ConcluirOnboardingRequest {
@@ -40,13 +66,21 @@ export class OnboardingService {
       },
       perfilFinanceiro: {
         tipoRenda: payload.perfilFinanceiro.tipoRenda,
-        rendaMensal: payload.perfilFinanceiro.rendaMensal,
-        gastosFixosMensais: payload.perfilFinanceiro.gastosFixosMensais,
+        rendaMensal: arredondarMoedaNaoNegativa(payload.perfilFinanceiro.rendaMensal),
+        gastosFixosMensais: arredondarMoedaNaoNegativa(payload.perfilFinanceiro.gastosFixosMensais),
       },
-      dependentes: payload.dependentes.map((dependente) => ({
-        ...dependente,
-        nomeDependente: dependente.nomeDependente.trim(),
-      })),
+      dependentes: payload.dependentes.map((dependente) => {
+        const isPessoa = dependente.tipoDependente === 'PESSOA';
+        return {
+          nomeDependente: dependente.nomeDependente.trim(),
+          tipoDependente: dependente.tipoDependente,
+          grauParentesco: isPessoa ? (dependente.grauParentesco ?? null) : null,
+          tipoAnimal: !isPessoa ? (dependente.tipoAnimal ?? null) : null,
+          genero: isPessoa ? (dependente.genero ?? null) : null,
+          generoPet: !isPessoa ? (dependente.generoPet ?? null) : null,
+          gastosFixosMensais: arredondarMoedaNaoNegativa(dependente.gastosFixosMensais),
+        };
+      }),
       objetivos: this.garantirObjetivoFinalUnico(payload.objetivos),
     };
   }
@@ -63,6 +97,8 @@ export class OnboardingService {
 
     return objetivos.map((objetivo, indice) => ({
       ...objetivo,
+      valorObjetivo: arredondarMoedaNaoNegativa(objetivo.valorObjetivo),
+      dataLimite: objetivo.dataLimite.trim(),
       motivo: objetivo.motivo.trim(),
       objetivoFinal: indice === indiceEfetivo,
     }));
