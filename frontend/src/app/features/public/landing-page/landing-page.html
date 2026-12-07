@@ -1,0 +1,273 @@
+<div class="landing-page stack">
+  <nav class="row-wrap" aria-label="Seções da página inicial">
+    @for (secao of secoesNavegacao; track secao.id) {
+      <button type="button" class="pill subnav-link" (click)="navegarParaSecao(secao.id)">
+        {{ secao.rotulo }}
+      </button>
+    }
+  </nav>
+
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="grid-2">
+      <div class="hero-copy">
+        @if (isAutenticado()) {
+          <span class="pill hero-badge" data-testid="hero-saudacao-autenticado">
+            {{ saudacaoSessao() }}
+          </span>
+        } @else {
+          <span class="pill hero-badge">Controle financeiro pessoal e familiar</span>
+        }
+
+        <h1 id="hero-titulo">Seu dinheiro sob controle.</h1>
+        <p class="hero-subtitle">
+          Organize seus gastos, acompanhe seu orçamento e economize para conquistar seus objetivos.
+        </p>
+
+        <div class="hero-actions row-wrap">
+          @if (isAutenticado()) {
+            <a class="btn btn-hero-primary" [routerLink]="rotaDashboard">Ir para o Dashboard</a>
+            <a class="btn btn-hero-secondary" [routerLink]="rotaDespesas">Ver minhas despesas</a>
+          } @else {
+            <a class="btn btn-hero-primary" [routerLink]="rotaCadastro">Criar conta grátis</a>
+            <a class="btn btn-hero-secondary" [routerLink]="rotaLogin">Entrar</a>
+          }
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-coins-svg" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="92" y1="36" x2="104" y2="54" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+          <line x1="74" y1="78" x2="94" y2="82" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+          <line x1="212" y1="34" x2="202" y2="52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+          <line x1="238" y1="68" x2="218" y2="74" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+
+          <circle cx="154" cy="116" r="56" stroke="currentColor" stroke-width="3.5" />
+          <circle cx="154" cy="116" r="46" stroke="currentColor" stroke-width="1.5" opacity="0.45" />
+          <text x="154" y="131" text-anchor="middle" fill="currentColor" font-size="44" font-weight="700">$</text>
+
+          <circle cx="222" cy="150" r="34" stroke="currentColor" stroke-width="2.5" opacity="0.72" />
+          <text x="222" y="160" text-anchor="middle" fill="currentColor" font-size="28" font-weight="700" opacity="0.82">$</text>
+
+          <circle cx="230" cy="196" r="24" stroke="currentColor" stroke-width="2" opacity="0.52" />
+          <text x="230" y="203" text-anchor="middle" fill="currentColor" font-size="19" font-weight="700" opacity="0.62">$</text>
+
+          <rect x="64" y="182" width="60" height="14" rx="7" stroke="currentColor" stroke-width="2.5" opacity="0.9" />
+          <rect x="64" y="200" width="60" height="14" rx="7" stroke="currentColor" stroke-width="2.5" opacity="0.8" />
+          <rect x="64" y="218" width="60" height="14" rx="7" stroke="currentColor" stroke-width="2.5" opacity="0.7" />
+        </svg>
+
+        <div class="hero-pillars-preview row-wrap">
+          <span class="pill">Lançamento 100% manual</span>
+          <span class="pill">Tetos por categoria</span>
+          <span class="pill">Poupado livre e objetivos</span>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="hero-scroll-btn"
+      aria-label="Explorar funcionalidades do BudgeIT"
+      (click)="navegarParaSecao('funcionalidades')"
+    >
+      <span aria-hidden="true">⌄</span>
+    </button>
+  </section>
+
+  <section id="funcionalidades" class="landing-section stack" aria-labelledby="titulo-funcionalidades">
+    <div class="section-header stack">
+      <span class="section-eyebrow">Funcionalidades</span>
+      <h2 id="titulo-funcionalidades">Os pilares para organizar seu orçamento com clareza</h2>
+      <p class="muted">
+        Recursos pensados para transformar o acompanhamento de despesas em disciplina financeira
+        real para você e sua família.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      @for (pilar of pilaresPlataforma; track pilar.id) {
+        <article class="card pillar-card stack">
+          <span class="pill pillar-tag">{{ pilar.selo }}</span>
+          <h3>{{ pilar.titulo }}</h3>
+          <p class="muted">{{ pilar.descricao }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="como-utilizar" class="landing-section stack" aria-labelledby="titulo-como-utilizar">
+    <div class="section-header stack">
+      <span class="section-eyebrow">Como utilizar o BudgeIT</span>
+      <h2 id="titulo-como-utilizar">Comece em quatro passos simples</h2>
+      <p class="muted">
+        Do cadastro ao acompanhamento mensal, você conduz cada etapa no seu ritmo e sem depender de
+        planilhas complexas.
+      </p>
+    </div>
+
+    <ol class="grid-4">
+      @for (passo of passosComoUtilizar; track passo.numero) {
+        <li class="card step-card stack">
+          <span class="step-number" aria-hidden="true">{{ passo.numero }}</span>
+          <h3>{{ passo.titulo }}</h3>
+          <p class="muted">{{ passo.descricao }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section id="sobre-nos" class="card about-banner grid-2" aria-labelledby="titulo-sobre-nos">
+    <div class="stack">
+      <span class="section-eyebrow">Sobre nós e privacidade</span>
+      <h2 id="titulo-sobre-nos">Controle manual, sem conexão com contas bancárias</h2>
+      <p>
+        O BudgeIT foi projetado para quem deseja consciência real sobre cada gasto. Nenhum banco é
+        conectado à sua conta: você decide o que registrar, sem expor senhas bancárias ou dados de
+        cartão.
+      </p>
+      <p class="muted">
+        Projeto acadêmico desenvolvido no Instituto Federal do Ceará (IFCE — Campus Maracanaú) na
+        disciplina de Programação Orientada a Objetos.
+      </p>
+    </div>
+
+    <ul class="about-highlights stack">
+      <li class="card">Zero integração bancária: privacidade e autonomia em cada lançamento.</li>
+      <li class="card">Conta individual: cada usuário visualiza e gerencia apenas os próprios dados.</li>
+      <li class="card">Categorias padrão prontas (Moradia, Alimentação, Transporte, Saúde, Educação e Lazer) e categorias personalizadas.</li>
+    </ul>
+  </section>
+
+  <section id="ajuda" class="landing-section stack" aria-labelledby="titulo-ajuda">
+    <div class="section-header stack">
+      <span class="section-eyebrow">Ajuda</span>
+      <h2 id="titulo-ajuda">Dúvidas frequentes</h2>
+      <p class="muted">
+        Precisa de mais informações? Fale com a equipe em
+        <a class="inline-link" [href]="'mailto:' + emailSuporte">{{ emailSuporte }}</a>.
+      </p>
+    </div>
+
+    <div class="stack">
+      @for (duvida of duvidasFrequentes; track duvida.id) {
+        <article class="card faq-item">
+          <h3>
+            <button
+              type="button"
+              class="faq-trigger row-between"
+              [attr.id]="'faq-btn-' + duvida.id"
+              [attr.aria-expanded]="isDuvidaAberta(duvida.id)"
+              [attr.aria-controls]="'faq-panel-' + duvida.id"
+              (click)="alternarDuvida(duvida.id)"
+            >
+              <span>{{ duvida.pergunta }}</span>
+              <span class="faq-indicator" aria-hidden="true">
+                {{ isDuvidaAberta(duvida.id) ? '−' : '+' }}
+              </span>
+            </button>
+          </h3>
+
+          @if (isDuvidaAberta(duvida.id)) {
+            <div
+              class="faq-panel muted"
+              role="region"
+              [attr.id]="'faq-panel-' + duvida.id"
+              [attr.aria-labelledby]="'faq-btn-' + duvida.id"
+            >
+              <p>{{ duvida.resposta }}</p>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="card row-between" aria-labelledby="titulo-cta-final">
+    <div class="stack">
+      <h2 id="titulo-cta-final">
+        @if (isAutenticado()) {
+          Continue acompanhando suas finanças no BudgeIT
+        } @else {
+          Pronto para assumir o controle do seu orçamento?
+        }
+      </h2>
+      <p class="muted">
+        @if (isAutenticado()) {
+          Acesse seu painel para consultar seu saldo disponível, tetos mensais e objetivos.
+        } @else {
+          Crie sua conta gratuitamente e dê o primeiro passo rumo ao seu objetivo final.
+        }
+      </p>
+    </div>
+
+    <div class="cta-final-actions row-wrap">
+      @if (isAutenticado()) {
+        <a class="btn btn-primary" [routerLink]="rotaDashboard">Ir para o Dashboard</a>
+      } @else {
+        <a class="btn btn-primary" [routerLink]="rotaCadastro">Criar conta grátis</a>
+        <a class="btn btn-outline" [routerLink]="rotaLogin">Entrar</a>
+      }
+    </div>
+  </section>
+
+  <footer class="landing-footer row-between muted">
+    <p>© {{ anoCopyright }} BudgeIT · IFCE Campus Maracanaú</p>
+
+    <div class="row-wrap">
+      <button
+        type="button"
+        class="footer-link-btn"
+        (click)="abrirDocumentoInstitucional('termos')"
+      >
+        Termos de uso
+      </button>
+      <button
+        type="button"
+        class="footer-link-btn"
+        (click)="abrirDocumentoInstitucional('privacidade')"
+      >
+        Privacidade
+      </button>
+    </div>
+  </footer>
+
+  @if (documentoAberto(); as documento) {
+    <div
+      class="legal-modal-backdrop"
+      role="presentation"
+      (click)="fecharDocumentoInstitucional()"
+    >
+      <div
+        class="card legal-modal stack"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="legal-modal-titulo"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="row-between">
+          <h2 id="legal-modal-titulo">{{ documento.titulo }}</h2>
+          <button
+            type="button"
+            class="legal-modal-close"
+            aria-label="Fechar janela"
+            (click)="fecharDocumentoInstitucional()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="stack muted">
+          @for (paragrafo of documento.paragrafos; track paragrafo) {
+            <p>{{ paragrafo }}</p>
+          }
+        </div>
+
+        <div class="legal-modal-footer">
+          <button type="button" class="btn btn-primary" (click)="fecharDocumentoInstitucional()">
+            Entendi
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
