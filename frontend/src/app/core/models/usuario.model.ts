@@ -1,14 +1,14 @@
-import { EstadoCivil, GeneroUsuario, Uf } from './listas-fechadas';
+import { EstadoCivil, Genero, Uf } from './listas-fechadas';
 
 export interface Usuario {
-  id: string;
-  nome: string;
-  sobrenome: string;
-  email: string;
+  idUsuario: string;
+  nomeUsuario: string;
+  sobrenomeUsuario: string;
+  emailUsuario: string;
   emailVerificado: boolean;
-  dataCadastro: string;
+  dataCriacao: string;
   dataNascimento?: string | null;
-  genero?: GeneroUsuario | null;
+  genero?: Genero | null;
   estadoCivil?: EstadoCivil | null;
   celular?: string | null;
   uf?: Uf | null;
