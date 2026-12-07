@@ -1,0 +1,109 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.objetivos-page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  max-width: 1240px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: $spacing-md;
+
+  h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    color: $color-text;
+  }
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: $color-text-muted;
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+
+  &--sucesso {
+    border: 1px solid $color-primary;
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+
+  &--erro {
+    border: 1px solid $color-danger;
+    background-color: $color-danger-soft;
+    color: $color-danger;
+  }
+}
+
+.btn-recarregar {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid $color-danger;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  color: $color-danger;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.estado-carregando {
+  padding: $spacing-xl;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.panel-dicas {
+  padding: $spacing-lg;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  h2 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+}
+
+.lista-dicas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+
+  li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid $color-border;
+    font-size: 0.875rem;
+    color: $color-text;
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+}
