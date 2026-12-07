@@ -1,0 +1,67 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.perfil-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+
+  h2 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.perfil-nome {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: $color-text;
+}
+
+.perfil-dados {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.perfil-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+
+  dt {
+    color: $color-text-muted;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: $color-text;
+  }
+}
+
+.link-editar-perfil {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  align-self: flex-start;
+  color: $color-primary;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  @include focus-ring;
+
+  &:hover {
+    color: $color-primary-hover;
+  }
+}

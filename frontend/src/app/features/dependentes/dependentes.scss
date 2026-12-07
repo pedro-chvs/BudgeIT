@@ -1,0 +1,145 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.dependentes-page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  max-width: 1360px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: $spacing-md;
+
+  h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    color: $color-text;
+  }
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: $color-text-muted;
+}
+
+.seletor-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  select {
+    min-width: 190px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: 0.875rem;
+    @include focus-ring;
+  }
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+
+  &--sucesso {
+    border: 1px solid $color-primary;
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+
+  &--erro {
+    border: 1px solid $color-danger;
+    background-color: $color-danger-soft;
+    color: $color-danger;
+  }
+}
+
+.btn-recarregar {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid $color-danger;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  color: $color-danger;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.estado-carregando {
+  padding: $spacing-xl;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.topo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-md;
+  align-items: stretch;
+}
+
+.resumo-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.kpi-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.kpi-valor {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $color-text;
+}
+
+.kpi-detalhe {
+  font-size: 0.75rem;
+  color: $color-text-muted;
+}
+
+@include respond-below(1024px) {
+  .topo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo-kpis {
+    grid-template-columns: 1fr;
+  }
+}

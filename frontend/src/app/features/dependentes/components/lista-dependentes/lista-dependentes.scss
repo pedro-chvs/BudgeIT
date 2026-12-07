@@ -1,0 +1,112 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.estado-vazio {
+  padding: $spacing-lg;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background-color: $color-surface;
+  color: $color-text-muted;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.dependentes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.dependente-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  &--em-edicao {
+    border-color: $color-primary;
+    background-color: $color-primary-soft;
+  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-sm;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $color-text;
+  }
+}
+
+.card-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $color-primary;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    color: $color-primary-hover;
+  }
+
+  &--danger {
+    color: $color-danger;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+.card-metadados {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $color-text-muted;
+}
+
+.card-valores {
+  margin-top: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.valor-linha {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  color: $color-text;
+}
+
+.tag-informativo {
+  font-size: 0.75rem;
+  color: $color-text-muted;
+}
+
+@include respond-below(768px) {
+  .dependentes-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,47 @@
+<section class="despesas-card" aria-labelledby="titulo-despesas-dependentes">
+  <header class="despesas-header">
+    <h2 id="titulo-despesas-dependentes">Despesas dos dependentes</h2>
+    <a class="link-extrato" routerLink="/app/despesas">Ver no extrato</a>
+  </header>
+
+  @if (despesas().length === 0) {
+    <div class="estado-vazio">
+      Nenhuma despesa vinculada a dependentes no mês selecionado.
+    </div>
+  } @else {
+    <div class="tabela-wrapper">
+      <table class="despesas-tabela">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Nota</th>
+            <th>Categoria</th>
+            <th>Dependente</th>
+            <th>Classificação</th>
+            <th class="col-valor">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of despesas(); track item.despesa.idDespesa) {
+            <tr>
+              <td class="col-data">{{ formatarData(item.despesa.dataDespesa) }}</td>
+              <td class="col-nota">{{ item.despesa.observacao }}</td>
+              <td>{{ item.nomeCategoria }}</td>
+              <td>{{ item.nomeDependente }}</td>
+              <td>
+                <span
+                  class="badge-classificacao"
+                  [class.badge-classificacao--essencial]="item.despesa.essencial"
+                  [class.badge-classificacao--nao-essencial]="!item.despesa.essencial"
+                >
+                  {{ item.despesa.essencial ? 'Essencial' : 'Não essencial' }}
+                </span>
+              </td>
+              <td class="col-valor">{{ formatarMoeda(item.despesa.valorDespesa) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

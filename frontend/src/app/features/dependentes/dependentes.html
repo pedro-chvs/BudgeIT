@@ -1,0 +1,96 @@
+<div class="dependentes-page">
+  <header class="page-header">
+    <div>
+      <h1>Dependentes</h1>
+      <p class="subtitulo">Seu perfil e quem depende de você financeiramente</p>
+    </div>
+
+    <div class="seletor-mes">
+      <label for="mes-dependentes">Mês</label>
+      <select
+        id="mes-dependentes"
+        [value]="mesSelecionado()"
+        (change)="aoAlterarMes($event)"
+      >
+        @for (mes of opcoesMeses(); track mes.valor) {
+          <option [value]="mes.valor">{{ mes.rotulo }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (erroCarregamento(); as erro) {
+    <div class="banner banner--erro" role="alert">
+      <span>{{ erro }}</span>
+      <button type="button" class="btn-recarregar" (click)="carregarDados()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (carregando()) {
+    <div class="estado-carregando" role="status">Carregando dependentes...</div>
+  } @else {
+    @if (mensagemFeedback(); as feedback) {
+      <div class="banner banner--sucesso" role="status">{{ feedback }}</div>
+    }
+
+    @if (erroOperacao(); as erroOp) {
+      <div class="banner banner--erro" role="alert">{{ erroOp }}</div>
+    }
+
+    <div class="topo-grid">
+      @if (resumoPerfil(); as perfil) {
+        <app-resumo-perfil-dependentes [perfil]="perfil" />
+      }
+
+      <app-despesas-por-pessoa
+        [segmentos]="resumoMes().segmentosPorPessoa"
+        [totalDespesasNoMes]="resumoMes().totalDespesasNoMes"
+      />
+    </div>
+
+    <section class="resumo-kpis" aria-label="Indicadores de dependentes">
+      <article class="kpi-card">
+        <span class="kpi-label">Dependentes cadastrados</span>
+        <strong class="kpi-valor">{{ resumoMes().totalDependentes }}</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Gasto com dependentes no mês</span>
+        <strong class="kpi-valor">{{ formatarMoeda(resumoMes().gastoDependentesNoMes) }}</strong>
+        <span class="kpi-detalhe">{{ resumoMes().percentualDependentesNoTotal }}% do total</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Gastos fixos dos dependentes</span>
+        <strong class="kpi-valor">{{ formatarMoeda(resumoMes().gastosFixosDependentes) }}</strong>
+        <span class="kpi-detalhe">Apenas informativo (não entra no saldo nem nos tetos)</span>
+      </article>
+    </section>
+
+    <app-lista-dependentes
+      [cards]="cardsDependentes()"
+      [idDependenteEmEdicao]="dependenteEmEdicao()?.idDependente ?? null"
+      (editarDependente)="iniciarEdicao($event)"
+      (removerDependente)="solicitarRemocao($event)"
+    />
+
+    <app-formulario-dependente
+      [dependenteEmEdicao]="dependenteEmEdicao()"
+      [salvando]="salvando()"
+      [versaoReset]="versaoResetFormulario()"
+      (submeter)="aoSubmeterFormulario($event)"
+      (cancelarEdicao)="cancelarEdicao()"
+    />
+
+    <app-tabela-despesas-dependentes [despesas]="despesasDosDependentes()" />
+  }
+</div>
+
+@if (dependenteParaRemover(); as alvo) {
+  <app-modal-confirmacao-remocao
+    [dependente]="alvo"
+    [removendo]="removendo()"
+    (confirmar)="confirmarRemocao()"
+    (cancelar)="cancelarRemocao()"
+  />
+}
