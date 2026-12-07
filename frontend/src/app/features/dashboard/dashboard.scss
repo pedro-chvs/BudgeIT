@@ -1,26 +1,45 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-.dashboard-page {
+.dashboard-page,
+.kpi-card,
+.breakdown-list,
+.breakdown-item {
   display: flex;
   flex-direction: column;
+}
+
+.dashboard-page {
   gap: $spacing-lg;
   max-width: 1180px;
   margin: 0 auto;
 }
 
-.dashboard-header {
+.dashboard-header,
+.mock-toolbar,
+.panel-header,
+.breakdown-top,
+.informative-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.dashboard-header {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: $spacing-md;
+}
 
-  h1 {
-    margin: $spacing-xs 0;
-    font-size: 1.75rem;
-    color: $color-text;
-  }
+h1 {
+  margin: $spacing-xs 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.08rem;
 }
 
 .dashboard-eyebrow {
@@ -37,10 +56,15 @@
   color: $color-text-muted;
 }
 
-.dashboard-quick-actions {
+.dashboard-quick-actions,
+.mock-buttons {
   display: flex;
-  gap: $spacing-sm;
   flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.mock-buttons {
+  gap: $spacing-xs;
 }
 
 .btn-primary,
@@ -48,11 +72,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem $spacing-md;
   border-radius: $radius-sm;
   font-size: 0.9rem;
   font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
   @include focus-ring;
 }
@@ -70,7 +93,6 @@
 .btn-outline {
   border: 1px solid $color-border;
   background: $color-surface;
-  color: $color-text;
 
   &:hover {
     border-color: $color-primary;
@@ -79,11 +101,7 @@
 }
 
 .mock-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: $spacing-sm;
   padding: 0.75rem $spacing-md;
   border: 1px dashed $color-border;
   border-radius: $radius-md;
@@ -94,12 +112,6 @@
   font-size: 0.82rem;
   font-weight: 600;
   color: $color-text-muted;
-}
-
-.mock-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-xs;
 }
 
 .mock-chip {
@@ -131,11 +143,16 @@
   font-size: 0.88rem;
 }
 
-.state-card {
-  padding: $spacing-xl;
+.state-card,
+.kpi-card,
+.panel-card {
   border: 1px solid $color-border;
   border-radius: $radius-md;
   background: $color-surface;
+}
+
+.state-card {
+  padding: $spacing-xl;
   text-align: center;
   color: $color-text-muted;
 }
@@ -146,10 +163,14 @@
   color: $color-danger;
 }
 
-.kpi-grid {
+.kpi-grid,
+.details-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: $spacing-md;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 
   @include respond-below(1024px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -160,20 +181,19 @@
   }
 }
 
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.kpi-card,
+.panel-card {
   padding: $spacing-lg;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
-  background: $color-surface;
   box-shadow: $shadow-sm;
+}
 
-  &.kpi-card-negative {
-    border-color: rgba($color-danger, 0.45);
-    background: $color-danger-soft;
-  }
+.kpi-card {
+  gap: 0.35rem;
+}
+
+.kpi-card-negative {
+  border-color: rgba($color-danger, 0.45);
+  background: $color-danger-soft;
 }
 
 .kpi-label {
@@ -185,11 +205,10 @@
 .kpi-value {
   font-size: 1.45rem;
   font-weight: 700;
-  color: $color-text;
+}
 
-  &.value-negative {
-    color: $color-danger;
-  }
+.value-negative {
+  color: $color-danger;
 }
 
 .kpi-hint {
@@ -204,45 +223,25 @@
 }
 
 .details-grid {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $spacing-md;
 
   @include respond-below(860px) {
     grid-template-columns: 1fr;
   }
 }
 
-.panel-card {
-  padding: $spacing-lg;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
-  background: $color-surface;
-  box-shadow: $shadow-sm;
-}
-
 .panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $spacing-sm;
   margin-bottom: $spacing-md;
-
-  h2 {
-    margin: 0;
-    font-size: 1.08rem;
-    color: $color-text;
-  }
 }
 
 .panel-subtitle {
-  margin: 0.25rem 0 0;
+  margin: $spacing-xs 0 0;
   font-size: 0.84rem;
   color: $color-text-muted;
 }
 
 .panel-tag {
-  padding: 0.25rem 0.6rem;
+  padding: $spacing-xs 0.6rem;
   border-radius: 999px;
   background: $color-surface-muted;
   color: $color-text-muted;
@@ -258,27 +257,18 @@
 }
 
 .breakdown-list {
-  display: flex;
-  flex-direction: column;
   gap: $spacing-md;
 }
 
 .breakdown-item {
-  display: flex;
-  flex-direction: column;
   gap: 0.4rem;
 }
 
 .breakdown-top {
-  display: flex;
-  justify-content: space-between;
-  gap: $spacing-sm;
   font-size: 0.88rem;
-  color: $color-text;
 }
 
 .progress-track {
-  width: 100%;
   height: 8px;
   border-radius: 999px;
   background: $color-surface-muted;
@@ -288,26 +278,22 @@
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 0.25s ease;
+  transition: width 0.25s;
+}
 
-  &.progress-essential {
-    background: $color-primary;
-  }
+.progress-essential {
+  background: $color-primary;
+}
 
-  &.progress-non-essential {
-    background: $color-warning;
-  }
+.progress-non-essential {
+  background: $color-warning;
+}
 
-  &.progress-danger {
-    background: $color-danger;
-  }
+.progress-danger {
+  background: $color-danger;
 }
 
 .informative-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $spacing-sm;
   padding-top: $spacing-sm;
   border-top: 1px solid $color-border;
   font-size: 0.88rem;
@@ -319,29 +305,28 @@
 }
 
 .table-responsive {
-  width: 100%;
   overflow-x: auto;
 }
 
-.history-table {
+table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
+}
 
-  th,
-  td {
-    padding: 0.75rem 0.65rem;
-    border-bottom: 1px solid $color-border;
-    text-align: left;
-    white-space: nowrap;
-  }
+th,
+td {
+  padding: 0.75rem 0.65rem;
+  border-bottom: 1px solid $color-border;
+  white-space: nowrap;
+}
 
-  th {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: $color-text-muted;
-    background: $color-surface-muted;
-  }
+th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-text-muted;
+  background: $color-surface-muted;
 }
 
 .poupado-pill {
@@ -349,15 +334,14 @@
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   font-weight: 700;
+}
 
-  &.pill-positive {
-    background: $color-primary-soft;
-    color: $color-success;
-  }
+.pill-positive {
+  background: $color-primary-soft;
+  color: $color-success;
+}
 
-  &.pill-negative,
-  &.value-negative {
-    background: $color-danger-soft;
-    color: $color-danger;
-  }
+.pill-negative {
+  background: $color-danger-soft;
+  color: $color-danger;
 }

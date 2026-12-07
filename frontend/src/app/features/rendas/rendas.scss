@@ -1,23 +1,49 @@
-.rendas-page {
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.rendas-page,
+.mes-selector,
+.form-field,
+.kpi-card,
+form {
   display: flex;
   flex-direction: column;
+}
+
+.rendas-page {
   gap: 1.25rem;
 }
 
-.rendas-header {
+.rendas-header,
+.mock-toolbar,
+.panel-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--color-border-subtle);
+  align-items: center;
+  gap: 0.75rem;
+}
 
-  h1 {
-    margin: 0.25rem 0 0;
-    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
-    color: var(--color-text-primary);
-  }
+.rendas-header {
+  align-items: flex-end;
+  gap: $spacing-md;
+  padding-bottom: 1.1rem;
+}
+
+.rendas-header,
+th,
+td {
+  border-bottom: 1px solid $color-border;
+}
+
+h1 {
+  margin: $spacing-xs 0 0;
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .rendas-eyebrow {
@@ -25,67 +51,58 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-brand-primary);
+  color: $color-primary;
 }
 
 .rendas-subtitle,
 .panel-subtitle {
   margin: 0.3rem 0 0;
-  color: var(--color-text-secondary);
+  color: $color-text-muted;
   font-size: 0.88rem;
 }
 
 .mes-selector,
 .form-field {
-  display: flex;
-  flex-direction: column;
   gap: 0.35rem;
-
-  label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-
-  input,
-  select {
-    min-height: 2.55rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.65rem;
-    border: 1px solid var(--color-border-strong);
-    background: var(--color-surface-canvas);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 0.92rem;
-
-    &:focus {
-      outline: 2px solid color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
-      border-color: var(--color-brand-primary);
-    }
-
-    &[aria-invalid='true'] {
-      border-color: var(--color-semantic-danger);
-    }
-  }
 }
 
-.mock-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  background: var(--color-surface-card);
-  border: 1px dashed var(--color-border-strong);
-}
-
+label,
 .mock-label,
 .kpi-label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--color-text-secondary);
+}
+
+.mock-label,
+.kpi-label {
+  color: $color-text-muted;
+}
+
+input,
+select {
+  min-height: 2.55rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+  font-size: 0.92rem;
+
+  &:focus {
+    outline: 2px solid rgba($color-primary, 0.3);
+    border-color: $color-primary;
+  }
+}
+
+[aria-invalid='true'] {
+  border-color: $color-danger;
+}
+
+.mock-toolbar {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-md;
+  background: $color-surface;
+  border: 1px dashed $color-border;
 }
 
 .mock-buttons,
@@ -93,87 +110,88 @@
 .form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: $spacing-sm;
 }
 
 .mock-chip,
 .filter-chip {
   padding: 0.36rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-text-secondary);
+  border: 1px solid $color-border;
+  background: none;
+  color: $color-text-muted;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .mock-chip.active {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: #fff;
+  background: $color-primary;
+  border-color: $color-primary;
+  color: $color-text-inverse;
 }
 
 .filter-chip.active {
-  background: var(--color-text-primary);
-  border-color: var(--color-text-primary);
-  color: var(--color-surface-card);
+  background: $color-text;
+  border-color: $color-text;
+  color: $color-surface;
 }
 
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: $spacing-md;
 }
 
 .kpi-card,
 .panel-card {
   padding: 1.2rem 1.3rem;
-  border-radius: 0.95rem;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: var(--shadow-card);
+  border-radius: $radius-lg;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-sm;
 }
 
 .kpi-card {
-  display: flex;
-  flex-direction: column;
   gap: 0.35rem;
 }
 
 .kpi-card-highlight {
-  border-color: var(--color-brand-primary);
+  border-color: $color-primary;
+}
+
+.kpi-value,
+.valor-cell {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-value {
   font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
 }
 
 .kpi-hint {
   font-size: 0.78rem;
-  color: var(--color-text-muted);
+  color: $color-text-muted;
 }
 
 .alert-success,
 .alert-error {
-  padding: 0.85rem 1rem;
-  border-radius: 0.75rem;
+  padding: 0.85rem $spacing-md;
+  border-radius: $radius-md;
   font-size: 0.9rem;
   font-weight: 500;
 }
 
 .alert-success {
-  background: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+  background: $color-primary-soft;
+  border: 1px solid rgba($color-primary, 0.35);
 }
 
 .alert-error {
-  background: color-mix(in srgb, var(--color-semantic-danger) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-semantic-danger) 35%, transparent);
-  color: var(--color-semantic-danger);
+  background: $color-danger-soft;
+  border: 1px solid rgba($color-danger, 0.35);
+  color: $color-danger;
 }
 
 .rendas-content-grid {
@@ -184,18 +202,7 @@
 }
 
 .panel-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-
-  h2 {
-    margin: 0;
-    font-size: 1.1rem;
-    color: var(--color-text-primary);
-  }
+  margin-bottom: $spacing-md;
 }
 
 .badge-editing,
@@ -207,19 +214,17 @@
 }
 
 .badge-editing {
-  background: color-mix(in srgb, var(--color-brand-primary) 15%, transparent);
-  color: var(--color-brand-primary);
+  background: $color-primary-soft;
+  color: $color-primary;
 }
 
 .tipo-badge {
-  background: var(--color-surface-canvas);
-  border: 1px solid var(--color-border-subtle);
-  color: var(--color-text-secondary);
+  background: $color-surface-muted;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
 }
 
-.renda-form {
-  display: flex;
-  flex-direction: column;
+form {
   gap: 0.95rem;
 }
 
@@ -232,60 +237,58 @@
 .field-error {
   margin: 0;
   font-size: 0.78rem;
-  color: var(--color-semantic-danger);
+  color: $color-danger;
 }
 
 .btn-primary,
 .btn-outline {
   min-height: 2.6rem;
   padding: 0.5rem 1.05rem;
-  border-radius: 0.65rem;
-  font: inherit;
+  border-radius: $radius-md;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-primary {
-  border: none;
-  background: var(--color-brand-primary);
-  color: #fff;
+  border: 0;
+  background: $color-primary;
+  color: $color-text-inverse;
+}
 
-  &:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-outline,
 .btn-ghost-sm {
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-text-primary);
+  border: 1px solid $color-border;
+  background: none;
+  color: $color-text;
 }
 
 .table-responsive {
   overflow-x: auto;
 }
 
-.rendas-table {
+table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
+}
 
-  th,
-  td {
-    padding: 0.72rem 0.6rem;
-    text-align: left;
-    border-bottom: 1px solid var(--color-border-subtle);
-  }
+th,
+td {
+  padding: 0.72rem 0.6rem;
+}
 
-  th {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
-  }
+th {
+  text-align: left;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $color-text-muted;
 }
 
 .col-actions,
@@ -295,16 +298,13 @@
 }
 
 .valor-cell {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-brand-primary);
+  color: $color-primary;
 }
 
 .btn-link {
-  border: none;
-  background: transparent;
-  color: var(--color-brand-primary);
-  font: inherit;
+  border: 0;
+  background: none;
+  color: $color-primary;
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -316,7 +316,7 @@
 }
 
 .btn-link-danger {
-  color: var(--color-semantic-danger);
+  color: $color-danger;
 }
 
 .confirm-delete-group {
@@ -327,33 +327,33 @@
 .btn-danger-sm,
 .btn-ghost-sm {
   padding: 0.28rem 0.6rem;
-  border-radius: 0.5rem;
+  border-radius: $radius-sm;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-danger-sm {
-  border: none;
-  background: var(--color-semantic-danger);
-  color: #fff;
+  border: 0;
+  background: $color-danger;
+  color: $color-text-inverse;
 }
 
 .empty-state {
-  padding: 2rem 1rem;
+  padding: $spacing-xl $spacing-md;
   text-align: center;
-  color: var(--color-text-muted);
+  color: $color-text-muted;
   font-size: 0.92rem;
 }
 
-@media (max-width: 960px) {
+@include respond-below(960px) {
   .kpi-grid,
   .rendas-content-grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 520px) {
+@include respond-below(520px) {
   .form-row {
     grid-template-columns: 1fr;
   }
