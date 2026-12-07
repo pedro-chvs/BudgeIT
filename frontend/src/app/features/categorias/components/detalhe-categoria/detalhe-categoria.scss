@@ -1,0 +1,296 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.detalhe-card {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.detalhe-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-sm;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.badge-tipo {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: $radius-sm;
+  border: 1px solid $color-border;
+  background-color: $color-surface-muted;
+  color: $color-text-muted;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--personalizada {
+    border-color: rgba(31, 111, 84, 0.35);
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+}
+
+.teto-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.teto-row {
+  display: flex;
+  gap: $spacing-sm;
+  align-items: center;
+
+  input {
+    flex: 1;
+    max-width: 220px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: 0.875rem;
+    @include focus-ring;
+
+    &[aria-invalid='true'] {
+      border-color: $color-danger;
+    }
+  }
+}
+
+.btn-salvar-teto {
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: $radius-sm;
+  background-color: $color-primary;
+  color: $color-text-inverse;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  @include focus-ring;
+
+  &:hover:not(:disabled) {
+    background-color: $color-primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.ajuda-campo {
+  font-size: 0.75rem;
+  color: $color-text-muted;
+}
+
+.erro-campo {
+  font-size: 0.75rem;
+  color: $color-danger;
+}
+
+.status-box {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  border: 1px solid $color-border;
+  background-color: $color-surface-muted;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  &--alerta {
+    border-color: $color-danger;
+    background-color: $color-danger-soft;
+    color: $color-danger;
+  }
+
+  &--ok {
+    border-color: rgba(31, 111, 84, 0.35);
+    background-color: $color-primary-soft;
+    color: $color-primary;
+  }
+
+  &--neutro {
+    color: $color-text;
+  }
+}
+
+.status-titulo,
+.status-subtitulo {
+  margin: 0;
+}
+
+.status-titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-subtitulo {
+  font-size: 0.8125rem;
+}
+
+.projecao-box {
+  padding: 0.85rem $spacing-md;
+  border-radius: $radius-sm;
+  border: 1px solid rgba(201, 42, 42, 0.35);
+  background-color: $color-surface-muted;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.projecao-descricao,
+.projecao-resultado {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $color-text;
+}
+
+.projecao-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  input {
+    width: 72px;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: 0.8125rem;
+    @include focus-ring;
+  }
+}
+
+.atalhos-meses {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.btn-chip {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background-color: $color-surface;
+  color: $color-text;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+
+  &--ativo {
+    border-color: $color-primary;
+    background-color: $color-primary;
+    color: $color-text-inverse;
+  }
+}
+
+.projecao-resultado {
+  color: $color-danger;
+}
+
+.tabela-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.despesas-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+
+  th,
+  td {
+    padding: 0.65rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid $color-border;
+    vertical-align: middle;
+  }
+
+  th {
+    background-color: $color-surface-muted;
+    color: $color-text-muted;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.col-data,
+.col-valor {
+  white-space: nowrap;
+}
+
+.col-valor {
+  text-align: right;
+  font-weight: 600;
+}
+
+.col-nota {
+  min-width: 140px;
+}
+
+.badge-classificacao {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--essencial {
+    background-color: $color-primary;
+    color: $color-text-inverse;
+  }
+
+  &--nao-essencial {
+    background-color: $color-surface-muted;
+    color: $color-text;
+    border: 1px solid $color-border;
+  }
+}
+
+.tabela-vazia {
+  padding: $spacing-lg;
+  border-radius: $radius-sm;
+  background-color: $color-surface-muted;
+  color: $color-text-muted;
+  text-align: center;
+  font-size: 0.875rem;
+}
