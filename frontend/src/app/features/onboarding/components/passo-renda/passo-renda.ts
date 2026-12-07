@@ -7,7 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RegimeRenda } from '../../../../core/models';
+import { TipoRenda } from '../../../../core/models';
 import { RendaOnboarding } from '../../models/onboarding.model';
 import {
   converterTextoMoedaParaNumero,
@@ -16,13 +16,13 @@ import {
   valorMonetarioPositivoValidator,
 } from '../../utils/onboarding-formatters.util';
 
-interface OpcaoRegimeRenda {
-  readonly valor: RegimeRenda;
+interface OpcaoTipoRendaOnboarding {
+  readonly valor: TipoRenda;
   readonly titulo: string;
   readonly descricao: string;
 }
 
-const OPCOES_REGIME_RENDA: readonly OpcaoRegimeRenda[] = [
+const OPCOES_TIPO_RENDA_ONBOARDING: readonly OpcaoTipoRendaOnboarding[] = [
   {
     valor: 'FIXA',
     titulo: 'Renda fixa',
@@ -49,10 +49,10 @@ export class PassoRenda implements OnInit {
   readonly voltar = output<RendaOnboarding | null>();
   readonly avancar = output<RendaOnboarding>();
 
-  protected readonly opcoesRegimeRenda = OPCOES_REGIME_RENDA;
+  protected readonly opcoesRegimeRenda = OPCOES_TIPO_RENDA_ONBOARDING;
 
   protected readonly formulario = this.formBuilder.group({
-    tipoRenda: ['FIXA' as RegimeRenda, [Validators.required]],
+    tipoRenda: ['FIXA' as TipoRenda, [Validators.required]],
     rendaMensalTexto: ['', [valorMonetarioPositivoValidator()]],
   });
 

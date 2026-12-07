@@ -71,7 +71,7 @@ export class OnboardingService {
   private executarMockConcluirOnboarding(
     payload: ConcluirOnboardingRequest
   ): Observable<ConcluirOnboardingResponse> {
-    const usuarioId = this.authService.usuarioAtual()?.id ?? USUARIO_ANONIMO_STORAGE_KEY;
+    const usuarioId = this.authService.usuarioAtual()?.idUsuario ?? USUARIO_ANONIMO_STORAGE_KEY;
     const chaveStorage = `${MOCK_ONBOARDING_STORAGE_PREFIX}${usuarioId}`;
 
     localStorage.setItem(

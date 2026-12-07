@@ -155,8 +155,8 @@
         <div class="form-field">
           <label for="renda-tipo">Tipo de renda</label>
           <select id="renda-tipo" formControlName="tipoRenda">
-            @for (tipo of tiposRenda; track tipo) {
-              <option [value]="tipo">{{ labelsTipoRenda[tipo] }}</option>
+            @for (opcao of opcoesTipoRenda; track opcao.valor) {
+              <option [value]="opcao.valor">{{ opcao.label }}</option>
             }
           </select>
         </div>
@@ -195,14 +195,14 @@
           >
             Todos
           </button>
-          @for (tipo of tiposRenda; track tipo) {
+          @for (opcao of opcoesTipoRenda; track opcao.valor) {
             <button
               type="button"
               class="filter-chip"
-              [class.active]="filtroTipo() === tipo"
-              (click)="alterarFiltroTipo(tipo)"
+              [class.active]="filtroTipo() === opcao.valor"
+              (click)="alterarFiltroTipo(opcao.valor)"
             >
-              {{ labelsTipoRenda[tipo] }}
+              {{ opcao.label }}
             </button>
           }
         </div>
@@ -233,7 +233,7 @@
                     <strong>{{ item.descricaoRenda }}</strong>
                   </td>
                   <td>
-                    <span class="tipo-badge">{{ labelsTipoRenda[item.tipoRenda] }}</span>
+                    <span class="tipo-badge">{{ obterLabelTipo(item.tipoRenda) ?? item.tipoRenda }}</span>
                   </td>
                   <td>{{ item.dataRenda | date: 'dd/MM/yyyy' }}</td>
                   <td class="valor-cell">

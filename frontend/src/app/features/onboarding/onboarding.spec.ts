@@ -41,7 +41,7 @@ describe('Onboarding', () => {
     const celular = element.querySelector('#onboarding-celular') as HTMLInputElement;
     const uf = element.querySelector('#onboarding-uf') as HTMLSelectElement;
 
-    estadoCivil.value = 'Solteiro(a)';
+    estadoCivil.value = 'SOLTEIRO';
     estadoCivil.dispatchEvent(new Event('change'));
 
     celular.value = '85999887766';
@@ -136,7 +136,7 @@ describe('Onboarding', () => {
     const valor = element.querySelector('#objetivo-valor-0') as HTMLInputElement;
     const prazo = element.querySelector('#objetivo-prazo-0') as HTMLSelectElement;
 
-    categoria.value = 'Segurança e Dívidas';
+    categoria.value = 'SEGURANCA_E_DIVIDAS';
     categoria.dispatchEvent(new Event('change'));
 
     valor.value = '1200000';
@@ -154,7 +154,7 @@ describe('Onboarding', () => {
       .calls[0][0] as ConcluirOnboardingRequest;
 
     expect(payload.dadosPrincipais).toEqual({
-      estadoCivil: 'Solteiro(a)',
+      estadoCivil: 'SOLTEIRO',
       celular: '(85) 99988-7766',
       uf: 'CE',
       cidade: 'Maracanaú',
@@ -167,7 +167,7 @@ describe('Onboarding', () => {
     expect(payload.dependentes).toEqual([]);
     expect(payload.objetivos).toHaveLength(1);
     expect(payload.objetivos[0]).toMatchObject({
-      categoriaObjetivo: 'Segurança e Dívidas',
+      categoriaObjetivo: 'SEGURANCA_E_DIVIDAS',
       valorObjetivo: 12000,
       motivo: '',
       objetivoFinal: true,
@@ -211,7 +211,7 @@ describe('Onboarding', () => {
 
     nomeDep.value = 'Lucas';
     nomeDep.dispatchEvent(new Event('input'));
-    parentesco.value = 'Filho(a)';
+    parentesco.value = 'FILHO';
     parentesco.dispatchEvent(new Event('change'));
     genero.value = 'MASCULINO';
     genero.dispatchEvent(new Event('change'));
@@ -223,6 +223,7 @@ describe('Onboarding', () => {
     fixture.detectChanges();
 
     expect(element.textContent).toContain('Lucas');
+    expect(element.textContent).toContain('Filho(a) • Masculino');
     expect(element.textContent).not.toContain('Nenhum dependente cadastrado ainda.');
 
     const radiosTipo = element.querySelectorAll(
@@ -238,9 +239,9 @@ describe('Onboarding', () => {
 
     nomePet.value = 'Mel';
     nomePet.dispatchEvent(new Event('input'));
-    tipoAnimal.value = 'Gato';
+    tipoAnimal.value = 'GATO';
     tipoAnimal.dispatchEvent(new Event('change'));
-    generoPet.value = 'Fêmea';
+    generoPet.value = 'FEMEA';
     generoPet.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
@@ -248,6 +249,7 @@ describe('Onboarding', () => {
     fixture.detectChanges();
 
     expect(element.textContent).toContain('Mel');
+    expect(element.textContent).toContain('Gato • Fêmea');
 
     const btnAvancarDeps = element.querySelector('.btn-primary-pill') as HTMLButtonElement;
     btnAvancarDeps.click();
@@ -258,7 +260,7 @@ describe('Onboarding', () => {
     fixture.detectChanges();
 
     (element.querySelector('#objetivo-categoria-0') as HTMLSelectElement).value =
-      'Educação e Carreira';
+      'EDUCACAO_E_CARREIRA';
     (element.querySelector('#objetivo-categoria-0') as HTMLSelectElement).dispatchEvent(
       new Event('change')
     );
@@ -275,7 +277,7 @@ describe('Onboarding', () => {
     );
 
     (element.querySelector('#objetivo-categoria-1') as HTMLSelectElement).value =
-      'Moradia e Bens';
+      'MORADIA_E_BENS';
     (element.querySelector('#objetivo-categoria-1') as HTMLSelectElement).dispatchEvent(
       new Event('change')
     );
@@ -305,7 +307,7 @@ describe('Onboarding', () => {
       {
         nomeDependente: 'Lucas',
         tipoDependente: 'PESSOA',
-        grauParentesco: 'Filho(a)',
+        grauParentesco: 'FILHO',
         tipoAnimal: null,
         genero: 'MASCULINO',
         generoPet: null,
@@ -315,20 +317,20 @@ describe('Onboarding', () => {
         nomeDependente: 'Mel',
         tipoDependente: 'PET',
         grauParentesco: null,
-        tipoAnimal: 'Gato',
+        tipoAnimal: 'GATO',
         genero: null,
-        generoPet: 'Fêmea',
+        generoPet: 'FEMEA',
         gastosFixosMensais: 0,
       },
     ]);
     expect(payload.objetivos).toHaveLength(2);
     expect(payload.objetivos[0]).toMatchObject({
-      categoriaObjetivo: 'Educação e Carreira',
+      categoriaObjetivo: 'EDUCACAO_E_CARREIRA',
       motivo: 'Pós-graduação em engenharia',
       objetivoFinal: false,
     });
     expect(payload.objetivos[1]).toMatchObject({
-      categoriaObjetivo: 'Moradia e Bens',
+      categoriaObjetivo: 'MORADIA_E_BENS',
       motivo: '',
       objetivoFinal: true,
     });
@@ -360,7 +362,7 @@ describe('Onboarding', () => {
     (element.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    (element.querySelector('#objetivo-categoria-0') as HTMLSelectElement).value = 'Mobilidade';
+    (element.querySelector('#objetivo-categoria-0') as HTMLSelectElement).value = 'MOBILIDADE';
     (element.querySelector('#objetivo-categoria-0') as HTMLSelectElement).dispatchEvent(
       new Event('change')
     );

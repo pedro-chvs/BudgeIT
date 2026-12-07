@@ -29,14 +29,14 @@ describe('Rendas (F-08)', () => {
       descricaoRenda: 'Freela Angular',
       valorRenda: 1500,
       dataRenda: '2026-12-10',
-      tipoRenda: 'FREELANCE',
+      tipoRenda: 'VARIAVEL',
     },
     {
       idRenda: 'r-2',
       descricaoRenda: 'Dividendos FIIs',
       valorRenda: 300,
       dataRenda: '2026-12-05',
-      tipoRenda: 'INVESTIMENTO',
+      tipoRenda: 'VARIAVEL',
     },
   ];
 
@@ -64,7 +64,7 @@ describe('Rendas (F-08)', () => {
           descricaoRenda: 'Bônus',
           valorRenda: 500,
           dataRenda: '2026-12-15',
-          tipoRenda: 'SALARIO',
+          tipoRenda: 'FIXA',
         })
       ),
       atualizar: vi.fn().mockReturnValue(of(rendasMock[0])),
@@ -97,7 +97,7 @@ describe('Rendas (F-08)', () => {
       descricaoRenda: 'Bônus anual',
       valorRenda: 500,
       dataRenda: '2026-12-15',
-      tipoRenda: 'SALARIO',
+      tipoRenda: 'FIXA',
     });
 
     component['onSalvarRenda']();
@@ -106,7 +106,7 @@ describe('Rendas (F-08)', () => {
       descricaoRenda: 'Bônus anual',
       valorRenda: 500,
       dataRenda: '2026-12-15',
-      tipoRenda: 'SALARIO',
+      tipoRenda: 'FIXA',
     });
   });
 
