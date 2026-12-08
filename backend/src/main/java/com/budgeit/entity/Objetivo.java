@@ -8,42 +8,50 @@ import com.budgeit.enums.CategoriaObjetivo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "tb_objetivo")
 public class Objetivo {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID idObjetivo;
 
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 40)
     private CategoriaObjetivo categoriaObjetivo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valorObjetivo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valorGuardado;
 
     @Column(nullable = false)
     private LocalDate dataLimite;
 
+    @Column(length = 255)
     private String motivo;
 
     @Column(nullable = false)
     private boolean objetivoFinal;
 
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    public Objetivo(){
-        
+    public Objetivo() {
     }
+
     public Objetivo(UUID idObjetivo, CategoriaObjetivo categoriaObjetivo, BigDecimal valorObjetivo,
             BigDecimal valorGuardado, LocalDate dataLimite, String motivo, boolean objetivoFinal, Usuario usuario) {
         this.idObjetivo = idObjetivo;
@@ -144,6 +152,4 @@ public class Objetivo {
             return false;
         return true;
     }
-
-    
 }

@@ -7,37 +7,44 @@ import com.budgeit.enums.TipoRenda;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "tb_perfil_financeiro") 
+@Table(name = "tb_perfil_financeiro")
 public class PerfilFinanceiro {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private TipoRenda tipoRenda;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal rendaMensal;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal gastosFixosMensais;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal metaGastosFixosMensais;
 
-    @Column(nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false, unique = true)
     private Usuario usuario;
-    
-    public PerfilFinanceiro(){
-        
+
+    public PerfilFinanceiro() {
     }
+
     public PerfilFinanceiro(UUID id, TipoRenda tipoRenda, BigDecimal rendaMensal, BigDecimal gastosFixosMensais,
             BigDecimal metaGastosFixosMensais, Usuario usuario) {
         this.id = id;
@@ -120,6 +127,4 @@ public class PerfilFinanceiro {
             return false;
         return true;
     }
-
-  
 }
