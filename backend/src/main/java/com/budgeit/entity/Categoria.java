@@ -3,50 +3,86 @@ package com.budgeit.entity;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity 
+@Table(name = "tb_categoria")
 public class Categoria {
 
-    private UUID id;
-    private String nome;
+    @Id 
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID idCategoria;
+
+    @Column(nullable = false)
+    private String nomeCategoria;
+
+    @Column(nullable = false)
     private BigDecimal limiteMensal;
-    private boolean isPersonalizada;
+
+    @Column(nullable = false)
+    private boolean personalizada;
+
+    @Column(nullable = false)
     private Usuario usuario;
 
-    public Categoria(UUID id, String nome, BigDecimal limiteMensal, boolean isPersonalizada, Usuario usuario) {
-        this.id = id;
-        this.nome = nome;
+    public Categoria(){
+        
+    }
+
+    public Categoria(UUID idCategoria, String nomeCategoria, BigDecimal limiteMensal, boolean personalizada,
+            Usuario usuario) {
+        this.idCategoria = idCategoria;
+        this.nomeCategoria = nomeCategoria;
         this.limiteMensal = limiteMensal;
-        this.isPersonalizada = isPersonalizada;
-        this.usuario= usuario;
+        this.personalizada = personalizada;
+        this.usuario = usuario;
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getIdCategoria() {
+        return idCategoria;
     }
 
-    //o id nao se pode mudar
-
-    public String getNome() {
-        return nome;
+    public void setIdCategoria(UUID idCategoria) {
+        this.idCategoria = idCategoria;
     }
 
-   //necessario metodo especifico para alteracao do nome
+    public String getNomeCategoria() {
+        return nomeCategoria;
+    }
+
+    public void setNomeCategoria(String nomeCategoria) {
+        this.nomeCategoria = nomeCategoria;
+    }
 
     public BigDecimal getLimiteMensal() {
         return limiteMensal;
     }
 
-    //a alteracao do limite mensal precisa ser controlada
-
-    public boolean isPersonalizada() {
-        return isPersonalizada;
+    public void setLimiteMensal(BigDecimal limiteMensal) {
+        this.limiteMensal = limiteMensal;
     }
 
-    //a definicao de se é personalizada ou nao ocorre na hora da criação
+    public boolean isPersonalizada() {
+        return personalizada;
+    }
 
-    public Usuario getUsuario(){
+    public void setPersonalizada(boolean personalizada) {
+        this.personalizada = personalizada;
+    }
+
+    public Usuario getUsuario() {
         return usuario;
     }
 
-    //cada categoria pertence a um usuario, nao tem porque manipular esse dado com setter 
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    
     
 }

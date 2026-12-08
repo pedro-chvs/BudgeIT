@@ -1,71 +1,124 @@
 package com.budgeit.entity;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity 
+@Table(name = "tb_usuario")
 public class Usuario {
 
-    private UUID idUsuario;
-    private String nomeUsuario;
-    private String sobrenomeUsuario;
-    private String emailUsuario;
-    private String senha;
+    @Id 
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID usuarioId;
+
+    @Column(nullable = false)
+    private String primeiroNomeDoUsuario;
+
+    @Column(nullable = false)
+    private String sobrenomeDoUsuario;
+
+    @Column(nullable = false)
+    private String emailDoUsuario;
+
+    @Column(nullable = false)
+    private String senhaDoUsuario;
+    
     private boolean emailVerificado;
-    private LocalDateTime dataDeCadastroDoUsuario;
 
-    
+    public Usuario(){
 
-    public Usuario(UUID idUsuario, String nomeUsuario, String sobrenomeUsuario, String emailUsuario, String senha, boolean emailVerificado,
-            LocalDateTime dataDeCadastroDoUsuario) {
+    }
 
-        this.idUsuario = idUsuario;
-        this.nomeUsuario = nomeUsuario;
-        this.sobrenomeUsuario = sobrenomeUsuario;
-        this.emailUsuario = emailUsuario;
-        this.senha = senha;
+    public Usuario(UUID usuarioId, String primeiroNomeDoUsuario, String sobrenomeDoUsuario, String emailDoUsuario,
+            String senhaDoUsuario, boolean emailVerificado) {
+        this.usuarioId = usuarioId;
+        this.primeiroNomeDoUsuario = primeiroNomeDoUsuario;
+        this.sobrenomeDoUsuario = sobrenomeDoUsuario;
+        this.emailDoUsuario = emailDoUsuario;
+        this.senhaDoUsuario = senhaDoUsuario;
         this.emailVerificado = emailVerificado;
-        this.dataDeCadastroDoUsuario = dataDeCadastroDoUsuario;
-
     }
 
-    public UUID getidUsuario() {
-        return idUsuario;
+    public UUID getUsuarioId() {
+        return usuarioId;
     }
 
-    //sem set porque idUsuario é imutável
-
-    public String getNome() {
-        return nomeUsuario;
+    public void setUsuarioId(UUID usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
-   //fazer um metodo especifico pra alterar nome
-
-    public String getSobrenomeUsuario() {
-        return sobrenomeUsuario;
+    public String getPrimeiroNomeDoUsuario() {
+        return primeiroNomeDoUsuario;
     }
 
-    //mesmo caso de nomeUsuario
-
-
-    //senha é um caso especifico porque precisa ser evitado exposicao desnecessária
-    
-    public String getEmailUsuario() {
-        return emailUsuario;
+    public void setPrimeiroNomeDoUsuario(String primeiroNomeDoUsuario) {
+        this.primeiroNomeDoUsuario = primeiroNomeDoUsuario;
     }
 
-   //pra alterar email tem que validar Usuario antes
+    public String getSobrenomeDoUsuario() {
+        return sobrenomeDoUsuario;
+    }
+
+    public void setSobrenomeDoUsuario(String sobrenomeDoUsuario) {
+        this.sobrenomeDoUsuario = sobrenomeDoUsuario;
+    }
+
+    public String getEmailDoUsuario() {
+        return emailDoUsuario;
+    }
+
+    public void setEmailDoUsuario(String emailDoUsuario) {
+        this.emailDoUsuario = emailDoUsuario;
+    }
+
+    public String getSenhaDoUsuario() {
+        return senhaDoUsuario;
+    }
+
+    public void setSenhaDoUsuario(String senhaDoUsuario) {
+        this.senhaDoUsuario = senhaDoUsuario;
+    }
 
     public boolean isEmailVerificado() {
         return emailVerificado;
     }
 
-    //nao pode se ter um setter de emailverificado ainda porque precisa de validação
-
-    public LocalDateTime getDataDeCadastroDoUsuario() {
-        return dataDeCadastroDoUsuario;
+    public void setEmailVerificado(boolean emailVerificado) {
+        this.emailVerificado = emailVerificado;
     }
 
-    //nao faz sentido alterar a data de criacao do usuario
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((usuarioId == null) ? 0 : usuarioId.hashCode());
+        return result;
+    }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Usuario other = (Usuario) obj;
+        if (usuarioId == null) {
+            if (other.usuarioId != null)
+                return false;
+        } else if (!usuarioId.equals(other.usuarioId))
+            return false;
+        return true;
+    }
+
+    
+    
 }   
 
