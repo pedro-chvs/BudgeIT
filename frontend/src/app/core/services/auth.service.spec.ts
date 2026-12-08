@@ -14,14 +14,14 @@ import {
 const MOCK_RESPONSE: LoginResponse = {
   token: 'jwt-real-token',
   usuario: {
-    id: '00000000-0000-0000-0000-000000000010',
-    nome: 'Mariana',
-    sobrenome: 'Silva',
-    email: 'mariana@budgeit.com',
+    idUsuario: '00000000-0000-0000-0000-000000000010',
+    nomeUsuario: 'Mariana',
+    sobrenomeUsuario: 'Silva',
+    emailUsuario: 'mariana@budgeit.com',
     emailVerificado: true,
     dataNascimento: '1999-04-12',
     genero: 'FEMININO',
-    dataCadastro: '2026-01-01T00:00:00.000Z',
+    dataCriacao: '2026-01-01T00:00:00.000Z',
   },
 };
 
@@ -268,7 +268,7 @@ describe('AuthService', () => {
 
     await firstValueFrom(service.login({ email: MOCK_DEMO_EMAIL, senha: MOCK_DEMO_SENHA }));
     expect(service.isLoggedIn()).toBe(true);
-    expect(service.usuarioAtual()?.email).toBe(MOCK_DEMO_EMAIL);
+    expect(service.usuarioAtual()?.emailUsuario).toBe(MOCK_DEMO_EMAIL);
   });
 
   it('deve bloquear no modo mock login de conta não confirmada ou incompleta e liberar após Etapa 2 (RF13)', async () => {
@@ -307,6 +307,106 @@ describe('AuthService', () => {
 
     await firstValueFrom(service.login({ email: 'nova.conta@budgeit.com', senha: 'segura123' }));
     expect(service.isLoggedIn()).toBe(true);
-    expect(service.usuarioAtual()?.nome).toBe('Ana');
+    expect(service.usuarioAtual()?.nomeUsuario).toBe('Ana');
+  });
+
+  it('deve normalizar sessão legada salva no localStorage com campos antigos de Usuario', () => {
+    localStorage.setItem('budgeit_auth_token', 'jwt-legado');
+    localStorage.setItem(
+      'budgeit_auth_user',
+      JSON.stringify({
+        id: 'u-legado',
+        nome: 'Carlos',
+        sobrenome: 'Mendes',
+        email: 'carlos@budgeit.com',
+        emailVerificado: true,
+        dataNascimento: '1995-03-10',
+        genero: 'Masculino',
+        estadoCivil: 'Casado(a)',
+        uf: 'ce',
+        dataCadastro: '2026-01-01T00:00:00.000Z',
+      })
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const instanciaNova = TestBed.inject(AuthService);
+
+    expect(instanciaNova.isLoggedIn()).toBe(true);
+    expect(instanciaNova.usuarioAtual()).toMatchObject({
+      idUsuario: 'u-legado',
+      nomeUsuario: 'Carlos',
+      sobrenomeUsuario: 'Mendes',
+      emailUsuario: 'carlos@budgeit.com',
+      genero: 'MASCULINO',
+      estadoCivil: 'CASADO',
+      uf: 'CE',
+      dataCriacao: '2026-01-01T00:00:00.000Z',
+    });
+  });
+
+  it('deve normalizar e-mail no login e enums da resposta HTTP quando useMocks for false', async () => {
+    const loginPromise = firstValueFrom(
+      service.login({ email: '  Mariana@BudgeIT.com  ', senha: 'senha123' }, true)
+    );
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/auth/login`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'mariana@budgeit.com',
+      senha: 'senha123',
+    });
+    req.flush({
+      token: 'jwt-normalizado',
+      usuario: {
+        ...MOCK_RESPONSE.usuario,
+        genero: 'Feminino',
+        estadoCivil: 'Casado(a)',
+        uf: 'ce',
+      },
+    });
+
+    const response = await loginPromise;
+    expect(response.usuario.genero).toBe('FEMININO');
+    expect(response.usuario.estadoCivil).toBe('CASADO');
+    expect(response.usuario.uf).toBe('CE');
+  });
+
+  it('deve chamar POST /api/auth/esqueci-senha e POST /api/auth/redefinir-senha quando useMocks for false', async () => {
+    const solicitarPromise = firstValueFrom(
+      service.solicitarRedefinicaoSenha({ email: '  Mariana@BudgeIT.com  ' })
+    );
+
+    const reqSolicitar = httpMock.expectOne(`${environment.apiUrl}/api/auth/esqueci-senha`);
+    expect(reqSolicitar.request.method).toBe('POST');
+    expect(reqSolicitar.request.body).toEqual({ email: 'mariana@budgeit.com' });
+    reqSolicitar.flush({
+      mensagem: 'Se o e-mail existir, enviamos o link para redefinir sua senha.',
+    });
+
+    const respostaSolicitar = await solicitarPromise;
+    expect(respostaSolicitar.mensagem).toContain('link');
+
+    const redefinirPromise = firstValueFrom(
+      service.redefinirSenha({
+        token: '  tok-reset-123  ',
+        novaSenha: 'NovaSenha123!',
+        confirmacaoSenha: 'NovaSenha123!',
+      })
+    );
+
+    const reqRedefinir = httpMock.expectOne(`${environment.apiUrl}/api/auth/redefinir-senha`);
+    expect(reqRedefinir.request.method).toBe('POST');
+    expect(reqRedefinir.request.body).toEqual({
+      token: 'tok-reset-123',
+      novaSenha: 'NovaSenha123!',
+      confirmacaoSenha: 'NovaSenha123!',
+    });
+    reqRedefinir.flush({ mensagem: 'Sua senha foi redefinida com sucesso.' });
+
+    const respostaRedefinir = await redefinirPromise;
+    expect(respostaRedefinir.mensagem).toContain('redefinida');
   });
 });

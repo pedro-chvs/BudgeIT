@@ -50,8 +50,8 @@
               "
             >
               <option value="">Selecionar...</option>
-              @for (categoria of categoriasObjetivo; track categoria) {
-                <option [value]="categoria">{{ categoria }}</option>
+              @for (categoria of categoriasObjetivo; track categoria.valor) {
+                <option [value]="categoria.valor">{{ categoria.label }}</option>
               }
             </select>
             @if (campoInvalido(idx, 'categoriaObjetivo')) {

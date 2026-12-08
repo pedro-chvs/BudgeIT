@@ -1,0 +1,294 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+$color-warning-text: #8a5a12;
+$color-warning-bg: #fef7e6;
+$color-warning-border: #e9c985;
+
+.perfil-page,
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.perfil-page {
+  max-width: 920px;
+}
+
+.perfil-form {
+  gap: $spacing-lg;
+}
+
+.page-header h1,
+.nome-completo,
+.secao-cabecalho h2,
+.banner p,
+.field-error,
+.field-hint {
+  margin: 0;
+}
+
+.page-header h1 {
+  font-size: 1.625rem;
+}
+
+.subtitulo,
+.secao-cabecalho p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: $color-text-muted;
+}
+
+.card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+  box-shadow: $shadow-sm;
+}
+
+.resumo-card,
+.banner,
+.badges-status,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.resumo-card,
+.banner {
+  justify-content: space-between;
+  gap: $spacing-md;
+}
+
+.identidade-grupo {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  min-width: 0;
+}
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: $color-primary-soft;
+  border: 2px solid $color-primary;
+  color: $color-primary;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.identidade-texto {
+  min-width: 0;
+}
+
+.nome-completo {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.email-principal,
+.meta-criacao {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  color: $color-text-muted;
+  overflow-wrap: anywhere;
+}
+
+.meta-criacao {
+  font-size: 0.8125rem;
+}
+
+.badge,
+.banner {
+  border: 1px solid transparent;
+}
+
+.badge {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.banner {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+}
+
+.badge--sucesso,
+.banner--sucesso {
+  border-color: $color-primary;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.badge--aviso,
+.banner--aviso {
+  border-color: $color-warning-border;
+  background: $color-warning-bg;
+  color: $color-warning-text;
+}
+
+.banner--erro {
+  border-color: $color-danger;
+  background: $color-danger-soft;
+  color: $color-danger;
+}
+
+.banner-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.1rem 0.35rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.secao-cabecalho h2 {
+  font-size: 1.125rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    min-height: 2.6rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-text;
+    font-size: 0.9375rem;
+    @include focus-ring;
+
+    &[aria-invalid='true'] {
+      border-color: $color-danger;
+    }
+
+    &[readonly],
+    &:disabled {
+      background: $color-surface-muted;
+      color: $color-text-muted;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.obrigatorio,
+.field-error {
+  color: $color-danger;
+}
+
+.field-error,
+.field-hint {
+  font-size: 0.8rem;
+}
+
+.field-hint {
+  color: $color-text-muted;
+}
+
+.secao-somente-leitura {
+  margin: 0;
+  padding: $spacing-md 0 0;
+  border: 0;
+  border-top: 1px solid $color-border;
+
+  legend {
+    padding: 0;
+    margin-bottom: $spacing-md;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.form-actions {
+  justify-content: flex-end;
+  padding-top: $spacing-sm;
+  border-top: 1px solid $color-border;
+}
+
+.btn-primary,
+.btn-secondary {
+  min-height: 2.6rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: $radius-sm;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  border: 1px solid $color-primary;
+  background: $color-primary;
+  color: $color-text-inverse;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+}
+
+.btn-secondary {
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+
+  &:hover:not(:disabled) {
+    background: $color-surface-muted;
+  }
+}
+
+.estado-vazio {
+  color: $color-text-muted;
+  text-align: center;
+}
+
+@include respond-below(768px) {
+  .card {
+    padding: $spacing-md;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}

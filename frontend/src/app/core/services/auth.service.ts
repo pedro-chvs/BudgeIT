@@ -1,8 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  AuthMensagemResponse,
   CadastroEtapa1Request,
   CadastroEtapa1Response,
   CadastroEtapa2Request,
@@ -11,10 +12,17 @@ import {
   ConfirmarEmailResponse,
   LoginRequest,
   LoginResponse,
+  normalizarEstadoCivil,
+  normalizarGenero,
+  normalizarUf,
+  RedefinirSenhaRequest,
   ReenviarCodigoRequest,
   ReenviarCodigoResponse,
+  SolicitarRedefinicaoSenhaRequest,
   Usuario,
 } from '../models';
+
+export type { AuthMensagemResponse, RedefinirSenhaRequest, SolicitarRedefinicaoSenhaRequest };
 
 const TOKEN_STORAGE_KEY = 'budgeit_auth_token';
 const USER_STORAGE_KEY = 'budgeit_auth_user';
@@ -35,23 +43,29 @@ const MOCK_CODIGO_ATIVACAO_INICIAL = '123456';
 const MOCK_CODIGO_ATIVACAO_REENVIADO = '654321';
 const MOCK_TOKENS_EXPIRADOS = new Set(['expirado', 'invalido']);
 
-export interface SolicitarRedefinicaoSenhaRequest {
-  email: string;
-}
-
-export interface RedefinirSenhaRequest {
-  token: string;
-  novaSenha: string;
-  confirmacaoSenha: string;
-}
-
-export interface AuthMensagemResponse {
-  mensagem: string;
-}
-
 interface MockSolicitacaoRedefinicao {
   email: string;
   expiraEm: number;
+}
+
+interface UsuarioArmazenadoLegado {
+  idUsuario?: string;
+  id?: string;
+  nomeUsuario?: string;
+  nome?: string;
+  sobrenomeUsuario?: string;
+  sobrenome?: string;
+  emailUsuario?: string;
+  email?: string;
+  emailVerificado?: boolean;
+  dataCriacao?: string;
+  dataCadastro?: string;
+  dataNascimento?: string | null;
+  genero?: string | null;
+  estadoCivil?: string | null;
+  celular?: string | null;
+  uf?: string | null;
+  cidade?: string | null;
 }
 
 interface MockContaCadastro {
@@ -85,11 +99,17 @@ export class AuthService {
   );
 
   login(credentials: LoginRequest, manterConectado = true): Observable<LoginResponse> {
+    const normalizedCredentials: LoginRequest = {
+      email: credentials.email.trim().toLowerCase(),
+      senha: credentials.senha,
+    };
+
     const request$ = environment.useMocks
-      ? this.executeMockLogin(credentials)
-      : this.http.post<LoginResponse>(`${this.apiBaseUrl}/login`, credentials);
+      ? this.executeMockLogin(normalizedCredentials)
+      : this.http.post<LoginResponse>(`${this.apiBaseUrl}/login`, normalizedCredentials);
 
     return request$.pipe(
+      map((response) => this.normalizarLoginResponse(response)),
       switchMap((response) => this.validateAccountEligibility(response)),
       tap((response) => this.persistSession(response, manterConectado))
     );
@@ -158,6 +178,10 @@ export class AuthService {
         );
 
     return request$.pipe(
+      map((response) => ({
+        ...response,
+        usuario: this.normalizarUsuarioArmazenado(response?.usuario) ?? response?.usuario,
+      })),
       tap((response) => {
         if (response.token && this.isContaElegivel(response.usuario)) {
           this.persistSession({ token: response.token, usuario: response.usuario }, true);
@@ -178,7 +202,7 @@ export class AuthService {
     }
 
     return this.http.post<AuthMensagemResponse>(
-      `${this.apiBaseUrl}/redefinir-senha/solicitar`,
+      `${this.apiBaseUrl}/esqueci-senha`,
       normalizedPayload
     );
   }
@@ -221,21 +245,66 @@ export class AuthService {
     return this.isAuthenticated();
   }
 
+  atualizarUsuarioAtual(usuarioAtualizado: Usuario): void {
+    const atual = this.usuarioSignal();
+    const usuarioMesclado: Usuario = {
+      idUsuario: atual?.idUsuario ?? usuarioAtualizado.idUsuario,
+      nomeUsuario: usuarioAtualizado.nomeUsuario.trim(),
+      sobrenomeUsuario: usuarioAtualizado.sobrenomeUsuario.trim(),
+      emailUsuario: atual?.emailUsuario ?? usuarioAtualizado.emailUsuario,
+      emailVerificado: atual?.emailVerificado ?? usuarioAtualizado.emailVerificado,
+      dataCriacao: atual?.dataCriacao ?? usuarioAtualizado.dataCriacao,
+      dataNascimento: usuarioAtualizado.dataNascimento?.trim() || null,
+      genero: normalizarGenero(usuarioAtualizado.genero),
+      estadoCivil: normalizarEstadoCivil(usuarioAtualizado.estadoCivil),
+      celular: usuarioAtualizado.celular?.trim() || null,
+      uf: normalizarUf(usuarioAtualizado.uf),
+      cidade: usuarioAtualizado.cidade?.trim() || null,
+    };
+
+    const usarSessionStorage =
+      !localStorage.getItem(TOKEN_STORAGE_KEY) &&
+      !localStorage.getItem(USER_STORAGE_KEY) &&
+      Boolean(sessionStorage.getItem(TOKEN_STORAGE_KEY) || sessionStorage.getItem(USER_STORAGE_KEY));
+
+    const targetStorage = usarSessionStorage ? sessionStorage : localStorage;
+    targetStorage.setItem(USER_STORAGE_KEY, JSON.stringify(usuarioMesclado));
+
+    const emailChave = usuarioMesclado.emailUsuario.trim().toLowerCase();
+    const contaMock = this.mockContas.get(emailChave);
+    if (contaMock) {
+      contaMock.usuario = usuarioMesclado;
+      this.salvarMockContas();
+    }
+
+    this.usuarioSignal.set(usuarioMesclado);
+  }
+
   private isContaElegivel(usuario: Usuario | null): boolean {
     if (!usuario || !usuario.emailVerificado) {
       return false;
     }
 
     return Boolean(
-      usuario.nome?.trim() &&
-        usuario.sobrenome?.trim() &&
+      usuario.idUsuario?.trim() &&
+        usuario.emailUsuario?.trim() &&
+        usuario.nomeUsuario?.trim() &&
+        usuario.sobrenomeUsuario?.trim() &&
         usuario.dataNascimento?.trim() &&
         usuario.genero
     );
   }
 
+  private normalizarLoginResponse(response: LoginResponse): LoginResponse {
+    const usuarioNormalizado = this.normalizarUsuarioArmazenado(response?.usuario);
+    return {
+      token: typeof response?.token === 'string' ? response.token : '',
+      usuario: usuarioNormalizado ?? response?.usuario,
+    };
+  }
+
   private validateAccountEligibility(response: LoginResponse): Observable<LoginResponse> {
-    const usuario = response.usuario;
+    const usuario = response?.usuario ?? null;
 
     if (!this.isContaElegivel(usuario)) {
       return throwError(
@@ -244,7 +313,7 @@ export class AuthService {
             status: 403,
             statusText: 'Forbidden',
             error: {
-              code: usuario.emailVerificado ? 'CADASTRO_INCOMPLETO' : 'EMAIL_NAO_CONFIRMADO',
+              code: usuario?.emailVerificado ? 'CADASTRO_INCOMPLETO' : 'EMAIL_NAO_CONFIRMADO',
             },
           })
       );
@@ -278,12 +347,46 @@ export class AuthService {
     }
 
     try {
-      return JSON.parse(raw) as Usuario;
+      const parsed = JSON.parse(raw) as unknown;
+      const normalizado = this.normalizarUsuarioArmazenado(parsed);
+      if (!normalizado) {
+        localStorage.removeItem(USER_STORAGE_KEY);
+        sessionStorage.removeItem(USER_STORAGE_KEY);
+      }
+      return normalizado;
     } catch {
       localStorage.removeItem(USER_STORAGE_KEY);
       sessionStorage.removeItem(USER_STORAGE_KEY);
       return null;
     }
+  }
+
+  private normalizarUsuarioArmazenado(origem: unknown): Usuario | null {
+    if (!origem || typeof origem !== 'object') {
+      return null;
+    }
+
+    const registro = origem as UsuarioArmazenadoLegado;
+    const idUsuario = String(registro.idUsuario ?? registro.id ?? '').trim();
+    const emailUsuario = String(registro.emailUsuario ?? registro.email ?? '').trim();
+    if (!idUsuario || !emailUsuario) {
+      return null;
+    }
+
+    return {
+      idUsuario,
+      nomeUsuario: String(registro.nomeUsuario ?? registro.nome ?? ''),
+      sobrenomeUsuario: String(registro.sobrenomeUsuario ?? registro.sobrenome ?? ''),
+      emailUsuario,
+      emailVerificado: Boolean(registro.emailVerificado),
+      dataCriacao: String(registro.dataCriacao ?? registro.dataCadastro ?? new Date().toISOString()),
+      dataNascimento: registro.dataNascimento ?? null,
+      genero: normalizarGenero(registro.genero),
+      estadoCivil: normalizarEstadoCivil(registro.estadoCivil),
+      celular: registro.celular ?? null,
+      uf: normalizarUf(registro.uf),
+      cidade: registro.cidade ?? null,
+    };
   }
 
   private executeMockLogin(credentials: LoginRequest): Observable<LoginResponse> {
@@ -410,12 +513,12 @@ export class AuthService {
       codigoInvalidado: false,
       tokenCadastro: null,
       usuario: {
-        id,
-        nome: '',
-        sobrenome: '',
-        email: payload.email,
+        idUsuario: id,
+        nomeUsuario: '',
+        sobrenomeUsuario: '',
+        emailUsuario: payload.email,
         emailVerificado: false,
-        dataCadastro: new Date().toISOString(),
+        dataCriacao: new Date().toISOString(),
         dataNascimento: null,
         genero: null,
       },
@@ -560,8 +663,8 @@ export class AuthService {
     conta.cadastroCompleto = true;
     conta.usuario = {
       ...conta.usuario,
-      nome: payload.nome,
-      sobrenome: payload.sobrenome,
+      nomeUsuario: payload.nome,
+      sobrenomeUsuario: payload.sobrenome,
       dataNascimento: payload.dataNascimento,
       genero: payload.genero,
       emailVerificado: true,
@@ -586,8 +689,12 @@ export class AuthService {
       const salvas = JSON.parse(raw) as MockContaCadastro[];
       if (Array.isArray(salvas)) {
         for (const conta of salvas) {
-          if (conta?.email) {
-            contas.set(conta.email.toLowerCase(), conta);
+          const usuarioNormalizado = this.normalizarUsuarioArmazenado(conta?.usuario);
+          if (conta?.email && usuarioNormalizado) {
+            contas.set(conta.email.toLowerCase(), {
+              ...conta,
+              usuario: usuarioNormalizado,
+            });
           }
         }
       }
@@ -616,14 +723,14 @@ export class AuthService {
       codigoInvalidado: true,
       tokenCadastro: null,
       usuario: {
-        id,
-        nome: 'Usuário',
-        sobrenome: 'Demo',
-        email: MOCK_DEMO_EMAIL,
+        idUsuario: id,
+        nomeUsuario: 'Usuário',
+        sobrenomeUsuario: 'Demo',
+        emailUsuario: MOCK_DEMO_EMAIL,
         emailVerificado: true,
         dataNascimento: '1998-05-14',
         genero: 'PREFIRO_NAO_INFORMAR',
-        dataCadastro: '2026-01-01T00:00:00.000Z',
+        dataCriacao: '2026-01-01T00:00:00.000Z',
       },
     };
   }
@@ -650,12 +757,12 @@ export class AuthService {
       codigoInvalidado: false,
       tokenCadastro: emailVerificado ? `mock-cadastro-token-${id}` : null,
       usuario: {
-        id,
-        nome: '',
-        sobrenome: '',
-        email,
+        idUsuario: id,
+        nomeUsuario: '',
+        sobrenomeUsuario: '',
+        emailUsuario: email,
         emailVerificado,
-        dataCadastro: new Date().toISOString(),
+        dataCriacao: new Date().toISOString(),
         dataNascimento: null,
         genero: null,
       },

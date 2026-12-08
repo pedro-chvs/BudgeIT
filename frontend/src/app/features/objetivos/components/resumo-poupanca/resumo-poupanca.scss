@@ -1,0 +1,73 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.resumo-poupanca {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md;
+
+  @include respond-below(900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: $spacing-lg;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  box-shadow: $shadow-sm;
+
+  &--negativo {
+    border-color: rgba($color-danger, 0.5);
+    background-color: $color-danger-soft;
+  }
+
+  &--destaque {
+    border-color: rgba($color-primary, 0.35);
+    background-color: $color-primary-soft;
+  }
+
+  &--sem-saldo {
+    background-color: $color-surface-muted;
+  }
+}
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.kpi-valor {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: $color-text;
+
+  &--negativo {
+    color: $color-danger;
+  }
+
+  &--destaque {
+    color: $color-primary;
+  }
+}
+
+.kpi-detalhe {
+  font-size: 0.8rem;
+  color: $color-text-muted;
+
+  &--aviso {
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.kpi-alerta-negativo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-danger;
+}

@@ -1,0 +1,41 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-remocao-dependente-titulo"
+>
+  <div class="modal-card">
+    <h2 id="modal-remocao-dependente-titulo">Remover dependente</h2>
+    <p class="modal-texto">
+      Tem certeza de que deseja remover este dependente? Despesas já registradas serão mantidas no seu histórico sem vínculo.
+    </p>
+
+    <div class="resumo-item">
+      <div><strong>Nome:</strong> {{ dependente().nomeDependente }}</div>
+      <div><strong>Perfil:</strong> {{ obterResumo(dependente()) }}</div>
+      <div>
+        <strong>Gasto fixo mensal (informativo):</strong>
+        {{ formatarMoeda(dependente().gastosFixosMensais) }}
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="removendo()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="removendo()"
+        (click)="confirmar.emit()"
+      >
+        {{ removendo() ? 'Removendo...' : 'Confirmar remoção' }}
+      </button>
+    </div>
+  </div>
+</div>

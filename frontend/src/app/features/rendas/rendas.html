@@ -1,0 +1,278 @@
+<section class="rendas-page" aria-labelledby="rendas-heading">
+  <header class="rendas-header">
+    <div>
+      <span class="rendas-eyebrow">Gestão de entradas</span>
+      <h1 id="rendas-heading">Rendas do mês</h1>
+      <p class="rendas-subtitle">
+        Cadastre e acompanhe suas rendas fixas e variáveis conforme o seu perfil financeiro (RD04).
+      </p>
+    </div>
+
+    <div class="mes-selector">
+      <label for="filtro-mes-renda">Mês de referência</label>
+      <input
+        id="filtro-mes-renda"
+        type="month"
+        [value]="mesSelecionado()"
+        (change)="alterarMes($any($event.target).value)"
+      />
+    </div>
+  </header>
+
+  @if (modoMock) {
+    <div class="mock-toolbar" role="region" aria-label="Simulação de regime de renda">
+      <span class="mock-label">Regime do perfil (mock RD04):</span>
+      <div class="mock-buttons">
+        <button
+          type="button"
+          class="mock-chip"
+          [class.active]="regimeMock() === 'FIXA'"
+          (click)="alternarRegimeMock('FIXA')"
+        >
+          Renda Fixa (Perfil + Lançamentos)
+        </button>
+        <button
+          type="button"
+          class="mock-chip"
+          [class.active]="regimeMock() === 'VARIAVEL'"
+          (click)="alternarRegimeMock('VARIAVEL')"
+        >
+          Renda Variável (Apenas Lançamentos)
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (resumo(); as data) {
+    <div class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Renda base do perfil</span>
+        <strong class="kpi-value">
+          {{ data.perfil.rendaMensal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">
+          @if (regimeAtual() === 'FIXA') {
+            Somada automaticamente à renda do mês (Renda Fixa)
+          } @else {
+            Estimativa de referência para teto recomendado (Renda Variável)
+          }
+        </span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Rendas lançadas no mês</span>
+        <strong class="kpi-value">
+          {{ data.totalLancadoNoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">
+          {{ data.rendas.length }} {{ data.rendas.length === 1 ? 'lançamento' : 'lançamentos' }} no período
+        </span>
+      </article>
+
+      <article class="kpi-card kpi-card-highlight">
+        <span class="kpi-label">Renda total considerada no mês</span>
+        <strong class="kpi-value">
+          {{ data.rendaTotalDoMes | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">
+          @if (regimeAtual() === 'FIXA') {
+            Perfil ({{ data.perfil.rendaMensal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}) + lançamentos
+          } @else {
+            Soma exclusiva das rendas lançadas no mês
+          }
+        </span>
+      </article>
+    </div>
+  }
+
+  @if (feedbackSucesso(); as sucesso) {
+    <div class="alert-success" role="status" aria-live="polite">
+      {{ sucesso }}
+    </div>
+  }
+
+  @if (erroMensagem(); as erro) {
+    <div class="alert-error" role="alert" aria-live="polite">
+      {{ erro }}
+    </div>
+  }
+
+  <div class="rendas-content-grid">
+    <article class="panel-card">
+      <header class="panel-header">
+        <h2>{{ rendaEmEdicao() ? 'Editar renda' : 'Nova renda' }}</h2>
+        @if (rendaEmEdicao()) {
+          <span class="badge-editing">Editando</span>
+        }
+      </header>
+
+      <form class="renda-form" [formGroup]="rendaForm" (ngSubmit)="onSalvarRenda()" novalidate>
+        <div class="form-field">
+          <label for="renda-descricao">Descrição</label>
+          <input
+            id="renda-descricao"
+            type="text"
+            formControlName="descricaoRenda"
+            placeholder="Ex.: Salário, Projeto freela, Dividendos"
+            [attr.aria-invalid]="campoInvalido('descricaoRenda')"
+          />
+          @if (campoInvalido('descricaoRenda')) {
+            <p class="field-error" role="alert">Informe uma descrição entre 2 e 80 caracteres.</p>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="renda-valor">Valor (R$)</label>
+            <input
+              id="renda-valor"
+              type="number"
+              step="0.01"
+              min="0.01"
+              formControlName="valorRenda"
+              placeholder="0,00"
+              [attr.aria-invalid]="campoInvalido('valorRenda')"
+            />
+            @if (campoInvalido('valorRenda')) {
+              <p class="field-error" role="alert">Informe um valor maior que zero.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="renda-data">Data</label>
+            <input
+              id="renda-data"
+              type="date"
+              formControlName="dataRenda"
+              [attr.aria-invalid]="campoInvalido('dataRenda')"
+            />
+            @if (campoInvalido('dataRenda')) {
+              <p class="field-error" role="alert">Informe a data da renda.</p>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="renda-tipo">Tipo de renda</label>
+          <select id="renda-tipo" formControlName="tipoRenda">
+            @for (opcao of opcoesTipoRenda; track opcao.valor) {
+              <option [value]="opcao.valor">{{ opcao.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="salvando()">
+            @if (salvando()) {
+              Salvando...
+            } @else {
+              {{ rendaEmEdicao() ? 'Salvar alterações' : 'Adicionar renda' }}
+            }
+          </button>
+
+          @if (rendaEmEdicao()) {
+            <button type="button" class="btn-outline" (click)="cancelarEdicao()">
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+    </article>
+
+    <article class="panel-card">
+      <header class="panel-header list-header">
+        <div>
+          <h2>Lançamentos de {{ mesSelecionado() }}</h2>
+          <p class="panel-subtitle">Histórico de rendas registradas no mês selecionado.</p>
+        </div>
+
+        <div class="filter-chips" role="group" aria-label="Filtrar por tipo de renda">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="filtroTipo() === 'TODOS'"
+            (click)="alterarFiltroTipo('TODOS')"
+          >
+            Todos
+          </button>
+          @for (opcao of opcoesTipoRenda; track opcao.valor) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="filtroTipo() === opcao.valor"
+              (click)="alterarFiltroTipo(opcao.valor)"
+            >
+              {{ opcao.label }}
+            </button>
+          }
+        </div>
+      </header>
+
+      @if (carregando()) {
+        <div class="empty-state" role="status">Carregando rendas...</div>
+      } @else if (rendasFiltradas().length === 0) {
+        <div class="empty-state">
+          Nenhuma renda encontrada para este filtro no mês selecionado.
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="rendas-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Tipo</th>
+                <th>Data</th>
+                <th>Valor</th>
+                <th class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of rendasFiltradas(); track item.idRenda) {
+                <tr>
+                  <td>
+                    <strong>{{ item.descricaoRenda }}</strong>
+                  </td>
+                  <td>
+                    <span class="tipo-badge">{{ obterLabelTipo(item.tipoRenda) ?? item.tipoRenda }}</span>
+                  </td>
+                  <td>{{ item.dataRenda | date: 'dd/MM/yyyy' }}</td>
+                  <td class="valor-cell">
+                    {{ item.valorRenda | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                  </td>
+                  <td class="actions-cell">
+                    @if (rendaParaExcluir()?.idRenda === item.idRenda) {
+                      <span class="confirm-delete-group">
+                        <button
+                          type="button"
+                          class="btn-danger-sm"
+                          [disabled]="excluindoId() === item.idRenda"
+                          (click)="executarExclusao(item)"
+                        >
+                          {{ excluindoId() === item.idRenda ? 'Excluindo...' : 'Confirmar' }}
+                        </button>
+                        <button type="button" class="btn-ghost-sm" (click)="cancelarExclusao()">
+                          Cancelar
+                        </button>
+                      </span>
+                    } @else {
+                      <button type="button" class="btn-link" (click)="iniciarEdicao(item)">
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-link btn-link-danger"
+                        (click)="confirmarExclusao(item)"
+                      >
+                        Excluir
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

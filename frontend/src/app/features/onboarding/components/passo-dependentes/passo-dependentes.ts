@@ -9,30 +9,35 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  GENEROS_PET,
   Genero,
   GeneroPet,
-  GRAUS_PARENTESCO,
   GrauParentesco,
+  obterLabelGenero,
+  obterLabelGeneroPet,
+  obterLabelGrauParentesco,
+  obterLabelTipoAnimal,
   OPCOES_GENERO,
-  TIPOS_ANIMAL,
+  OPCOES_GENERO_PET,
+  OPCOES_GRAU_PARENTESCO,
+  OPCOES_TIPO_ANIMAL,
   TipoAnimal,
+  TipoDependente,
 } from '../../../../core/models';
 import { textoObrigatorioValidator } from '../../../../shared/validators/dominio.validators';
-import { DependenteOnboarding, TipoDependenteOnboarding } from '../../models/onboarding.model';
+import { DependenteOnboarding } from '../../models/onboarding.model';
 import {
   converterTextoMoedaParaNumero,
   formatarMoedaBrl,
   mascararInputMoedaBrl,
 } from '../../utils/onboarding-formatters.util';
 
-interface OpcaoTipoDependente {
-  readonly valor: TipoDependenteOnboarding;
+interface OpcaoTipoDependenteOnboarding {
+  readonly valor: TipoDependente;
   readonly titulo: string;
   readonly descricao: string;
 }
 
-const OPCOES_TIPO_DEPENDENTE: readonly OpcaoTipoDependente[] = [
+const OPCOES_TIPO_DEPENDENTE_ONBOARDING: readonly OpcaoTipoDependenteOnboarding[] = [
   {
     valor: 'PESSOA',
     titulo: 'Pessoa',
@@ -59,18 +64,18 @@ export class PassoDependentes implements OnInit {
   readonly voltar = output<readonly DependenteOnboarding[]>();
   readonly avancar = output<readonly DependenteOnboarding[]>();
 
-  protected readonly opcoesTipoDependente = OPCOES_TIPO_DEPENDENTE;
-  protected readonly grausParentesco = GRAUS_PARENTESCO;
+  protected readonly opcoesTipoDependente = OPCOES_TIPO_DEPENDENTE_ONBOARDING;
+  protected readonly opcoesGrauParentesco = OPCOES_GRAU_PARENTESCO;
   protected readonly opcoesGenero = OPCOES_GENERO;
-  protected readonly tiposAnimal = TIPOS_ANIMAL;
-  protected readonly generosPet = GENEROS_PET;
+  protected readonly opcoesTipoAnimal = OPCOES_TIPO_ANIMAL;
+  protected readonly opcoesGeneroPet = OPCOES_GENERO_PET;
 
-  protected readonly tipoSelecionado = signal<TipoDependenteOnboarding>('PESSOA');
+  protected readonly tipoSelecionado = signal<TipoDependente>('PESSOA');
   protected readonly dependentes = signal<readonly DependenteOnboarding[]>([]);
   private proximoIndiceTemporario = 1;
 
   protected readonly formulario = this.formBuilder.group({
-    tipoDependente: ['PESSOA' as TipoDependenteOnboarding, [Validators.required]],
+    tipoDependente: ['PESSOA' as TipoDependente, [Validators.required]],
     nomeDependente: ['', [textoObrigatorioValidator]],
     grauParentesco: ['' as GrauParentesco | '', [Validators.required]],
     genero: ['' as Genero | ''],
@@ -88,7 +93,7 @@ export class PassoDependentes implements OnInit {
     this.atualizarValidadoresPorTipo('PESSOA');
   }
 
-  protected onTipoChange(tipo: TipoDependenteOnboarding): void {
+  protected onTipoChange(tipo: TipoDependente): void {
     this.tipoSelecionado.set(tipo);
     this.formulario.controls.tipoDependente.setValue(tipo);
     this.atualizarValidadoresPorTipo(tipo);
@@ -147,17 +152,18 @@ export class PassoDependentes implements OnInit {
 
   protected obterResumoDependente(dependente: DependenteOnboarding): string {
     if (dependente.tipoDependente === 'PESSOA') {
-      const partes = [dependente.grauParentesco ?? 'Pessoa'];
-      const labelGenero = this.obterLabelGenero(dependente.genero);
+      const partes = [obterLabelGrauParentesco(dependente.grauParentesco) ?? 'Pessoa'];
+      const labelGenero = obterLabelGenero(dependente.genero);
       if (labelGenero) {
         partes.push(labelGenero);
       }
       return partes.join(' • ');
     }
 
-    const partes = [dependente.tipoAnimal ?? 'Animal doméstico'];
-    if (dependente.generoPet) {
-      partes.push(dependente.generoPet);
+    const partes = [obterLabelTipoAnimal(dependente.tipoAnimal) ?? 'Animal doméstico'];
+    const labelGeneroPet = obterLabelGeneroPet(dependente.generoPet);
+    if (labelGeneroPet) {
+      partes.push(labelGeneroPet);
     }
     return partes.join(' • ');
   }
@@ -170,7 +176,7 @@ export class PassoDependentes implements OnInit {
     this.avancar.emit(this.dependentes());
   }
 
-  private atualizarValidadoresPorTipo(tipo: TipoDependenteOnboarding): void {
+  private atualizarValidadoresPorTipo(tipo: TipoDependente): void {
     const grauControl = this.formulario.controls.grauParentesco;
     const generoControl = this.formulario.controls.genero;
     const animalControl = this.formulario.controls.tipoAnimal;
@@ -194,7 +200,7 @@ export class PassoDependentes implements OnInit {
     animalControl.markAsUntouched();
   }
 
-  private resetarFormulario(tipoAtual: TipoDependenteOnboarding): void {
+  private resetarFormulario(tipoAtual: TipoDependente): void {
     this.formulario.reset({
       tipoDependente: tipoAtual,
       nomeDependente: '',
@@ -205,13 +211,5 @@ export class PassoDependentes implements OnInit {
       gastosFixosTexto: '',
     });
     this.atualizarValidadoresPorTipo(tipoAtual);
-  }
-
-  private obterLabelGenero(genero: Genero | null): string | null {
-    if (!genero) {
-      return null;
-    }
-
-    return OPCOES_GENERO.find((opcao) => opcao.valor === genero)?.label ?? null;
   }
 }

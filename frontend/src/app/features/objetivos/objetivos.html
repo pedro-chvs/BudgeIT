@@ -1,0 +1,82 @@
+<div class="objetivos-page">
+  <header class="page-header">
+    <div>
+      <h1>Objetivos</h1>
+      <p class="subtitulo">Por que você está poupando e quanto falta</p>
+    </div>
+  </header>
+
+  @if (erroCarregamento(); as erro) {
+    <div class="banner banner--erro" role="alert">
+      <span>{{ erro }}</span>
+      <button type="button" class="btn-recarregar" (click)="carregarDados()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (carregando()) {
+    <div class="estado-carregando" role="status">Carregando objetivos...</div>
+  } @else {
+    @if (mensagemFeedback(); as feedback) {
+      <div class="banner banner--sucesso" role="status">{{ feedback }}</div>
+    }
+
+    @if (erroOperacao(); as erroOp) {
+      <div class="banner banner--erro" role="alert">{{ erroOp }}</div>
+    }
+
+    <app-resumo-poupanca [resumo]="resumoPoupanca()" />
+
+    <app-card-objetivo-final
+      [objetivoFinal]="objetivoFinalExibicao()"
+      [possuiObjetivos]="objetivos().length > 0"
+      [possuiPoupadoLivre]="resumoPoupanca().possuiPoupadoLivre"
+      (adicionarValor)="abrirModalAdicionarValor($event)"
+      (removerObjetivo)="solicitarRemocao($event)"
+    />
+
+    <app-lista-outros-objetivos
+      [objetivos]="outrosObjetivosExibicao()"
+      [possuiPoupadoLivre]="resumoPoupanca().possuiPoupadoLivre"
+      [definindoFinalId]="definindoFinalId()"
+      (adicionarValor)="abrirModalAdicionarValor($event)"
+      (definirComoFinal)="aoDefinirObjetivoFinal($event)"
+      (removerObjetivo)="solicitarRemocao($event)"
+    />
+
+    <section class="panel-dicas" aria-labelledby="por-que-seguir-titulo">
+      <h2 id="por-que-seguir-titulo">Por que seguir seus objetivos</h2>
+      <ul class="lista-dicas">
+        @for (dica of dicasObjetivos; track dica) {
+          <li>{{ dica }}</li>
+        }
+      </ul>
+    </section>
+
+    <app-formulario-objetivo
+      [possuiObjetivosExistentes]="objetivos().length > 0"
+      [salvando]="salvandoNovo()"
+      [versaoReset]="versaoResetFormulario()"
+      (criarObjetivo)="aoCriarObjetivo($event)"
+    />
+  }
+</div>
+
+@if (objetivoParaAporteExibicao(); as alvoAporte) {
+  <app-modal-adicionar-valor
+    [objetivo]="alvoAporte"
+    [resumoPoupanca]="resumoPoupanca()"
+    [salvando]="salvandoAporte()"
+    [erroServidor]="erroModalAporte()"
+    (confirmar)="confirmarAporte($event)"
+    (cancelar)="fecharModalAdicionarValor()"
+  />
+}
+
+@if (objetivoParaRemoverExibicao(); as alvoRemocao) {
+  <app-modal-confirmacao-remocao
+    [objetivo]="alvoRemocao"
+    [removendo]="removendo()"
+    (confirmar)="confirmarRemocao()"
+    (cancelar)="cancelarRemocao()"
+  />
+}

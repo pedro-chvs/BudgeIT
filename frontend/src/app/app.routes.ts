@@ -21,12 +21,9 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Home Deslogada',
-          description: 'Apresentação pública do BudgeIT (PRJ3).',
-        },
+        title: 'BudgeIT — Seu dinheiro sob controle',
+        loadComponent: () =>
+          import('./features/public/landing-page/landing-page').then((m) => m.LandingPage),
       },
       {
         path: 'login',
@@ -99,76 +96,49 @@ export const routes: Routes = [
         redirectTo: 'inicio',
       },
       {
-        path: 'inicio',
-        title: 'Início | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Início',
-          description: 'Resumo mensal, saldo disponível, poupado e balanço essencial/não essencial.',
-        },
+      path: 'inicio',
+      title: 'Início | BudgeIT',
+      loadComponent: () =>
+        import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'despesas',
         title: 'Despesas | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Despesas',
-          description: 'Registro, extrato e filtros de despesas (RF07, RF09, RF11, RNF04).',
-        },
+        loadComponent: () => import('./features/despesas/despesas').then((m) => m.Despesas),
       },
       {
         path: 'categorias',
         title: 'Categorias | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Categorias',
-          description: 'Categorias padrão, personalizadas e tetos mensais (RF03, RF09).',
-        },
+        loadComponent: () =>
+          import('./features/categorias/categorias').then((m) => m.Categorias),
       },
       {
         path: 'dependentes',
         title: 'Dependentes | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Dependentes',
-          description: 'Gestão de dependentes pessoas e pets e gastos fixos informativos (RD06).',
-        },
+        loadComponent: () =>
+          import('./features/dependentes/dependentes').then((m) => m.Dependentes),
       },
       {
         path: 'objetivos',
         title: 'Objetivos | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Objetivos',
-          description: 'Metas financeiras, poupado livre e objetivo final (RD07, RD08).',
-        },
+        loadComponent: () =>
+          import('./features/objetivos/objetivos').then((m) => m.Objetivos),
       },
       {
         path: 'rendas',
         title: 'Rendas | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Rendas',
-          description: 'Lançamento e acompanhamento de rendas do mês (RD04).',
-        },
+        loadComponent: () => import('./features/rendas/rendas').then((m) => m.Rendas),
       },
       {
         path: 'configuracoes',
         title: 'Configurações | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Configurações',
-          description: 'Perfil financeiro, teto global, segurança e preferências.',
-        },
+        loadComponent: () =>
+          import('./features/configuracoes/configuracoes').then((m) => m.Configuracoes),
       },
       {
         path: 'perfil',
-        title: 'Perfil | BudgeIT',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Perfil',
-          description: 'Dados pessoais e pendências de cadastro do usuário.',
-        },
+        title: 'Meu Perfil | BudgeIT',
+        loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
       },
     ],
   },

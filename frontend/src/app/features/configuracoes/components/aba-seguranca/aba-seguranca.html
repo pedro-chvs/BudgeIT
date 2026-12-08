@@ -1,0 +1,249 @@
+<div class="seguranca-container">
+  <section class="card-bloco" aria-labelledby="titulo-alterar-senha">
+    <header class="bloco-header">
+      <h2 id="titulo-alterar-senha">Alterar senha</h2>
+      <p class="bloco-subtitle">
+        Atualize sua senha de acesso informando a senha atual e definindo uma nova senha segura.
+      </p>
+    </header>
+
+    <form class="senha-form" [formGroup]="senhaForm" (ngSubmit)="submeterAlteracaoSenha()" novalidate>
+      <div class="form-field">
+        <label for="senhaAtual">Senha atual</label>
+        <div class="password-wrapper" [class.password-wrapper--invalido]="senhaAtualInvalida()">
+          <input
+            id="senhaAtual"
+            [type]="mostrarSenhaAtual() ? 'text' : 'password'"
+            formControlName="senhaAtual"
+            autocomplete="current-password"
+            placeholder="Digite sua senha atual"
+            [attr.aria-invalid]="senhaAtualInvalida()"
+            aria-describedby="erro-senha-atual"
+          />
+          <button
+            type="button"
+            class="btn-toggle-senha"
+            (click)="alternarVisibilidade('atual')"
+            [attr.aria-pressed]="mostrarSenhaAtual()"
+          >
+            {{ mostrarSenhaAtual() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (obterErroSenhaAtual(); as erroAtual) {
+          <p id="erro-senha-atual" class="field-error" role="alert">{{ erroAtual }}</p>
+        }
+      </div>
+
+      <div class="campos-duplos">
+        <div class="form-field">
+          <label for="novaSenha">Nova senha</label>
+          <div class="password-wrapper" [class.password-wrapper--invalido]="novaSenhaInvalida()">
+            <input
+              id="novaSenha"
+              [type]="mostrarNovaSenha() ? 'text' : 'password'"
+              formControlName="novaSenha"
+              autocomplete="new-password"
+              placeholder="Mínimo de 8 caracteres"
+              [attr.aria-invalid]="novaSenhaInvalida()"
+              aria-describedby="forca-senha-info erro-nova-senha"
+            />
+            <button
+              type="button"
+              class="btn-toggle-senha"
+              (click)="alternarVisibilidade('nova')"
+              [attr.aria-pressed]="mostrarNovaSenha()"
+            >
+              {{ mostrarNovaSenha() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (obterErroNovaSenha(); as erroNova) {
+            <p id="erro-nova-senha" class="field-error" role="alert">{{ erroNova }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="confirmacaoNovaSenha">Confirmar nova senha</label>
+          <div class="password-wrapper" [class.password-wrapper--invalido]="confirmacaoInvalida()">
+            <input
+              id="confirmacaoNovaSenha"
+              [type]="mostrarConfirmacaoSenha() ? 'text' : 'password'"
+              formControlName="confirmacaoNovaSenha"
+              autocomplete="new-password"
+              placeholder="Repita a nova senha"
+              [attr.aria-invalid]="confirmacaoInvalida()"
+              aria-describedby="erro-confirmacao-senha"
+            />
+            <button
+              type="button"
+              class="btn-toggle-senha"
+              (click)="alternarVisibilidade('confirmacao')"
+              [attr.aria-pressed]="mostrarConfirmacaoSenha()"
+            >
+              {{ mostrarConfirmacaoSenha() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (obterErroConfirmacao(); as erroConfirmacao) {
+            <p id="erro-confirmacao-senha" class="field-error" role="alert">{{ erroConfirmacao }}</p>
+          }
+        </div>
+      </div>
+
+      <div id="forca-senha-info" class="forca-card" aria-live="polite">
+        <div class="forca-header">
+          <span class="forca-titulo">Força da nova senha:</span>
+          <strong class="forca-badge" [class]="'forca-badge forca-badge--' + forcaSenha().nivel">
+            {{ forcaSenha().label }}
+          </strong>
+        </div>
+
+        <div
+          class="forca-barra"
+          role="progressbar"
+          [attr.aria-valuenow]="forcaSenha().pontuacao"
+          aria-valuemin="0"
+          aria-valuemax="5"
+          aria-label="Indicador de força da nova senha"
+        >
+          <div
+            class="forca-barra__preenchimento"
+            [class]="'forca-barra__preenchimento forca-barra__preenchimento--' + forcaSenha().nivel"
+            [style.width.%]="(forcaSenha().pontuacao / 5) * 100"
+          ></div>
+        </div>
+
+        <ul class="criterios-lista">
+          <li [class.criterio-ok]="forcaSenha().criterios.tamanhoMinimo">
+            Pelo menos {{ tamanhoMinimoSenha }} caracteres
+          </li>
+          <li [class.criterio-ok]="forcaSenha().criterios.temMaiuscula">
+            Uma letra maiúscula (A–Z)
+          </li>
+          <li [class.criterio-ok]="forcaSenha().criterios.temMinuscula">
+            Uma letra minúscula (a–z)
+          </li>
+          <li [class.criterio-ok]="forcaSenha().criterios.temNumero">
+            Um número (0–9)
+          </li>
+          <li [class.criterio-ok]="forcaSenha().criterios.temEspecial">
+            Um símbolo especial (recomendado para senha forte)
+          </li>
+        </ul>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="limparFormulario()"
+          [disabled]="alterandoSenha() || senhaForm.pristine"
+        >
+          Limpar
+        </button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="senhaForm.invalid || alterandoSenha()"
+        >
+          @if (alterandoSenha()) {
+            Alterando senha...
+          } @else {
+            Alterar senha
+          }
+        </button>
+      </div>
+    </form>
+
+    <div class="recuperacao-box">
+      <p>
+        Esqueceu sua senha atual? Você também pode solicitar um link de redefinição válido por 1 hora
+        @if (emailUsuario()) {
+          para <strong>{{ emailUsuario() }}</strong>
+        }
+        (RF15).
+      </p>
+      <a class="link-redefinicao" routerLink="/redefinir-senha">Solicitar link por e-mail</a>
+    </div>
+  </section>
+
+  <section class="card-bloco" aria-labelledby="titulo-conta">
+    <header class="bloco-header">
+      <h2 id="titulo-conta">Conta</h2>
+      <p class="bloco-subtitle">Gerencie sua sessão atual ou solicite a exclusão permanente da conta.</p>
+    </header>
+
+    <div class="conta-acoes">
+      <div class="conta-item">
+        <div>
+          <h3>Sair da conta</h3>
+          <p>Encerra sua sessão neste dispositivo com segurança (RF14).</p>
+        </div>
+
+        @if (!confirmandoSaida()) {
+          <button type="button" class="btn-secondary" (click)="solicitarConfirmacaoSaida()">
+            Sair da conta
+          </button>
+        } @else {
+          <div class="confirmacao-inline" role="group" aria-label="Confirmar saída da conta">
+            <button type="button" class="btn-secondary" (click)="cancelarSaida()">Cancelar</button>
+            <button type="button" class="btn-primary" (click)="confirmarSaida()">Confirmar saída</button>
+          </div>
+        }
+      </div>
+
+      <div class="conta-item conta-item--perigo">
+        <div>
+          <h3>Excluir conta</h3>
+          <p>Apaga permanentemente sua conta e todos os dados financeiros cadastrados (RF25).</p>
+        </div>
+        <button
+          type="button"
+          class="btn-danger-outline"
+          (click)="abrirModalExclusao()"
+          [disabled]="excluindoConta()"
+        >
+          Excluir conta
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+@if (modalExclusaoAberto()) {
+  <div class="modal-backdrop" (click)="fecharModalExclusao()">
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-exclusao-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 id="modal-exclusao-titulo">Confirmar exclusão da conta</h3>
+      <p>
+        Esta ação é permanente e removerá todos os seus lançamentos, categorias, dependentes,
+        objetivos e configurações. Deseja realmente excluir sua conta?
+      </p>
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="fecharModalExclusao()"
+          [disabled]="excluindoConta()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-danger"
+          (click)="confirmarExclusaoConta()"
+          [disabled]="excluindoConta()"
+        >
+          @if (excluindoConta()) {
+            Excluindo...
+          } @else {
+            Sim, excluir minha conta
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,8 +1,8 @@
-export type RegimeRenda = 'FIXA' | 'VARIAVEL';
+import { TipoRenda } from './listas-fechadas';
 
 export interface PerfilFinanceiro {
   idPerfil: string;
-  tipoRenda: RegimeRenda;
+  tipoRenda: TipoRenda;
   rendaMensal: number;
   gastosFixosMensais: number;
   metaEconomiaMensal: number;

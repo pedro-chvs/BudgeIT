@@ -15,8 +15,8 @@ import {
   Validators,
 } from '@angular/forms';
 import {
-  CATEGORIAS_OBJETIVO,
   CategoriaObjetivo,
+  OPCOES_CATEGORIA_OBJETIVO,
   PRAZOS_OBJETIVO,
   PrazoObjetivo,
 } from '../../../../core/models';
@@ -53,7 +53,7 @@ export class PassoObjetivo implements OnInit {
   readonly voltar = output<readonly ObjetivoOnboardingDraft[]>();
   readonly concluir = output<readonly ObjetivoOnboardingDraft[]>();
 
-  protected readonly categoriasObjetivo = CATEGORIAS_OBJETIVO;
+  protected readonly categoriasObjetivo = OPCOES_CATEGORIA_OBJETIVO;
   protected readonly prazosObjetivo = PRAZOS_OBJETIVO;
 
   protected readonly formulario = this.formBuilder.group({

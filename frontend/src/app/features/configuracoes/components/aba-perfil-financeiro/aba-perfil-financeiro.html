@@ -1,0 +1,164 @@
+<section class="perfil-financeiro-section" aria-labelledby="titulo-perfil-financeiro">
+  <header class="section-header">
+    <div>
+      <h2 id="titulo-perfil-financeiro">Dados financeiros</h2>
+      <p class="section-subtitle">
+        Configure seu regime de renda, meta mensal de economia e teto de gastos global.
+      </p>
+    </div>
+  </header>
+
+  <div class="resumo-informativo-grid" aria-label="Resumo informativo do perfil financeiro">
+    <article class="info-card">
+      <span class="info-card__label">Renda mensal cadastrada</span>
+      <strong class="info-card__valor">
+        {{ perfil().rendaMensal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+      </strong>
+      <p class="info-card__hint">
+        Referência do perfil usada para calcular o teto recomendado (RD01 / RD02).
+      </p>
+    </article>
+
+    <article class="info-card">
+      <span class="info-card__label">Gastos fixos mensais aproximados</span>
+      <strong class="info-card__valor">
+        {{ perfil().gastosFixosMensais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+      </strong>
+      <p class="info-card__hint">
+        Valor apenas informativo (RD06): não entra no saldo, no poupado nem nos tetos.
+      </p>
+    </article>
+
+    <article class="info-card info-card--destaque">
+      <span class="info-card__label">Teto global recomendado (RD02)</span>
+      <strong class="info-card__valor">
+        {{ tetoRecomendado() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+      </strong>
+      <p class="info-card__hint">Calculado como Renda mensal menos Meta de economia.</p>
+    </article>
+  </div>
+
+  <form class="financeiro-form" [formGroup]="form" (ngSubmit)="submeter()" novalidate>
+    <fieldset class="regime-fieldset">
+      <legend>Como você recebe sua renda</legend>
+      <div class="regime-options" role="radiogroup" aria-label="Regime de renda">
+        @for (opcao of opcoesTipoRenda; track opcao.valor) {
+          <label
+            class="regime-card"
+            [class.regime-card--selecionado]="tipoRendaAtual() === opcao.valor"
+          >
+            <input
+              type="radio"
+              formControlName="tipoRenda"
+              [value]="opcao.valor"
+              [attr.aria-label]="'Renda ' + opcao.label"
+            />
+            <span class="regime-card__content">
+              <span class="regime-card__titulo">Renda {{ opcao.label.toLowerCase() }}</span>
+              <span class="regime-card__descricao">
+                @if (opcao.valor === 'FIXA') {
+                  Renda do mês soma a renda mensal do perfil às rendas extras lançadas (RD04).
+                } @else {
+                  Renda do mês soma apenas os lançamentos; a renda do perfil serve como estimativa (RD04).
+                }
+              </span>
+            </span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="campos-grid">
+      <div class="form-field">
+        <label for="metaEconomiaMensal">Meta de economia mensal</label>
+        <div class="input-monetario" [class.input-monetario--invalido]="campoInvalido('metaEconomiaMensal')">
+          <span class="input-monetario__prefixo" aria-hidden="true">R$</span>
+          <input
+            id="metaEconomiaMensal"
+            type="text"
+            inputmode="decimal"
+            formControlName="metaEconomiaMensal"
+            placeholder="0,00"
+            (blur)="formatarCampoMonetario('metaEconomiaMensal')"
+            [attr.aria-invalid]="campoInvalido('metaEconomiaMensal')"
+            aria-describedby="dica-meta-economia erro-meta-economia"
+          />
+        </div>
+        <p id="dica-meta-economia" class="field-hint">
+          Não pode ser maior que a renda mensal (RD01). Base para acompanhar o poupado mensal (RD05).
+        </p>
+        @if (obterErroMeta(); as erroMeta) {
+          <p id="erro-meta-economia" class="field-error" role="alert">{{ erroMeta }}</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <div class="label-row">
+          <label for="tetoGastosGlobal">Teto de gastos global</label>
+          @if (divergenciaTeto().diverge) {
+            <button
+              type="button"
+              class="btn-link-acao"
+              (click)="aplicarTetoRecomendado()"
+              [disabled]="salvando()"
+            >
+              Usar recomendado ({{ tetoRecomendado() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }})
+            </button>
+          }
+        </div>
+        <div class="input-monetario" [class.input-monetario--invalido]="campoInvalido('tetoGastosGlobal')">
+          <span class="input-monetario__prefixo" aria-hidden="true">R$</span>
+          <input
+            id="tetoGastosGlobal"
+            type="text"
+            inputmode="decimal"
+            formControlName="tetoGastosGlobal"
+            placeholder="0,00"
+            (blur)="formatarCampoMonetario('tetoGastosGlobal')"
+            [attr.aria-invalid]="campoInvalido('tetoGastosGlobal')"
+            aria-describedby="dica-teto-global erro-teto-global"
+          />
+        </div>
+        <p id="dica-teto-global" class="field-hint">
+          Recomendado: renda mensal menos meta de economia ({{ tetoRecomendado() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}).
+        </p>
+        @if (obterErroTeto(); as erroTeto) {
+          <p id="erro-teto-global" class="field-error" role="alert">{{ erroTeto }}</p>
+        }
+      </div>
+    </div>
+
+    <div
+      class="divergencia-banner"
+      [class.divergencia-banner--ok]="divergenciaTeto().severidade === 'ok'"
+      [class.divergencia-banner--aviso]="divergenciaTeto().severidade === 'aviso'"
+      [class.divergencia-banner--perigo]="divergenciaTeto().severidade === 'perigo'"
+      role="status"
+      aria-live="polite"
+    >
+      <p>{{ divergenciaTeto().mensagem }}</p>
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="descartarAlteracoes()"
+        [disabled]="!houveAlteracoes() || salvando()"
+      >
+        Descartar alterações
+      </button>
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="form.invalid || !houveAlteracoes() || salvando()"
+      >
+        @if (salvando()) {
+          Salvando...
+        } @else {
+          Salvar alterações financeiras
+        }
+      </button>
+    </div>
+  </form>
+</section>

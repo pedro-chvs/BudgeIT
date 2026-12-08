@@ -1,0 +1,106 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-adicionar-valor-titulo"
+>
+  <div class="modal-card">
+    <h2 id="modal-adicionar-valor-titulo">Adicionar valor ao objetivo</h2>
+
+    <div class="resumo-objetivo">
+      <div><strong>Objetivo:</strong> {{ objetivo().nomeCategoria }}</div>
+      <div>
+        <strong>Progresso atual:</strong>
+        {{ formatarMoeda(objetivo().objetivo.valorGuardado) }} de
+        {{ formatarMoeda(objetivo().objetivo.valorObjetivo) }}
+      </div>
+      <div>
+        <strong>Poupado livre disponível:</strong>
+        <span [class.texto-destaque]="resumoPoupanca().possuiPoupadoLivre">
+          {{ formatarMoeda(resumoPoupanca().poupadoLivre) }}
+        </span>
+      </div>
+    </div>
+
+    @if (!resumoPoupanca().possuiPoupadoLivre) {
+      <div class="alerta-sem-saldo" role="alert">
+        <strong>Não há poupado livre disponível.</strong>
+        @if (resumoPoupanca().totalPoupadoNegativo) {
+          <span>
+            Seu total poupado acumulado está negativo
+            ({{ formatarMoeda(resumoPoupanca().totalPoupado) }}). Reduza despesas ou registre novas
+            rendas antes de distribuir valores aos objetivos.
+          </span>
+        } @else {
+          <span>
+            Todo o seu total poupado já está distribuído ou zerado. Acumule novo saldo ou remova um
+            objetivo para liberar poupado livre.
+          </span>
+        }
+      </div>
+    } @else {
+      <form class="form-aporte" (submit)="aoSubmeter($event)" novalidate>
+        <div class="campo">
+          <label for="aporte-valor-input">Valor a adicionar</label>
+          <input
+            id="aporte-valor-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="R$ 0,00"
+            [value]="valorTexto()"
+            (input)="onValorInput($event)"
+            [attr.aria-invalid]="erroValidacao() !== null"
+            [attr.aria-describedby]="erroValidacao() ? 'erro-aporte-valor' : 'hint-aporte-valor'"
+          />
+          <p id="hint-aporte-valor" class="campo-hint">
+            Máximo permitido: {{ formatarMoeda(resumoPoupanca().poupadoLivre) }}
+          </p>
+          @if (erroValidacao(); as erro) {
+            <p id="erro-aporte-valor" class="campo-erro" role="alert">
+              {{ erro }}
+            </p>
+          }
+        </div>
+
+        @if (podeConfirmar()) {
+          <div class="previa-aporte">
+            <div>
+              <span>Novo valor guardado</span>
+              <strong>{{ formatarMoeda(novoValorGuardado()) }}</strong>
+            </div>
+            <div>
+              <span>Poupado livre restante</span>
+              <strong>{{ formatarMoeda(poupadoLivreAposAporte()) }}</strong>
+            </div>
+          </div>
+        }
+
+        @if (erroServidor(); as erroSrv) {
+          <p class="campo-erro" role="alert">{{ erroSrv }}</p>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="salvando()"
+            (click)="cancelar.emit()"
+          >
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="!podeConfirmar()">
+            {{ salvando() ? 'Salvando...' : 'Confirmar valor' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (!resumoPoupanca().possuiPoupadoLivre) {
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar.emit()">
+          Fechar
+        </button>
+      </div>
+    }
+  </div>
+</div>

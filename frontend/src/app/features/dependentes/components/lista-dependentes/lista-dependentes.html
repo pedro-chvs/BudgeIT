@@ -1,0 +1,50 @@
+<section class="dependentes-lista-section" aria-label="Lista de dependentes cadastrados">
+  @if (cards().length === 0) {
+    <div class="estado-vazio">
+      Nenhum dependente cadastrado ainda. Use o formulário abaixo para adicionar uma pessoa ou animal doméstico.
+    </div>
+  } @else {
+    <div class="dependentes-grid">
+      @for (card of cards(); track card.dependente.idDependente) {
+        @let emEdicao = card.dependente.idDependente === idDependenteEmEdicao();
+
+        <article class="dependente-card" [class.dependente-card--em-edicao]="emEdicao">
+          <header class="card-header">
+            <h3>{{ card.dependente.nomeDependente }}</h3>
+
+            <div class="card-acoes">
+              <button
+                type="button"
+                class="btn-link"
+                (click)="editarDependente.emit(card.dependente)"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="btn-link btn-link--danger"
+                (click)="removerDependente.emit(card.dependente)"
+              >
+                Remover
+              </button>
+            </div>
+          </header>
+
+          <p class="card-metadados">{{ card.metadadosResumo }}</p>
+
+          <div class="card-valores">
+            <p class="valor-linha">
+              <span>Gasto fixo mensal</span>
+              <strong>{{ formatarMoeda(card.dependente.gastosFixosMensais) }}</strong>
+              <span class="tag-informativo">(informativo)</span>
+            </p>
+            <p class="valor-linha">
+              <span>Gasto no mês</span>
+              <strong>{{ formatarMoeda(card.gastoNoMes) }}</strong>
+            </p>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

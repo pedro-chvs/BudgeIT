@@ -1,0 +1,96 @@
+<section class="panel-card" aria-labelledby="objetivo-final-titulo">
+  <header class="card-header">
+    <h2 id="objetivo-final-titulo">Objetivo final</h2>
+
+    @if (objetivoFinal(); as principal) {
+      <div class="card-actions">
+        <button
+          type="button"
+          class="btn-primary-sm"
+          [class.btn-primary-sm--indisponivel]="!possuiPoupadoLivre()"
+          (click)="adicionarValor.emit(principal.objetivo)"
+        >
+          Adicionar valor
+        </button>
+        <button
+          type="button"
+          class="btn-link-danger"
+          (click)="removerObjetivo.emit(principal.objetivo)"
+        >
+          Remover
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (objetivoFinal(); as principal) {
+    <div class="objetivo-principal-corpo">
+      <div class="titulo-linha">
+        <h3 class="objetivo-nome">{{ principal.nomeCategoria }}</h3>
+        @if (principal.atingido) {
+          <span class="badge-atingido">Objetivo atingido</span>
+        }
+      </div>
+
+      <div class="progresso-bloco">
+        <div
+          class="progresso-trilha"
+          role="progressbar"
+          [attr.aria-label]="'Progresso do objetivo final ' + principal.nomeCategoria"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="principal.percentualProgresso"
+        >
+          <div
+            class="progresso-preenchimento"
+            [class.progresso-preenchimento--atingido]="principal.atingido"
+            [style.width.%]="principal.percentualProgresso"
+          ></div>
+        </div>
+        <span class="progresso-percentual">{{ principal.percentualProgresso }}%</span>
+      </div>
+
+      <div class="objetivo-detalhes">
+        <p class="valores-progresso">
+          <strong>{{ formatarMoeda(principal.objetivo.valorGuardado) }}</strong>
+          de {{ formatarMoeda(principal.objetivo.valorObjetivo) }}
+        </p>
+
+        @if (principal.atingido) {
+          <p class="status-atingido">
+            Parabéns! Você atingiu o valor objetivado para esta meta.
+          </p>
+        } @else {
+          <p class="valor-faltante">
+            Faltam <strong>{{ formatarMoeda(principal.valorFaltante) }}</strong>
+          </p>
+        }
+
+        <p
+          class="prazo-linha"
+          [class.prazo-linha--encerrado]="principal.prazoInfo.status === 'ENCERRADO'"
+        >
+          {{ principal.prazoInfo.textoCompleto }}
+        </p>
+
+        <p class="motivo-linha">
+          <strong>Motivo:</strong> {{ principal.objetivo.motivo }}
+        </p>
+      </div>
+    </div>
+  } @else if (!possuiObjetivos()) {
+    <div class="estado-vazio">
+      <p>
+        Você ainda não cadastrou nenhum objetivo financeiro. Adicione o primeiro no formulário
+        abaixo para acompanhar seu progresso aqui.
+      </p>
+    </div>
+  } @else {
+    <div class="estado-vazio">
+      <p>
+        Nenhum objetivo está definido como objetivo final no momento. Selecione
+        <strong>Definir como objetivo final</strong> em um dos seus outros objetivos abaixo.
+      </p>
+    </div>
+  }
+</section>

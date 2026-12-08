@@ -1,0 +1,272 @@
+<section class="dashboard-page" aria-labelledby="dashboard-heading">
+  <header class="dashboard-header">
+    <div>
+      <span class="dashboard-eyebrow">Visão geral financeira</span>
+      <h1 id="dashboard-heading">Resumo mensal</h1>
+      @if (dados(); as data) {
+        <p class="dashboard-subtitle">
+          Referência atual: <strong>{{ formatarMesReferencia(data.resumoAtual.mesReferencia) }}</strong>
+        </p>
+      }
+    </div>
+
+    <div class="dashboard-quick-actions">
+      <a class="btn-outline" routerLink="/app/rendas">+ Nova renda</a>
+      <a class="btn-primary" routerLink="/app/despesas">+ Nova despesa</a>
+    </div>
+  </header>
+
+  @if (modoMock) {
+    <div class="mock-toolbar" role="region" aria-label="Simulação de cenários de demonstração">
+      <span class="mock-label">Cenário de teste (mock):</span>
+      <div class="mock-buttons">
+        <button
+          type="button"
+          class="mock-chip"
+          [class.active]="cenarioAtivo() === 'padrao'"
+          (click)="carregarDashboard('padrao')"
+        >
+          Mês positivo
+        </button>
+        <button
+          type="button"
+          class="mock-chip"
+          [class.active]="cenarioAtivo() === 'mes-negativo'"
+          (click)="carregarDashboard('mes-negativo')"
+        >
+          Poupado negativo (RD05)
+        </button>
+        <button
+          type="button"
+          class="mock-chip"
+          [class.active]="cenarioAtivo() === 'meses-pendentes'"
+          (click)="carregarDashboard('meses-pendentes')"
+        >
+          Encerramento pendente (RF22)
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (carregando()) {
+    <div class="state-card" role="status" aria-live="polite">
+      Carregando resumo mensal...
+    </div>
+  } @else if (erroMensagem(); as erro) {
+    <div class="state-card state-error" role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" class="btn-primary" (click)="carregarDashboard()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (dados(); as data) {
+    @if (data.mesesEncerradosNoAcesso.length > 0) {
+      <div class="closure-banner" role="status" aria-live="polite">
+        <strong>Encerramento automático (RF22):</strong>
+        <span>
+          Resumo mensal gerado para {{ formatarListaMeses(data.mesesEncerradosNoAcesso) }}.
+        </span>
+      </div>
+    }
+
+    <div class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Renda total do mês</span>
+        <strong class="kpi-value">
+          {{ data.resumoAtual.rendaTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">Entradas registradas no mês</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Total de despesas</span>
+        <strong class="kpi-value">
+          {{ data.resumoAtual.totalDespesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">
+          Gastos fixos (informativo):
+          {{ data.resumoAtual.totalGastosFixos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </span>
+      </article>
+
+      <article class="kpi-card" [class.kpi-card-negative]="poupadoMesAtualNegativo()">
+        <span class="kpi-label">Saldo / Poupado do mês</span>
+        <strong class="kpi-value" [class.value-negative]="poupadoMesAtualNegativo()">
+          {{ data.resumoAtual.valorPoupado | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        @if (poupadoMesAtualNegativo()) {
+          <span class="kpi-badge-negative">
+            Déficit mensal — reduz o total poupado
+          </span>
+        } @else {
+          <span class="kpi-hint">Renda do mês menos despesas</span>
+        }
+      </article>
+
+      <article class="kpi-card" [class.kpi-card-negative]="totalPoupadoNegativo()">
+        <span class="kpi-label">Total poupado acumulado</span>
+        <strong class="kpi-value" [class.value-negative]="totalPoupadoNegativo()">
+          {{ data.totalPoupadoAcumulado | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        </strong>
+        <span class="kpi-hint">Consolidado de todos os meses</span>
+      </article>
+    </div>
+
+    <div class="details-grid">
+      <article class="panel-card">
+        <header class="panel-header">
+          <h2>Balanço das despesas do mês</h2>
+          <span class="panel-tag">Essenciais vs. Não essenciais</span>
+        </header>
+
+        <div class="breakdown-list">
+          <div class="breakdown-item">
+            <div class="breakdown-top">
+              <span>Despesas essenciais</span>
+              <strong>
+                {{ data.resumoAtual.totalEssenciais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                ({{ percentualDespesas(data.resumoAtual.totalEssenciais, data.resumoAtual.totalDespesas) }}%)
+              </strong>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill progress-essential"
+                [style.width.%]="
+                  percentualDespesas(data.resumoAtual.totalEssenciais, data.resumoAtual.totalDespesas)
+                "
+              ></div>
+            </div>
+          </div>
+
+          <div class="breakdown-item">
+            <div class="breakdown-top">
+              <span>Despesas não essenciais</span>
+              <strong>
+                {{
+                  data.resumoAtual.totalNaoEssenciais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+                }}
+                ({{
+                  percentualDespesas(
+                    data.resumoAtual.totalNaoEssenciais,
+                    data.resumoAtual.totalDespesas
+                  )
+                }}%)
+              </strong>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill progress-non-essential"
+                [style.width.%]="
+                  percentualDespesas(
+                    data.resumoAtual.totalNaoEssenciais,
+                    data.resumoAtual.totalDespesas
+                  )
+                "
+              ></div>
+            </div>
+          </div>
+
+          <div class="informative-row">
+            <span>Total de gastos fixos (informativo)</span>
+            <strong>
+              {{ data.resumoAtual.totalGastosFixos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header class="panel-header">
+          <h2>Teto global e meta mensal</h2>
+          <a class="inline-link" routerLink="/app/configuracoes">Ajustar</a>
+        </header>
+
+        <div class="breakdown-list">
+          <div class="breakdown-item">
+            <div class="breakdown-top">
+              <span>Consumo do teto global</span>
+              <strong>
+                {{ data.resumoAtual.totalDespesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                /
+                {{ data.perfil.tetoGastosGlobal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+              </strong>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [class.progress-danger]="acimaDoTetoGlobal()"
+                [class.progress-essential]="!acimaDoTetoGlobal()"
+                [style.width.%]="percentualTetoUtilizado()"
+              ></div>
+            </div>
+          </div>
+
+          <div class="informative-row">
+            <span>Meta de economia mensal</span>
+            <strong>
+              {{ data.perfil.metaEconomiaMensal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </strong>
+          </div>
+
+          <div class="informative-row">
+            <span>Regime de renda</span>
+            <strong>{{ data.perfil.tipoRenda === 'FIXA' ? 'Renda fixa' : 'Renda variável' }}</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel-card history-card">
+      <header class="panel-header">
+        <div>
+          <h2>Histórico de meses encerrados</h2>
+          <p class="panel-subtitle">
+            Resumos fechados automaticamente no primeiro acesso do mês seguinte (RF22).
+          </p>
+        </div>
+      </header>
+
+      <div class="table-responsive">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Mês / Ano</th>
+              <th>Renda total</th>
+              <th>Total despesas</th>
+              <th>Gastos fixos (info)</th>
+              <th>Essenciais</th>
+              <th>Não essenciais</th>
+              <th>Poupado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of historicoOrdenado(); track item.idResumo) {
+              <tr>
+                <td>
+                  <strong>{{ formatarMesReferencia(item.mesReferencia) }}</strong>
+                </td>
+                <td>{{ item.rendaTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                <td>{{ item.totalDespesas | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                <td>{{ item.totalGastosFixos | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                <td>{{ item.totalEssenciais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</td>
+                <td>
+                  {{ item.totalNaoEssenciais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                </td>
+                <td>
+                  <span
+                    class="poupado-pill"
+                    [class.value-negative]="item.valorPoupado < 0"
+                    [class.pill-negative]="item.valorPoupado < 0"
+                    [class.pill-positive]="item.valorPoupado >= 0"
+                  >
+                    {{ item.valorPoupado | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+</section>

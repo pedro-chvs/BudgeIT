@@ -16,14 +16,14 @@ import {
 const MOCK_LOGIN_RESPONSE: LoginResponse = {
   token: 'jwt-token-teste',
   usuario: {
-    id: '00000000-0000-0000-0000-000000000001',
-    nome: 'Mariana',
-    sobrenome: 'Holanda',
-    email: 'mariana@budgeit.com',
+    idUsuario: '00000000-0000-0000-0000-000000000001',
+    nomeUsuario: 'Mariana',
+    sobrenomeUsuario: 'Holanda',
+    emailUsuario: 'mariana@budgeit.com',
     emailVerificado: true,
     dataNascimento: '1999-04-12',
     genero: 'FEMININO',
-    dataCadastro: '2026-01-01T00:00:00.000Z',
+    dataCriacao: '2026-01-01T00:00:00.000Z',
   },
 };
 
