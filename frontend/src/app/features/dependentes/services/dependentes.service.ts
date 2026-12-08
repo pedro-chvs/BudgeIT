@@ -93,7 +93,17 @@ export class DependentesService {
       dependentes: this.http
         .get<(Dependente | DependenteArmazenadoLegado)[]>(this.dependentesUrl)
         .pipe(map((lista) => lista.map((item) => normalizarDependenteArmazenado(item)))),
-      despesas: this.http.get<Despesa[]>(this.despesasUrl),
+      despesas: this.http
+        .get<Despesa[]>(this.despesasUrl)
+        .pipe(
+          map((lista) =>
+            lista.map((item) => ({
+              ...item,
+              tags: Array.isArray(item.tags) ? item.tags : [],
+              idDependente: item.idDependente ?? null,
+            }))
+          )
+        ),
       categorias: this.http.get<Categoria[]>(this.categoriasUrl),
       perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
       resumosMensais: this.http.get<ResumoMensal[]>(this.resumosMensaisUrl),
@@ -129,7 +139,7 @@ export class DependentesService {
 
     return this.http
       .put<Dependente | DependenteArmazenadoLegado>(
-        `${this.dependentesUrl}/${idDependente}`,
+        `${this.dependentesUrl}/${encodeURIComponent(idDependente)}`,
         payloadNormalizado
       )
       .pipe(map((resposta) => normalizarDependenteArmazenado(resposta)));
@@ -140,7 +150,7 @@ export class DependentesService {
       return this.executarMockRemover(idDependente);
     }
 
-    return this.http.delete<void>(`${this.dependentesUrl}/${idDependente}`);
+    return this.http.delete<void>(`${this.dependentesUrl}/${encodeURIComponent(idDependente)}`);
   }
 
   private normalizarPayload(payload: CriarDependenteRequest): CriarDependenteRequest {

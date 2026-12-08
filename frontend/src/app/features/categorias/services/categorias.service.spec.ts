@@ -93,4 +93,35 @@ describe('CategoriasService', () => {
       personalizada: true,
     });
   });
+
+  it('deve carregar contexto inicial via forkJoin e normalizar respostas quando useMocks for false', async () => {
+    environment.useMocks = false;
+
+    const contextoPromise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([
+      {
+        idCategoria: 'cat-1',
+        nomeCategoria: 'Moradia',
+        limiteMensal: '1800.00',
+        personalizada: false,
+      },
+    ]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([
+      {
+        idDespesa: 'd-1',
+        valorDespesa: '400.00',
+        dataDespesa: '2026-12-02',
+        essencial: true,
+        observacao: 'Condomínio',
+        tags: null,
+        idCategoria: 'cat-1',
+      },
+    ]);
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+
+    const contexto = await contextoPromise;
+    expect(contexto.categorias[0].limiteMensal).toBe(1800);
+    expect(contexto.despesas[0].tags).toEqual([]);
+  });
 });

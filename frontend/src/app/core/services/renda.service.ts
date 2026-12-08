@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
+import { Observable, delay, map, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { normalizarTipoRenda } from '../models/listas-fechadas';
 import { PerfilFinanceiro } from '../models/perfil-financeiro.model';
@@ -40,6 +40,14 @@ export function calcularRendaTotalDoMes(
   return Number(total.toFixed(2));
 }
 
+function arredondarMoeda(valor: unknown): number {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) {
+    return 0;
+  }
+  return Number(numero.toFixed(2));
+}
+
 export function somarRendasLancadas(rendas: Renda[]): number {
   const total = rendas.reduce((acc, item) => acc + item.valorRenda, 0);
   return Number(total.toFixed(2));
@@ -65,20 +73,20 @@ export class RendaService {
     mesReferencia: string,
     regimeMock: TipoRenda = 'FIXA'
   ): Observable<RendasMesResumo> {
+    const mesNormalizado = mesReferencia.trim();
+
     if (environment.useMocks) {
-      return of(this.montarResumoMock(mesReferencia, regimeMock)).pipe(delay(200));
+      return of(this.montarResumoMock(mesNormalizado, regimeMock)).pipe(delay(200));
     }
 
-    const params = new HttpParams().set('mes', mesReferencia);
-    return this.http.get<RendasMesResumo>(this.apiBaseUrl, { params });
+    const params = new HttpParams().set('mesReferencia', mesNormalizado);
+    return this.http
+      .get<RendasMesResumo>(this.apiBaseUrl, { params })
+      .pipe(map((resposta) => this.normalizarResumoMesResposta(resposta, mesNormalizado)));
   }
 
   criar(payload: CriarRendaRequest): Observable<Renda> {
-    const normalizado: CriarRendaRequest = {
-      ...payload,
-      descricaoRenda: payload.descricaoRenda.trim(),
-      valorRenda: Number(payload.valorRenda),
-    };
+    const normalizado = this.normalizarPayload(payload);
 
     if (environment.useMocks) {
       const todas = this.carregarMockRendas();
@@ -90,15 +98,13 @@ export class RendaService {
       return of(nova).pipe(delay(200));
     }
 
-    return this.http.post<Renda>(this.apiBaseUrl, normalizado);
+    return this.http
+      .post<Renda>(this.apiBaseUrl, normalizado)
+      .pipe(map((resposta) => this.normalizarRendaResposta(resposta)));
   }
 
   atualizar(idRenda: string, payload: AtualizarRendaRequest): Observable<Renda> {
-    const normalizado: AtualizarRendaRequest = {
-      ...payload,
-      descricaoRenda: payload.descricaoRenda.trim(),
-      valorRenda: Number(payload.valorRenda),
-    };
+    const normalizado = this.normalizarPayload(payload);
 
     if (environment.useMocks) {
       const atualizada: Renda = { idRenda, ...normalizado };
@@ -109,7 +115,9 @@ export class RendaService {
       return of(atualizada).pipe(delay(200));
     }
 
-    return this.http.put<Renda>(`${this.apiBaseUrl}/${idRenda}`, normalizado);
+    return this.http
+      .put<Renda>(`${this.apiBaseUrl}/${encodeURIComponent(idRenda)}`, normalizado)
+      .pipe(map((resposta) => this.normalizarRendaResposta(resposta)));
   }
 
   excluir(idRenda: string): Observable<void> {
@@ -119,7 +127,57 @@ export class RendaService {
       return of(undefined).pipe(delay(200));
     }
 
-    return this.http.delete<void>(`${this.apiBaseUrl}/${idRenda}`);
+    return this.http.delete<void>(`${this.apiBaseUrl}/${encodeURIComponent(idRenda)}`);
+  }
+
+  private normalizarPayload(payload: CriarRendaRequest): CriarRendaRequest {
+    return {
+      descricaoRenda: payload.descricaoRenda.trim(),
+      valorRenda: arredondarMoeda(Math.max(0, Number(payload.valorRenda))),
+      dataRenda: payload.dataRenda.trim(),
+      tipoRenda: normalizarTipoRenda(payload.tipoRenda) ?? 'VARIAVEL',
+    };
+  }
+
+  private normalizarRendaResposta(origem: Renda): Renda {
+    return {
+      idRenda: String(origem.idRenda ?? '').trim(),
+      descricaoRenda: String(origem.descricaoRenda ?? '').trim(),
+      valorRenda: arredondarMoeda(origem.valorRenda),
+      dataRenda: String(origem.dataRenda ?? '').trim(),
+      tipoRenda: normalizarTipoRenda(origem.tipoRenda) ?? 'VARIAVEL',
+    };
+  }
+
+  private normalizarResumoMesResposta(
+    origem: RendasMesResumo,
+    mesFallback: string
+  ): RendasMesResumo {
+    const perfil: PerfilFinanceiro = {
+      idPerfil: String(origem.perfil?.idPerfil ?? ''),
+      tipoRenda: normalizarTipoRenda(origem.perfil?.tipoRenda) ?? 'FIXA',
+      rendaMensal: arredondarMoeda(origem.perfil?.rendaMensal),
+      gastosFixosMensais: arredondarMoeda(origem.perfil?.gastosFixosMensais),
+      metaEconomiaMensal: arredondarMoeda(origem.perfil?.metaEconomiaMensal),
+      tetoGastosGlobal: arredondarMoeda(origem.perfil?.tetoGastosGlobal),
+    };
+    const rendas = Array.isArray(origem.rendas)
+      ? origem.rendas.map((item) => this.normalizarRendaResposta(item))
+      : [];
+    const totalLancadoBruto = Number(origem.totalLancadoNoMes);
+    const rendaTotalBruta = Number(origem.rendaTotalDoMes);
+
+    return {
+      mesReferencia: String(origem.mesReferencia || mesFallback),
+      perfil,
+      rendas,
+      totalLancadoNoMes: Number.isFinite(totalLancadoBruto)
+        ? arredondarMoeda(totalLancadoBruto)
+        : somarRendasLancadas(rendas),
+      rendaTotalDoMes: Number.isFinite(rendaTotalBruta)
+        ? arredondarMoeda(rendaTotalBruta)
+        : calcularRendaTotalDoMes(perfil.tipoRenda, perfil.rendaMensal, rendas),
+    };
   }
 
   private montarResumoMock(mesReferencia: string, regimeMock: TipoRenda): RendasMesResumo {

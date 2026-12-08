@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
+import { Observable, delay, map, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { normalizarTipoRenda } from '../models/listas-fechadas';
 import { PerfilFinanceiro } from '../models/perfil-financeiro.model';
 import { ResumoMensal } from '../models/resumo-mensal.model';
 
@@ -51,12 +52,50 @@ function criarResumo(dados: Omit<ResumoMensal, 'valorPoupado'>): ResumoMensal {
   };
 }
 
+function arredondarMoeda(valor: unknown): number {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) {
+    return 0;
+  }
+  return Number(numero.toFixed(2));
+}
+
+function normalizarPerfilFinanceiro(perfil: PerfilFinanceiro): PerfilFinanceiro {
+  return {
+    idPerfil: String(perfil.idPerfil ?? ''),
+    tipoRenda: normalizarTipoRenda(perfil.tipoRenda) ?? 'FIXA',
+    rendaMensal: arredondarMoeda(perfil.rendaMensal),
+    gastosFixosMensais: arredondarMoeda(perfil.gastosFixosMensais),
+    metaEconomiaMensal: arredondarMoeda(perfil.metaEconomiaMensal),
+    tetoGastosGlobal: arredondarMoeda(perfil.tetoGastosGlobal),
+  };
+}
+
+function normalizarResumoMensal(resumo: ResumoMensal): ResumoMensal {
+  const rendaTotal = arredondarMoeda(resumo.rendaTotal);
+  const totalDespesas = arredondarMoeda(resumo.totalDespesas);
+  const valorPoupadoBruto = Number(resumo.valorPoupado);
+
+  return {
+    idResumo: String(resumo.idResumo ?? ''),
+    mesReferencia: String(resumo.mesReferencia ?? ''),
+    rendaTotal,
+    totalDespesas,
+    totalGastosFixos: arredondarMoeda(resumo.totalGastosFixos),
+    valorPoupado: Number.isFinite(valorPoupadoBruto)
+      ? arredondarMoeda(valorPoupadoBruto)
+      : calcularPoupadoDoMes(rendaTotal, totalDespesas),
+    totalEssenciais: arredondarMoeda(resumo.totalEssenciais),
+    totalNaoEssenciais: arredondarMoeda(resumo.totalNaoEssenciais),
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class DashboardService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = environment.apiUrl;
+  private readonly apiBaseUrl = `${environment.apiUrl}/api/dashboard`;
 
   private readonly perfilMock: PerfilFinanceiro = {
     idPerfil: 'perfil-mock-1',
@@ -77,7 +116,35 @@ export class DashboardService {
       return of(this.gerarDadosMock(cenarioMock)).pipe(delay(250));
     }
 
-    return this.http.get<DashboardResumoData>(`${this.apiUrl}/dashboard/resumo`);
+    return this.http
+      .get<DashboardResumoData>(`${this.apiBaseUrl}/resumo`)
+      .pipe(map((resposta) => this.normalizarRespostaDashboard(resposta)));
+  }
+
+  private normalizarRespostaDashboard(resposta: DashboardResumoData): DashboardResumoData {
+    const perfil = normalizarPerfilFinanceiro(resposta.perfil);
+    const resumoAtual = normalizarResumoMensal(resposta.resumoAtual);
+    const historicoResumos = Array.isArray(resposta.historicoResumos)
+      ? resposta.historicoResumos.map((item) => normalizarResumoMensal(item))
+      : [];
+    const mesesEncerradosNoAcesso = Array.isArray(resposta.mesesEncerradosNoAcesso)
+      ? resposta.mesesEncerradosNoAcesso.map((mes) => String(mes))
+      : [];
+    const totalPoupadoBruto = Number(resposta.totalPoupadoAcumulado);
+    const saldoMesBruto = Number(resposta.saldoMesAtual);
+
+    return {
+      perfil,
+      resumoAtual,
+      historicoResumos,
+      mesesEncerradosNoAcesso,
+      totalPoupadoAcumulado: Number.isFinite(totalPoupadoBruto)
+        ? arredondarMoeda(totalPoupadoBruto)
+        : calcularTotalPoupadoAcumulado([...historicoResumos, resumoAtual]),
+      saldoMesAtual: Number.isFinite(saldoMesBruto)
+        ? arredondarMoeda(saldoMesBruto)
+        : resumoAtual.valorPoupado,
+    };
   }
 
   /**

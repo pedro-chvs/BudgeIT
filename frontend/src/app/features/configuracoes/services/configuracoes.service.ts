@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, Observable, of, tap, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { normalizarTipoRenda, PerfilFinanceiro } from '../../../core/models';
 import {
@@ -25,7 +25,7 @@ import {
  * Contratos REST esperados no backend (alinhados ao PRJ4):
  * - GET    /api/perfil-financeiro            -> PerfilFinanceiro
  * - PUT    /api/perfil-financeiro            (body: PerfilFinanceiro / AtualizarPerfilFinanceiroRequest) -> PerfilFinanceiro
- * - PUT    /api/usuarios/senha               (body: AlterarSenhaRequest)        -> MensagemConfiguracaoResponse
+ * - PUT    /api/usuarios/me/senha            (body: AlterarSenhaRequest)        -> MensagemConfiguracaoResponse
  * - GET    /api/configuracoes/preferencias   -> PreferenciasNotificacao
  * - PUT    /api/configuracoes/preferencias   (body: PreferenciasNotificacao)    -> PreferenciasNotificacao
  * - DELETE /api/usuarios/me                  -> void (RF25)
@@ -78,7 +78,7 @@ export class ConfiguracoesService {
   private readonly authService = inject(AuthService);
 
   private readonly perfilFinanceiroUrl = `${environment.apiUrl}/api/perfil-financeiro`;
-  private readonly alterarSenhaUrl = `${environment.apiUrl}/api/usuarios/senha`;
+  private readonly alterarSenhaUrl = `${environment.apiUrl}/api/usuarios/me/senha`;
   private readonly preferenciasUrl = `${environment.apiUrl}/api/configuracoes/preferencias`;
   private readonly excluirContaUrl = `${environment.apiUrl}/api/usuarios/me`;
 
@@ -91,8 +91,18 @@ export class ConfiguracoesService {
     }
 
     return forkJoin({
-      perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
-      preferencias: this.http.get<PreferenciasNotificacao>(this.preferenciasUrl),
+      perfilFinanceiro: this.http
+        .get<PerfilFinanceiro>(this.perfilFinanceiroUrl)
+        .pipe(map((resposta) => this.normalizarPerfilFinanceiro(resposta) ?? resposta)),
+      preferencias: this.http.get<PreferenciasNotificacao>(this.preferenciasUrl).pipe(
+        map((resposta) => this.normalizarPreferenciasResposta(resposta)),
+        catchError((erro: unknown) => {
+          if (erro instanceof HttpErrorResponse && erro.status === 404) {
+            return of({ ...PREFERENCIAS_NOTIFICACAO_PADRAO });
+          }
+          return throwError(() => erro);
+        })
+      ),
     });
   }
 
@@ -109,7 +119,9 @@ export class ConfiguracoesService {
       return this.executarMockAtualizarPerfilFinanceiro(payloadNormalizado);
     }
 
-    return this.http.put<PerfilFinanceiro>(this.perfilFinanceiroUrl, payloadNormalizado);
+    return this.http
+      .put<PerfilFinanceiro>(this.perfilFinanceiroUrl, payloadNormalizado)
+      .pipe(map((resposta) => this.normalizarPerfilFinanceiro(resposta) ?? resposta));
   }
 
   alterarSenha(payload: AlterarSenhaRequest): Observable<MensagemConfiguracaoResponse> {
@@ -414,6 +426,20 @@ export class ConfiguracoesService {
       gastosFixosMensais: arredondarMoeda(Math.max(0, gastosFixosMensais)),
       metaEconomiaMensal: arredondarMoeda(Math.max(0, metaEconomiaMensal)),
       tetoGastosGlobal: arredondarMoeda(Math.max(0, tetoGastosGlobal)),
+    };
+  }
+
+  private normalizarPreferenciasResposta(
+    origem: Partial<PreferenciasNotificacao> | null | undefined
+  ): PreferenciasNotificacao {
+    return {
+      alertaTeto80: origem?.alertaTeto80 ?? PREFERENCIAS_NOTIFICACAO_PADRAO.alertaTeto80,
+      alertaTeto90: origem?.alertaTeto90 ?? PREFERENCIAS_NOTIFICACAO_PADRAO.alertaTeto90,
+      alertaTeto100: origem?.alertaTeto100 ?? PREFERENCIAS_NOTIFICACAO_PADRAO.alertaTeto100,
+      notificacaoExcessoTeto:
+        origem?.notificacaoExcessoTeto ?? PREFERENCIAS_NOTIFICACAO_PADRAO.notificacaoExcessoTeto,
+      alertaLimiteCategoria:
+        origem?.alertaLimiteCategoria ?? PREFERENCIAS_NOTIFICACAO_PADRAO.alertaLimiteCategoria,
     };
   }
 

@@ -346,4 +346,67 @@ describe('AuthService', () => {
       dataCriacao: '2026-01-01T00:00:00.000Z',
     });
   });
+
+  it('deve normalizar e-mail no login e enums da resposta HTTP quando useMocks for false', async () => {
+    const loginPromise = firstValueFrom(
+      service.login({ email: '  Mariana@BudgeIT.com  ', senha: 'senha123' }, true)
+    );
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/auth/login`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'mariana@budgeit.com',
+      senha: 'senha123',
+    });
+    req.flush({
+      token: 'jwt-normalizado',
+      usuario: {
+        ...MOCK_RESPONSE.usuario,
+        genero: 'Feminino',
+        estadoCivil: 'Casado(a)',
+        uf: 'ce',
+      },
+    });
+
+    const response = await loginPromise;
+    expect(response.usuario.genero).toBe('FEMININO');
+    expect(response.usuario.estadoCivil).toBe('CASADO');
+    expect(response.usuario.uf).toBe('CE');
+  });
+
+  it('deve chamar POST /api/auth/esqueci-senha e POST /api/auth/redefinir-senha quando useMocks for false', async () => {
+    const solicitarPromise = firstValueFrom(
+      service.solicitarRedefinicaoSenha({ email: '  Mariana@BudgeIT.com  ' })
+    );
+
+    const reqSolicitar = httpMock.expectOne(`${environment.apiUrl}/api/auth/esqueci-senha`);
+    expect(reqSolicitar.request.method).toBe('POST');
+    expect(reqSolicitar.request.body).toEqual({ email: 'mariana@budgeit.com' });
+    reqSolicitar.flush({
+      mensagem: 'Se o e-mail existir, enviamos o link para redefinir sua senha.',
+    });
+
+    const respostaSolicitar = await solicitarPromise;
+    expect(respostaSolicitar.mensagem).toContain('link');
+
+    const redefinirPromise = firstValueFrom(
+      service.redefinirSenha({
+        token: '  tok-reset-123  ',
+        novaSenha: 'NovaSenha123!',
+        confirmacaoSenha: 'NovaSenha123!',
+      })
+    );
+
+    const reqRedefinir = httpMock.expectOne(`${environment.apiUrl}/api/auth/redefinir-senha`);
+    expect(reqRedefinir.request.method).toBe('POST');
+    expect(reqRedefinir.request.body).toEqual({
+      token: 'tok-reset-123',
+      novaSenha: 'NovaSenha123!',
+      confirmacaoSenha: 'NovaSenha123!',
+    });
+    reqRedefinir.flush({ mensagem: 'Sua senha foi redefinida com sucesso.' });
+
+    const respostaRedefinir = await redefinirPromise;
+    expect(respostaRedefinir.mensagem).toContain('redefinida');
+  });
 });

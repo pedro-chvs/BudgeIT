@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, Observable, of, throwError } from 'rxjs';
+import { forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Categoria,
@@ -75,9 +75,15 @@ export class CategoriasService {
     }
 
     return forkJoin({
-      categorias: this.http.get<Categoria[]>(this.categoriasUrl),
-      despesas: this.http.get<Despesa[]>(this.despesasUrl),
-      dependentes: this.http.get<Dependente[]>(this.dependentesUrl),
+      categorias: this.http
+        .get<Categoria[]>(this.categoriasUrl)
+        .pipe(map((lista) => lista.map((item) => this.normalizarCategoriaResposta(item)))),
+      despesas: this.http
+        .get<Despesa[]>(this.despesasUrl)
+        .pipe(map((lista) => lista.map((item) => this.normalizarDespesaResposta(item)))),
+      dependentes: this.http
+        .get<Dependente[]>(this.dependentesUrl)
+        .pipe(map((lista) => lista.map((item) => this.normalizarDependenteMock(item)))),
       resumosMensais: this.http.get<ResumoMensal[]>(this.resumosMensaisUrl),
     });
   }
@@ -92,7 +98,9 @@ export class CategoriasService {
       return this.executarMockCriarCategoria(payloadNormalizado);
     }
 
-    return this.http.post<Categoria>(this.categoriasUrl, payloadNormalizado);
+    return this.http
+      .post<Categoria>(this.categoriasUrl, payloadNormalizado)
+      .pipe(map((item) => this.normalizarCategoriaResposta(item)));
   }
 
   atualizarTetoCategoria(
@@ -107,10 +115,36 @@ export class CategoriasService {
       return this.executarMockAtualizarTeto(idCategoria, payloadNormalizado);
     }
 
-    return this.http.put<Categoria>(
-      `${this.categoriasUrl}/${idCategoria}/teto`,
-      payloadNormalizado
-    );
+    return this.http
+      .put<Categoria>(
+        `${this.categoriasUrl}/${encodeURIComponent(idCategoria)}/teto`,
+        payloadNormalizado
+      )
+      .pipe(map((item) => this.normalizarCategoriaResposta(item)));
+  }
+
+  private normalizarCategoriaResposta(categoria: Categoria): Categoria {
+    return {
+      idCategoria: String(categoria.idCategoria ?? ''),
+      nomeCategoria: String(categoria.nomeCategoria ?? '').trim(),
+      limiteMensal: this.normalizarTeto(Number(categoria.limiteMensal)),
+      personalizada: Boolean(categoria.personalizada),
+    };
+  }
+
+  private normalizarDespesaResposta(despesa: Despesa): Despesa {
+    const tagsBrutas = Array.isArray(despesa.tags) ? despesa.tags : [];
+    const valor = Number(despesa.valorDespesa);
+    return {
+      idDespesa: String(despesa.idDespesa ?? ''),
+      valorDespesa: arredondarMoeda(Number.isFinite(valor) ? valor : 0),
+      dataDespesa: String(despesa.dataDespesa ?? '').trim(),
+      essencial: Boolean(despesa.essencial),
+      observacao: String(despesa.observacao ?? '').trim(),
+      tags: tagsBrutas.map((tag) => String(tag)).filter((tag) => tag.length > 0),
+      idCategoria: String(despesa.idCategoria ?? ''),
+      idDependente: despesa.idDependente ?? null,
+    };
   }
 
   private normalizarTeto(valor: number): number {
