@@ -9,30 +9,30 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "tb_usuario")
 public class Usuario {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID usuarioId;
 
-    @Column(nullable = false)
+    @Column(length = 100)
     private String primeiroNomeDoUsuario;
 
-    @Column(nullable = false)
+    @Column(length = 100)
     private String sobrenomeDoUsuario;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true, length = 150)
     private String emailDoUsuario;
 
     @Column(nullable = false)
     private String senhaDoUsuario;
-    
+
+    @Column(nullable = false)
     private boolean emailVerificado;
 
-    public Usuario(){
-
+    public Usuario() {
     }
 
     public Usuario(UUID usuarioId, String primeiroNomeDoUsuario, String sobrenomeDoUsuario, String emailDoUsuario,
@@ -117,8 +117,4 @@ public class Usuario {
             return false;
         return true;
     }
-
-    
-    
-}   
-
+}
