@@ -18,6 +18,10 @@ import io.jsonwebtoken.security.Keys;
 public class JwtTokenService {
 
     private static final String CLAIM_ID_USUARIO = "idUsuario";
+    private static final String CLAIM_FINALIDADE = "finalidade";
+    private static final String FINALIDADE_ACESSO = "ACESSO";
+    private static final String FINALIDADE_CADASTRO = "CADASTRO";
+    private static final long EXPIRACAO_TOKEN_CADASTRO_MS = 3_600_000L;
 
     private final SecretKey chaveSecreta;
     private final long expiracaoMs;
@@ -35,12 +39,28 @@ public class JwtTokenService {
         this.expiracaoMs = expiracaoMs;
     }
 
+    public long getExpiracaoMs() {
+        return expiracaoMs;
+    }
+
     public String gerarToken(String email, Long idUsuario) {
-        return construirToken(email, idUsuario);
+        return construirToken(email, idUsuario, FINALIDADE_ACESSO, expiracaoMs);
     }
 
     public String gerarToken(String email, UUID idUsuario) {
-        return construirToken(email, idUsuario != null ? idUsuario.toString() : null);
+        return construirToken(
+                email,
+                idUsuario != null ? idUsuario.toString() : null,
+                FINALIDADE_ACESSO,
+                expiracaoMs);
+    }
+
+    public String gerarTokenCadastro(String email, UUID idUsuario) {
+        return construirToken(
+                email,
+                idUsuario != null ? idUsuario.toString() : null,
+                FINALIDADE_CADASTRO,
+                EXPIRACAO_TOKEN_CADASTRO_MS);
     }
 
     public String extrairEmail(String token) {
@@ -72,27 +92,53 @@ public class JwtTokenService {
         }
         try {
             Claims claims = extrairClaims(token);
-            Date expiracao = claims.getExpiration();
-            return claims.getSubject() != null
-                    && !claims.getSubject().isBlank()
-                    && expiracao != null
-                    && expiracao.after(new Date());
+            if (!isTokenNaoExpiradoComSubject(claims)) {
+                return false;
+            }
+            Object finalidade = claims.get(CLAIM_FINALIDADE);
+            return finalidade == null || FINALIDADE_ACESSO.equals(finalidade.toString());
         } catch (JwtException | IllegalArgumentException ex) {
             return false;
         }
     }
 
-    private String construirToken(String email, Object idUsuario) {
+    public boolean isTokenCadastroValido(String token, String emailEsperado) {
+        if (token == null || token.isBlank() || emailEsperado == null || emailEsperado.isBlank()) {
+            return false;
+        }
+        try {
+            Claims claims = extrairClaims(token);
+            if (!isTokenNaoExpiradoComSubject(claims)) {
+                return false;
+            }
+            Object finalidade = claims.get(CLAIM_FINALIDADE);
+            return FINALIDADE_CADASTRO.equals(finalidade != null ? finalidade.toString() : null)
+                    && emailEsperado.equalsIgnoreCase(claims.getSubject());
+        } catch (JwtException | IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    private boolean isTokenNaoExpiradoComSubject(Claims claims) {
+        Date expiracao = claims.getExpiration();
+        return claims.getSubject() != null
+                && !claims.getSubject().isBlank()
+                && expiracao != null
+                && expiracao.after(new Date());
+    }
+
+    private String construirToken(String email, Object idUsuario, String finalidade, long duracaoMs) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("O e-mail do usuário é obrigatório para gerar o token JWT.");
         }
 
         Date emitidoEm = new Date();
-        Date expiraEm = new Date(emitidoEm.getTime() + expiracaoMs);
+        Date expiraEm = new Date(emitidoEm.getTime() + duracaoMs);
 
         return Jwts.builder()
                 .subject(email)
                 .claim(CLAIM_ID_USUARIO, idUsuario)
+                .claim(CLAIM_FINALIDADE, finalidade)
                 .issuedAt(emitidoEm)
                 .expiration(expiraEm)
                 .signWith(chaveSecreta, Jwts.SIG.HS256)
