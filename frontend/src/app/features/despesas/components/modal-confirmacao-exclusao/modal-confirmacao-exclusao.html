@@ -1,0 +1,41 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-exclusao-titulo"
+>
+  <div class="modal-card">
+    <h2 id="modal-exclusao-titulo">Excluir despesa</h2>
+    <p class="modal-texto">
+      Tem certeza de que deseja excluir esta despesa? Esta ação atualizará os totais do mês.
+    </p>
+
+    <div class="resumo-item">
+      <div><strong>Nota:</strong> {{ despesa().observacao }}</div>
+      <div><strong>Data:</strong> {{ formatarData(despesa().dataDespesa) }}</div>
+      @if (nomeCategoria()) {
+        <div><strong>Categoria:</strong> {{ nomeCategoria() }}</div>
+      }
+      <div><strong>Valor:</strong> {{ formatarMoeda(despesa().valorDespesa) }}</div>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="excluindo()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="excluindo()"
+        (click)="confirmar.emit()"
+      >
+        {{ excluindo() ? 'Excluindo...' : 'Confirmar exclusão' }}
+      </button>
+    </div>
+  </div>
+</div>

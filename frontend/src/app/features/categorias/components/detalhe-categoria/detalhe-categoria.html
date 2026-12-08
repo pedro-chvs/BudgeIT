@@ -1,0 +1,169 @@
+<section class="detalhe-card" aria-labelledby="titulo-detalhe-categoria">
+  @if (resumo(); as atual) {
+    <header class="detalhe-header">
+      <h2 id="titulo-detalhe-categoria">
+        Gastos da categoria: {{ atual.categoria.nomeCategoria }}
+      </h2>
+      <span
+        class="badge-tipo"
+        [class.badge-tipo--personalizada]="atual.categoria.personalizada"
+      >
+        {{ atual.categoria.personalizada ? 'Personalizada' : 'Padrão' }}
+      </span>
+    </header>
+
+    <form class="teto-form" [formGroup]="tetoForm" (ngSubmit)="aoSubmeterTeto()" novalidate>
+      <div class="teto-campo">
+        <label for="categoria-teto-mensal">Teto mensal da categoria</label>
+        <div class="teto-row">
+          <input
+            id="categoria-teto-mensal"
+            type="text"
+            inputmode="decimal"
+            placeholder="R$ 0,00 (sem teto)"
+            formControlName="limiteMensalTexto"
+            [attr.aria-invalid]="campoTetoInvalido()"
+            [attr.aria-describedby]="campoTetoInvalido() ? 'erro-teto-categoria' : 'ajuda-teto-categoria'"
+          />
+          <button
+            type="submit"
+            class="btn-salvar-teto"
+            [disabled]="salvandoTeto()"
+          >
+            {{ salvandoTeto() ? 'Salvando...' : 'Salvar teto' }}
+          </button>
+        </div>
+
+        @if (campoTetoInvalido()) {
+          <span id="erro-teto-categoria" class="erro-campo" role="alert">
+            Informe um valor válido maior ou igual a zero.
+          </span>
+        } @else {
+          <span id="ajuda-teto-categoria" class="ajuda-campo">
+            Deixe vazio ou informe 0 para manter a categoria sem teto mensal.
+          </span>
+        }
+      </div>
+    </form>
+
+    @if (atual.avaliacaoTeto.status === 'ULTRAPASSADO') {
+      <div class="status-box status-box--alerta" role="alert">
+        <p class="status-titulo">
+          ! Gasto no mês: {{ formatarMoeda(atual.avaliacaoTeto.totalGasto) }}
+          ({{ atual.avaliacaoTeto.percentualGasto }}% do teto)
+        </p>
+        <p class="status-subtitulo">
+          Teto ultrapassado em {{ formatarMoeda(atual.avaliacaoTeto.valorExcedido) }}
+        </p>
+      </div>
+    } @else if (atual.avaliacaoTeto.status === 'ATINGIDO') {
+      <div class="status-box status-box--alerta" role="alert">
+        <p class="status-titulo">
+          ! Gasto no mês: {{ formatarMoeda(atual.avaliacaoTeto.totalGasto) }}
+          ({{ atual.avaliacaoTeto.percentualGasto }}% do teto)
+        </p>
+        <p class="status-subtitulo">Teto mensal atingido</p>
+      </div>
+    } @else if (atual.avaliacaoTeto.status === 'OK') {
+      <div class="status-box status-box--ok">
+        <p class="status-titulo">
+          Gasto no mês: {{ formatarMoeda(atual.avaliacaoTeto.totalGasto) }}
+          ({{ atual.avaliacaoTeto.percentualGasto }}% do teto de
+          {{ formatarMoeda(atual.avaliacaoTeto.teto) }})
+        </p>
+      </div>
+    } @else {
+      <div class="status-box status-box--neutro">
+        <p class="status-titulo">
+          Gasto no mês: {{ formatarMoeda(atual.avaliacaoTeto.totalGasto) }}
+        </p>
+        <p class="status-subtitulo">Sem teto mensal definido para esta categoria.</p>
+      </div>
+    }
+
+    @if (exibirProjecaoRegularizacao()) {
+      <section class="projecao-box" aria-label="Projeção de regularização da categoria">
+        <h3>Projeção de regularização</h3>
+        <p class="projecao-descricao">
+          Escolha em quantos meses deseja compensar o excesso de
+          <strong>{{ formatarMoeda(projecaoRegularizacao().valorExcedido) }}</strong>:
+        </p>
+
+        <div class="projecao-controles">
+          <label for="projecao-categoria-meses">Meses para regularizar</label>
+          <input
+            id="projecao-categoria-meses"
+            type="number"
+            [min]="mesesMin"
+            [max]="mesesMax"
+            [value]="numeroMeses()"
+            (input)="atualizarNumeroMeses($event)"
+          />
+          <div class="atalhos-meses">
+            @for (meses of opcoesMesesRapidas; track meses) {
+              <button
+                type="button"
+                class="btn-chip"
+                [class.btn-chip--ativo]="numeroMeses() === meses"
+                (click)="selecionarMesesRapido(meses)"
+              >
+                {{ meses }}m
+              </button>
+            }
+          </div>
+        </div>
+
+        <p class="projecao-resultado">
+          Corte sugerido por mês:
+          <strong>{{ formatarMoeda(projecaoRegularizacao().corteMensalSugerido) }}</strong>
+          ({{ formatarMoeda(projecaoRegularizacao().valorExcedido) }} ÷
+          {{ projecaoRegularizacao().numeroMeses }}
+          {{ projecaoRegularizacao().numeroMeses === 1 ? 'mês' : 'meses' }})
+        </p>
+      </section>
+    }
+
+    @if (despesas().length === 0) {
+      <div class="tabela-vazia">
+        Nenhuma despesa registrada nesta categoria no mês selecionado.
+      </div>
+    } @else {
+      <div class="tabela-wrapper">
+        <table class="despesas-tabela">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Nota</th>
+              <th>Vinculada a</th>
+              <th>Classificação</th>
+              <th class="col-valor">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of despesas(); track item.despesa.idDespesa) {
+              <tr>
+                <td class="col-data">{{ formatarData(item.despesa.dataDespesa) }}</td>
+                <td class="col-nota">{{ item.despesa.observacao }}</td>
+                <td>{{ item.nomeVinculo }}</td>
+                <td>
+                  <span
+                    class="badge-classificacao"
+                    [class.badge-classificacao--essencial]="item.despesa.essencial"
+                    [class.badge-classificacao--nao-essencial]="!item.despesa.essencial"
+                  >
+                    {{ item.despesa.essencial ? 'Essencial' : 'Não essencial' }}
+                  </span>
+                </td>
+                <td class="col-valor">{{ formatarMoeda(item.despesa.valorDespesa) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <div class="tabela-vazia">
+      Selecione uma categoria para visualizar o teto e as despesas do mês.
+    </div>
+  }
+</section>

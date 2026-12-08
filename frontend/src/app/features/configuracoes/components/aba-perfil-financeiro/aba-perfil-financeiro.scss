@@ -1,0 +1,278 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.perfil-financeiro-section,
+.financeiro-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.section-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}
+
+.resumo-informativo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: $spacing-md;
+  border-radius: $radius-md;
+  background: $color-bg;
+  border: 1px solid $color-border;
+
+  &--destaque {
+    background: $color-primary-soft;
+    border-color: rgba($color-primary, 0.35);
+  }
+}
+
+.info-card__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.info-card__valor {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-card__hint,
+.field-hint,
+.regime-card__descricao {
+  margin: 0;
+  font-size: 0.76rem;
+  color: $color-text-muted;
+  line-height: 1.4;
+}
+
+.regime-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: $spacing-sm;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+.regime-options,
+.campos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-md;
+  align-items: start;
+}
+
+.regime-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem $spacing-md;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background: $color-surface;
+  cursor: pointer;
+
+  input {
+    margin-top: 0.2rem;
+    accent-color: $color-primary;
+    flex-shrink: 0;
+  }
+
+  &--selecionado {
+    border-color: $color-primary;
+    background: $color-primary-soft;
+  }
+}
+
+.regime-card__content,
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.regime-card__titulo,
+.form-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-link-acao {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: $color-primary;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.input-monetario {
+  display: flex;
+  align-items: center;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface;
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px rgba($color-primary, 0.16);
+  }
+
+  &--invalido {
+    border-color: $color-danger;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+}
+
+.input-monetario__prefixo {
+  padding: 0.6rem 0.65rem;
+  background: $color-surface-muted;
+  border-right: 1px solid $color-border;
+  color: $color-text-muted;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $color-danger;
+}
+
+.divergencia-banner {
+  padding: 0.8rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.85rem;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+
+  &--ok {
+    background: $color-primary-soft;
+    border: 1px solid rgba($color-primary, 0.3);
+    color: $color-primary;
+  }
+
+  &--aviso {
+    background: #fef7e6;
+    border: 1px solid rgba($color-warning, 0.45);
+    color: #7c5210;
+  }
+
+  &--perigo {
+    background: $color-danger-soft;
+    border: 1px solid rgba($color-danger, 0.45);
+    color: $color-danger;
+    font-weight: 600;
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: $spacing-sm;
+  border-top: 1px solid $color-border;
+}
+
+.btn-primary,
+.btn-secondary {
+  min-height: 2.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-link-acao,
+.regime-card input {
+  @include focus-ring;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  border: 1px solid $color-primary;
+  background: $color-primary;
+  color: $color-text-inverse;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+}
+
+.btn-secondary {
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+}
+
+@include respond-below(900px) {
+  .resumo-informativo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include respond-below(680px) {
+  .regime-options,
+  .campos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}

@@ -1,0 +1,92 @@
+<section class="panel-card" aria-labelledby="outros-objetivos-titulo">
+  <header class="card-header">
+    <h2 id="outros-objetivos-titulo">Outros objetivos</h2>
+    <span class="contador-badge">{{ objetivos().length }}</span>
+  </header>
+
+  @if (objetivos().length === 0) {
+    <p class="estado-vazio">
+      Você não possui outros objetivos cadastrados além do objetivo final.
+    </p>
+  } @else {
+    <ul class="lista-objetivos">
+      @for (item of objetivos(); track item.objetivo.idObjetivo) {
+        <li class="objetivo-item">
+          <div class="item-topo">
+            <div class="item-titulo-grupo">
+              <strong class="item-categoria">{{ item.nomeCategoria }}</strong>
+              @if (item.atingido) {
+                <span class="badge-atingido">Atingido</span>
+              }
+            </div>
+
+            <div class="item-acoes">
+              <button
+                type="button"
+                class="btn-outline-sm"
+                [class.btn-outline-sm--indisponivel]="!possuiPoupadoLivre()"
+                (click)="adicionarValor.emit(item.objetivo)"
+              >
+                Adicionar valor
+              </button>
+              <button
+                type="button"
+                class="btn-outline-sm"
+                [disabled]="definindoFinalId() === item.objetivo.idObjetivo"
+                (click)="definirComoFinal.emit(item.objetivo)"
+              >
+                {{
+                  definindoFinalId() === item.objetivo.idObjetivo
+                    ? 'Definindo...'
+                    : 'Definir como objetivo final'
+                }}
+              </button>
+              <button
+                type="button"
+                class="btn-link-danger"
+                (click)="removerObjetivo.emit(item.objetivo)"
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+
+          <div class="item-progresso">
+            <div
+              class="progresso-trilha"
+              role="progressbar"
+              [attr.aria-label]="'Progresso do objetivo ' + item.nomeCategoria"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="item.percentualProgresso"
+            >
+              <div
+                class="progresso-preenchimento"
+                [class.progresso-preenchimento--atingido]="item.atingido"
+                [style.width.%]="item.percentualProgresso"
+              ></div>
+            </div>
+            <span class="progresso-percentual">{{ item.percentualProgresso }}%</span>
+          </div>
+
+          <div class="item-metadados">
+            <span>
+              <strong>{{ formatarMoeda(item.objetivo.valorGuardado) }}</strong>
+              de {{ formatarMoeda(item.objetivo.valorObjetivo) }}
+              @if (!item.atingido) {
+                — faltam {{ formatarMoeda(item.valorFaltante) }}
+              }
+            </span>
+            <span [class.prazo-encerrado]="item.prazoInfo.status === 'ENCERRADO'">
+              {{ item.prazoInfo.textoCompleto }}
+            </span>
+          </div>
+
+          <p class="item-motivo">
+            <strong>Motivo:</strong> {{ item.objetivo.motivo }}
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,176 @@
+<section class="extrato-card" aria-labelledby="extrato-titulo">
+  <header class="extrato-header">
+    <h2 id="extrato-titulo">Extrato de despesas</h2>
+    <button type="button" class="btn-limpar" (click)="aoLimparFiltros()">
+      Limpar filtros
+    </button>
+  </header>
+
+  <div class="filtros-grid" role="search" aria-label="Filtros do extrato de despesas">
+    <div class="filtro-campo">
+      <label for="filtro-mes">Mês</label>
+      <select
+        id="filtro-mes"
+        [value]="filtro().mesReferencia"
+        (change)="atualizarMes($event)"
+      >
+        @for (mes of opcoesMeses(); track mes.valor) {
+          <option [value]="mes.valor">{{ mes.rotulo }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro-campo">
+      <label for="filtro-vinculo">Pessoa ou pet</label>
+      <select
+        id="filtro-vinculo"
+        [value]="filtro().vinculo"
+        (change)="atualizarVinculo($event)"
+      >
+        @for (opcao of opcoesVinculoFiltro(); track opcao.valor) {
+          <option [value]="opcao.valor">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro-campo">
+      <label for="filtro-categoria">Categoria</label>
+      <select
+        id="filtro-categoria"
+        [value]="filtro().idCategoria"
+        (change)="atualizarCategoria($event)"
+      >
+        <option value="">Todas</option>
+        @for (categoria of categorias(); track categoria.idCategoria) {
+          <option [value]="categoria.idCategoria">{{ categoria.nomeCategoria }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro-campo">
+      <label for="filtro-classificacao">Classificação</label>
+      <select
+        id="filtro-classificacao"
+        [value]="filtro().classificacao"
+        (change)="atualizarClassificacao($event)"
+      >
+        <option value="TODAS">Todas</option>
+        <option value="ESSENCIAL">Essencial</option>
+        <option value="NAO_ESSENCIAL">Não essencial</option>
+      </select>
+    </div>
+
+    <div class="filtro-campo">
+      <label for="filtro-tag">Tag</label>
+      <select
+        id="filtro-tag"
+        [value]="filtro().tag"
+        (change)="atualizarTag($event)"
+      >
+        <option value="">Todas</option>
+        @for (tag of tagsDisponiveis(); track tag) {
+          <option [value]="tag">#{{ tag }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (despesasPaginadas().length > 0) {
+    <div class="tabela-wrapper">
+      <table class="extrato-tabela">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Nota</th>
+            <th>Categoria</th>
+            <th>Tags</th>
+            <th>Vinculada a</th>
+            <th>Classificação</th>
+            <th class="col-valor">Valor</th>
+            <th class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (despesa of despesasPaginadas(); track despesa.idDespesa) {
+            <tr [class.linha-em-edicao]="despesa.idDespesa === idDespesaEmEdicao()">
+              <td class="col-data">{{ formatarData(despesa.dataDespesa) }}</td>
+              <td class="col-nota">{{ despesa.observacao }}</td>
+              <td>{{ obterNomeCategoria(despesa.idCategoria) }}</td>
+              <td>
+                @if (despesa.tags.length > 0) {
+                  <div class="tags-celula">
+                    @for (tag of despesa.tags; track tag) {
+                      <span class="tag-texto">#{{ tag }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="sem-tag">—</span>
+                }
+              </td>
+              <td>{{ obterNomeVinculo(despesa.idDependente) }}</td>
+              <td>
+                <span
+                  class="badge-classificacao"
+                  [class.badge-classificacao--essencial]="despesa.essencial"
+                  [class.badge-classificacao--nao-essencial]="!despesa.essencial"
+                >
+                  {{ despesa.essencial ? 'Essencial' : 'Não essencial' }}
+                </span>
+              </td>
+              <td class="col-valor">{{ formatarMoeda(despesa.valorDespesa) }}</td>
+              <td class="col-acoes">
+                <div class="acoes-grupo">
+                  <button
+                    type="button"
+                    class="btn-acao"
+                    (click)="editarDespesa.emit(despesa)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-acao btn-acao--danger"
+                    (click)="excluirDespesa.emit(despesa)"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="extrato-vazio">
+      Nenhuma despesa encontrada para os filtros selecionados.
+    </div>
+  }
+
+  <footer class="extrato-rodape">
+    <span class="contagem">
+      Mostrando {{ quantidadeExibida() }} de {{ totalDespesas() }}
+      {{ totalDespesas() === 1 ? 'despesa' : 'despesas' }}
+    </span>
+
+    <div class="paginacao">
+      <button
+        type="button"
+        class="btn-pagina"
+        [disabled]="paginaAtual() <= 1"
+        (click)="paginaAnterior()"
+      >
+        Anterior
+      </button>
+      <span class="pagina-info">{{ paginaAtual() }} / {{ totalPaginas() }}</span>
+      <button
+        type="button"
+        class="btn-pagina"
+        [disabled]="paginaAtual() >= totalPaginas()"
+        (click)="proximaPagina()"
+      >
+        Próxima
+      </button>
+    </div>
+  </footer>
+</section>

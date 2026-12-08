@@ -1,0 +1,162 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(24, 35, 30, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-md;
+  z-index: 1100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  padding: $spacing-lg;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  box-shadow: $shadow-md;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    color: $color-text;
+  }
+}
+
+.resumo-objetivo {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-sm;
+  background-color: $color-surface-muted;
+  border: 1px solid $color-border;
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.texto-destaque {
+  color: $color-primary;
+  font-weight: 700;
+}
+
+.alerta-sem-saldo {
+  padding: 0.8rem $spacing-md;
+  border-radius: $radius-sm;
+  border: 1px solid $color-danger;
+  background-color: $color-danger-soft;
+  color: $color-danger;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-aporte {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: 0.95rem;
+    @include focus-ring;
+
+    &[aria-invalid='true'] {
+      border-color: $color-danger;
+    }
+  }
+}
+
+.campo-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: $color-text-muted;
+}
+
+.campo-erro {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-danger;
+}
+
+.previa-aporte {
+  padding: 0.7rem $spacing-md;
+  border-radius: $radius-sm;
+  background-color: $color-primary-soft;
+  border: 1px solid rgba($color-primary, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: $spacing-sm;
+    color: $color-text-muted;
+  }
+
+  strong {
+    color: $color-primary;
+  }
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+
+  button {
+    padding: 0.55rem 1rem;
+    border-radius: $radius-sm;
+    border: 1px solid transparent;
+    font-weight: 600;
+    cursor: pointer;
+    @include focus-ring;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.btn-secondary {
+  background-color: $color-surface-muted;
+  color: $color-text;
+  border-color: $color-border;
+}
+
+.btn-primary {
+  background-color: $color-primary;
+  color: $color-text-inverse;
+
+  &:hover:not(:disabled) {
+    background-color: $color-primary-hover;
+  }
+}

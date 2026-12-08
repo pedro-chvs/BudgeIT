@@ -1,0 +1,41 @@
+@use 'variables' as *;
+@use '../../styles/onboarding-step' as *;
+
+@include onboarding-step-base;
+
+.dependente-question {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  legend {
+    margin-bottom: 0.25rem;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.inline-radios {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+}
+
+.inline-radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  color: $color-text;
+  cursor: pointer;
+
+  input[type='radio'] {
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+}

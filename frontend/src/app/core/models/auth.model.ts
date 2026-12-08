@@ -1,3 +1,4 @@
+import { Genero } from './listas-fechadas';
 import { Usuario } from './usuario.model';
 
 export interface LoginRequest {
@@ -11,9 +12,13 @@ export interface LoginResponse {
 }
 
 export interface CadastroEtapa1Request {
-  nome: string;
-  sobrenome: string;
   email: string;
+  senha: string;
+}
+
+export interface CadastroEtapa1Response {
+  email: string;
+  mensagem?: string;
 }
 
 export interface ConfirmarEmailRequest {
@@ -21,10 +26,34 @@ export interface ConfirmarEmailRequest {
   codigo: string;
 }
 
+export interface ConfirmarEmailResponse {
+  email: string;
+  emailVerificado: boolean;
+  tokenCadastro?: string;
+  mensagem?: string;
+}
+
+export interface ReenviarCodigoRequest {
+  email: string;
+}
+
+export interface ReenviarCodigoResponse {
+  mensagem: string;
+}
+
 export interface CadastroEtapa2Request {
   email: string;
-  senha: string;
-  confirmacaoSenha: string;
+  nome: string;
+  sobrenome: string;
+  dataNascimento: string;
+  genero: Genero;
+  tokenCadastro?: string;
+}
+
+export interface CadastroEtapa2Response {
+  token?: string;
+  usuario: Usuario;
+  mensagem?: string;
 }
 
 export interface SolicitarRedefinicaoSenhaRequest {
@@ -35,4 +64,8 @@ export interface RedefinirSenhaRequest {
   token: string;
   novaSenha: string;
   confirmacaoSenha: string;
+}
+
+export interface AuthMensagemResponse {
+  mensagem: string;
 }

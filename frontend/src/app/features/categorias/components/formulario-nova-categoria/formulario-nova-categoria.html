@@ -1,0 +1,51 @@
+<section class="nova-categoria-card" aria-labelledby="titulo-nova-categoria">
+  <h2 id="titulo-nova-categoria">Nova categoria</h2>
+
+  <form class="nova-categoria-form" [formGroup]="formulario" (ngSubmit)="aoSubmeter()" novalidate>
+    <div class="campo campo--nome">
+      <label for="nova-categoria-nome">Nome da categoria</label>
+      <input
+        id="nova-categoria-nome"
+        type="text"
+        placeholder="Ex.: Pets"
+        [attr.maxlength]="maxTamanhoNome"
+        formControlName="nomeCategoria"
+        [attr.aria-invalid]="campoInvalido('nomeCategoria')"
+        [attr.aria-describedby]="campoInvalido('nomeCategoria') ? 'erro-nova-categoria-nome' : null"
+      />
+      @if (campoInvalido('nomeCategoria')) {
+        <span id="erro-nova-categoria-nome" class="erro-campo" role="alert">
+          @if (formulario.controls.nomeCategoria.hasError('categoriaDuplicada')) {
+            Já existe uma categoria com esse nome.
+          } @else {
+            Informe o nome da categoria.
+          }
+        </span>
+      }
+    </div>
+
+    <div class="campo campo--teto">
+      <label for="nova-categoria-teto">Teto mensal</label>
+      <input
+        id="nova-categoria-teto"
+        type="text"
+        inputmode="decimal"
+        placeholder="R$ 0,00"
+        formControlName="limiteMensalTexto"
+        [attr.aria-invalid]="campoInvalido('limiteMensalTexto')"
+        [attr.aria-describedby]="campoInvalido('limiteMensalTexto') ? 'erro-nova-categoria-teto' : null"
+      />
+      @if (campoInvalido('limiteMensalTexto')) {
+        <span id="erro-nova-categoria-teto" class="erro-campo" role="alert">
+          Informe um valor válido maior ou igual a zero.
+        </span>
+      }
+    </div>
+
+    <div class="acoes">
+      <button type="submit" class="btn-criar" [disabled]="criando()">
+        {{ criando() ? 'Criando...' : 'Criar categoria' }}
+      </button>
+    </div>
+  </form>
+</section>

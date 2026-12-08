@@ -1,0 +1,61 @@
+<section class="step-section" aria-labelledby="onboarding-passo3-titulo">
+  <header class="step-header">
+    <h1 id="onboarding-passo3-titulo">Seus gastos</h1>
+    <p>
+      Nos conte quanto você gasta por mês com despesas fixas para personalizarmos seu controle.
+    </p>
+  </header>
+
+  <form class="step-form" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-field">
+      <label for="onboarding-gastos-fixos">Gastos fixos mensais aproximados</label>
+      <input
+        id="onboarding-gastos-fixos"
+        type="text"
+        inputmode="numeric"
+        placeholder="R$ 0,00"
+        formControlName="gastosFixosTexto"
+        (input)="onGastosInput($event)"
+        aria-describedby="hint-gastos-fixos"
+      />
+      <p id="hint-gastos-fixos" class="field-hint">
+        Aluguel, contas, mensalidades, transporte, etc. Valor apenas informativo.
+      </p>
+    </div>
+
+    <fieldset class="dependente-question">
+      <legend>Você tem algum dependente?</legend>
+
+      <div class="inline-radios">
+        <label class="inline-radio-option">
+          <input
+            type="radio"
+            name="possuiDependentes"
+            formControlName="possuiDependentes"
+            [value]="true"
+          />
+          <span>Sim</span>
+        </label>
+
+        <label class="inline-radio-option">
+          <input
+            type="radio"
+            name="possuiDependentes"
+            formControlName="possuiDependentes"
+            [value]="false"
+          />
+          <span>Não</span>
+        </label>
+      </div>
+
+      <p class="field-hint">
+        Pessoas ou animais domésticos que dependem de você financeiramente.
+      </p>
+    </fieldset>
+
+    <div class="step-actions">
+      <button type="button" class="btn-back" (click)="onVoltar()">Voltar</button>
+      <button type="submit" class="btn-primary-pill">Avançar</button>
+    </div>
+  </form>
+</section>

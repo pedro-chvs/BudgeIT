@@ -1,0 +1,360 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.rendas-page,
+.mes-selector,
+.form-field,
+.kpi-card,
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+.rendas-page {
+  gap: 1.25rem;
+}
+
+.rendas-header,
+.mock-toolbar,
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rendas-header {
+  align-items: flex-end;
+  gap: $spacing-md;
+  padding-bottom: 1.1rem;
+}
+
+.rendas-header,
+th,
+td {
+  border-bottom: 1px solid $color-border;
+}
+
+h1 {
+  margin: $spacing-xs 0 0;
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.rendas-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $color-primary;
+}
+
+.rendas-subtitle,
+.panel-subtitle {
+  margin: 0.3rem 0 0;
+  color: $color-text-muted;
+  font-size: 0.88rem;
+}
+
+.mes-selector,
+.form-field {
+  gap: 0.35rem;
+}
+
+label,
+.mock-label,
+.kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mock-label,
+.kpi-label {
+  color: $color-text-muted;
+}
+
+input,
+select {
+  min-height: 2.55rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+  font-size: 0.92rem;
+
+  &:focus {
+    outline: 2px solid rgba($color-primary, 0.3);
+    border-color: $color-primary;
+  }
+}
+
+[aria-invalid='true'] {
+  border-color: $color-danger;
+}
+
+.mock-toolbar {
+  padding: 0.75rem $spacing-md;
+  border-radius: $radius-md;
+  background: $color-surface;
+  border: 1px dashed $color-border;
+}
+
+.mock-buttons,
+.filter-chips,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.mock-chip,
+.filter-chip {
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid $color-border;
+  background: none;
+  color: $color-text-muted;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mock-chip.active {
+  background: $color-primary;
+  border-color: $color-primary;
+  color: $color-text-inverse;
+}
+
+.filter-chip.active {
+  background: $color-text;
+  border-color: $color-text;
+  color: $color-surface;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md;
+}
+
+.kpi-card,
+.panel-card {
+  padding: 1.2rem 1.3rem;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-sm;
+}
+
+.kpi-card {
+  gap: 0.35rem;
+}
+
+.kpi-card-highlight {
+  border-color: $color-primary;
+}
+
+.kpi-value,
+.valor-cell {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+}
+
+.kpi-hint {
+  font-size: 0.78rem;
+  color: $color-text-muted;
+}
+
+.alert-success,
+.alert-error {
+  padding: 0.85rem $spacing-md;
+  border-radius: $radius-md;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: $color-primary-soft;
+  border: 1px solid rgba($color-primary, 0.35);
+}
+
+.alert-error {
+  background: $color-danger-soft;
+  border: 1px solid rgba($color-danger, 0.35);
+  color: $color-danger;
+}
+
+.rendas-content-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel-header {
+  margin-bottom: $spacing-md;
+}
+
+.badge-editing,
+.tipo-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-editing {
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.tipo-badge {
+  background: $color-surface-muted;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+}
+
+form {
+  gap: 0.95rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: $color-danger;
+}
+
+.btn-primary,
+.btn-outline {
+  min-height: 2.6rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: $radius-md;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: 0;
+  background: $color-primary;
+  color: $color-text-inverse;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-outline,
+.btn-ghost-sm {
+  border: 1px solid $color-border;
+  background: none;
+  color: $color-text;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 0.72rem 0.6rem;
+}
+
+th {
+  text-align: left;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $color-text-muted;
+}
+
+.col-actions,
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.valor-cell {
+  color: $color-primary;
+}
+
+.btn-link {
+  border: 0;
+  background: none;
+  color: $color-primary;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.btn-link-danger {
+  color: $color-danger;
+}
+
+.confirm-delete-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.btn-danger-sm,
+.btn-ghost-sm {
+  padding: 0.28rem 0.6rem;
+  border-radius: $radius-sm;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-sm {
+  border: 0;
+  background: $color-danger;
+  color: $color-text-inverse;
+}
+
+.empty-state {
+  padding: $spacing-xl $spacing-md;
+  text-align: center;
+  color: $color-text-muted;
+  font-size: 0.92rem;
+}
+
+@include respond-below(960px) {
+  .kpi-grid,
+  .rendas-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include respond-below(520px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

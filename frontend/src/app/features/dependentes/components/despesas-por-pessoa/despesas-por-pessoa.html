@@ -1,0 +1,49 @@
+<section class="distribuicao-card" aria-labelledby="titulo-despesas-por-pessoa">
+  <h2 id="titulo-despesas-por-pessoa">Despesas do mês por pessoa</h2>
+
+  @if (totalDespesasNoMes() <= 0) {
+    <div class="estado-vazio">
+      Nenhuma despesa registrada no mês selecionado.
+    </div>
+  } @else {
+    <div
+      class="barra-segmentada"
+      role="img"
+      [attr.aria-label]="'Distribuição de ' + formatarMoeda(totalDespesasNoMes()) + ' em despesas do mês'"
+    >
+      @for (segmento of segmentosComGasto(); track segmento.id) {
+        <div
+          class="barra-segmento"
+          [class]="'barra-segmento barra-segmento--cor-' + segmento.varianteCor"
+          [style.flex-grow]="segmento.valorGasto"
+          [title]="segmento.rotuloLegenda + ': ' + formatarMoeda(segmento.valorGasto) + ' (' + segmento.percentual + '%)'"
+        >
+          @if (segmento.percentual >= 12) {
+            <span>{{ segmento.nomeCurto }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="legenda-grid">
+      @for (segmento of segmentos(); track segmento.id) {
+        <div class="legenda-item">
+          <span
+            class="legenda-ponto"
+            [class]="'legenda-ponto legenda-ponto--cor-' + segmento.varianteCor"
+            aria-hidden="true"
+          ></span>
+          <span class="legenda-texto">
+            {{ segmento.rotuloLegenda }}: <strong>{{ formatarMoeda(segmento.valorGasto) }}</strong>
+          </span>
+        </div>
+      }
+
+      <div class="legenda-item legenda-item--total">
+        <span class="legenda-texto">
+          <strong>Total: {{ formatarMoeda(totalDespesasNoMes()) }}</strong>
+        </span>
+      </div>
+    </div>
+  }
+</section>

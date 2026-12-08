@@ -1,0 +1,136 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'auth-form' as *;
+
+@include auth-form-base;
+
+.confirm-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  box-shadow: $shadow-md;
+}
+
+.confirm-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-lg;
+  min-height: 540px;
+  padding: $spacing-xl;
+  background: linear-gradient(150deg, #122a21 0%, $color-primary 100%);
+}
+
+.confirm-brand {
+  color: $color-text-inverse;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.confirm-card {
+  width: 100%;
+  max-width: 440px;
+  padding: $spacing-xl;
+  border-radius: $radius-md;
+  background: $color-surface;
+  box-shadow: $shadow-md;
+  text-align: center;
+
+  h1 {
+    margin: 0 0 $spacing-sm;
+    font-size: 1.5rem;
+  }
+
+  .form-field {
+    text-align: left;
+
+    input {
+      letter-spacing: 0.14em;
+      text-align: center;
+      font-weight: 600;
+    }
+  }
+}
+
+.confirm-instructions {
+  margin: 0 0 $spacing-lg;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: $color-text-muted;
+
+  strong {
+    color: $color-text;
+    word-break: break-word;
+  }
+}
+
+.resend-inline-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $color-primary;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:disabled {
+    color: $color-text-muted;
+    cursor: not-allowed;
+  }
+}
+
+.btn-pill {
+  border-radius: 999px;
+}
+
+.confirm-terms {
+  margin-top: $spacing-md;
+}
+
+.back-link-btn {
+  margin-top: $spacing-md;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-lg;
+  padding: 0.75rem $spacing-lg;
+  border-top: 1px solid $color-border;
+  color: $color-text-muted;
+  font-size: 0.78rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: $spacing-md;
+}
+
+@include respond-below(520px) {
+  .confirm-stage {
+    padding: $spacing-md;
+  }
+
+  .confirm-card {
+    padding: $spacing-lg;
+  }
+}

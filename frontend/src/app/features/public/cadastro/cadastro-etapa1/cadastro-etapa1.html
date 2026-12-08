@@ -1,0 +1,68 @@
+<app-auth-split-layout labelledBy="cadastro-etapa1-heading">
+  <header class="auth-card-header">
+    <span class="auth-step-indicator">Etapa 1 de 2</span>
+    <h1 id="cadastro-etapa1-heading">Criar uma conta</h1>
+    <p class="auth-subtitle">
+      Já tem uma conta?
+      <a class="inline-link" routerLink="/login">Fazer login</a>
+    </p>
+  </header>
+
+  <form class="auth-form" [formGroup]="etapa1Form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-field">
+      <label for="cadastro-email">E-mail</label>
+      <input
+        id="cadastro-email"
+        type="email"
+        formControlName="email"
+        placeholder="Digite seu e-mail"
+        autocomplete="email"
+        [attr.aria-invalid]="campoInvalido('email')"
+        [attr.aria-describedby]="obterErroEmail() ? 'cadastro-email-erro' : 'cadastro-email-hint'"
+      />
+      @if (obterErroEmail(); as erroEmail) {
+        <p id="cadastro-email-erro" class="field-error" role="alert">{{ erroEmail }}</p>
+      } @else {
+        <p id="cadastro-email-hint" class="field-hint">Insira um endereço de e-mail.</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="cadastro-senha">Senha</label>
+      <div class="password-input-wrapper" [class.has-error]="campoInvalido('senha')">
+        <input
+          id="cadastro-senha"
+          [type]="mostrarSenha() ? 'text' : 'password'"
+          formControlName="senha"
+          placeholder="Crie uma senha"
+          autocomplete="new-password"
+          [attr.aria-invalid]="campoInvalido('senha')"
+          [attr.aria-describedby]="obterErroSenha() ? 'cadastro-senha-erro' : 'cadastro-senha-hint'"
+        />
+        <button
+          type="button"
+          class="toggle-password-btn"
+          (click)="alternarVisibilidadeSenha()"
+          [attr.aria-pressed]="mostrarSenha()"
+        >
+          {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </div>
+      @if (obterErroSenha(); as erroSenha) {
+        <p id="cadastro-senha-erro" class="field-error" role="alert">{{ erroSenha }}</p>
+      } @else {
+        <p id="cadastro-senha-hint" class="field-hint">Insira uma senha.</p>
+      }
+    </div>
+
+    @if (erroSubmissao(); as mensagemErro) {
+      <div class="auth-error-banner" role="alert" aria-live="polite">
+        {{ mensagemErro }}
+      </div>
+    }
+
+    <button type="submit" class="btn-submit" [disabled]="carregando()">
+      {{ carregando() ? 'Enviando...' : 'Continuar' }}
+    </button>
+  </form>
+</app-auth-split-layout>

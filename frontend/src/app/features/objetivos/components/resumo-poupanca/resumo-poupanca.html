@@ -1,0 +1,48 @@
+<section class="resumo-poupanca" aria-label="Indicadores de poupança">
+  <article
+    class="kpi-card"
+    [class.kpi-card--negativo]="resumo().totalPoupadoNegativo"
+  >
+    <span class="kpi-label">Total poupado</span>
+    <strong
+      class="kpi-valor"
+      [class.kpi-valor--negativo]="resumo().totalPoupadoNegativo"
+    >
+      {{ formatarMoeda(resumo().totalPoupado) }}
+    </strong>
+    @if (resumo().totalPoupadoNegativo) {
+      <span class="kpi-alerta-negativo">
+        Saldo acumulado negativo — não há poupado livre disponível para distribuição.
+      </span>
+    } @else {
+      <span class="kpi-detalhe">Soma do valor poupado em todos os meses</span>
+    }
+  </article>
+
+  <article class="kpi-card">
+    <span class="kpi-label">Total distribuído nos objetivos</span>
+    <strong class="kpi-valor">{{ formatarMoeda(resumo().totalDistribuido) }}</strong>
+    <span class="kpi-detalhe">Soma dos valores guardados em todos os seus objetivos</span>
+  </article>
+
+  <article
+    class="kpi-card"
+    [class.kpi-card--destaque]="resumo().possuiPoupadoLivre"
+    [class.kpi-card--sem-saldo]="!resumo().possuiPoupadoLivre"
+  >
+    <span class="kpi-label">Poupado livre</span>
+    <strong
+      class="kpi-valor"
+      [class.kpi-valor--destaque]="resumo().possuiPoupadoLivre"
+    >
+      {{ formatarMoeda(resumo().poupadoLivre) }}
+    </strong>
+    @if (resumo().possuiPoupadoLivre) {
+      <span class="kpi-detalhe">Disponível para distribuir entre seus objetivos</span>
+    } @else {
+      <span class="kpi-detalhe kpi-detalhe--aviso">
+        Não há poupado livre disponível para adicionar aos objetivos no momento.
+      </span>
+    }
+  </article>
+</section>

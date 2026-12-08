@@ -1,0 +1,347 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.dashboard-page,
+.kpi-card,
+.breakdown-list,
+.breakdown-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page {
+  gap: $spacing-lg;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.dashboard-header,
+.mock-toolbar,
+.panel-header,
+.breakdown-top,
+.informative-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.dashboard-header {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+h1 {
+  margin: $spacing-xs 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.dashboard-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $color-primary;
+}
+
+.dashboard-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: $color-text-muted;
+}
+
+.dashboard-quick-actions,
+.mock-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.mock-buttons {
+  gap: $spacing-xs;
+}
+
+.btn-primary,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem $spacing-md;
+  border-radius: $radius-sm;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.btn-primary {
+  border: 0;
+  background: $color-primary;
+  color: $color-text-inverse;
+
+  &:hover {
+    background: $color-primary-hover;
+  }
+}
+
+.btn-outline {
+  border: 1px solid $color-border;
+  background: $color-surface;
+
+  &:hover {
+    border-color: $color-primary;
+    background: $color-surface-muted;
+  }
+}
+
+.mock-toolbar {
+  flex-wrap: wrap;
+  padding: 0.75rem $spacing-md;
+  border: 1px dashed $color-border;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+}
+
+.mock-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.mock-chip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-surface;
+  color: $color-text;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    border-color: $color-primary;
+    background: $color-primary-soft;
+    color: $color-primary;
+  }
+}
+
+.closure-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.8rem $spacing-md;
+  border: 1px solid rgba($color-primary, 0.3);
+  border-radius: $radius-md;
+  background: $color-primary-soft;
+  color: $color-primary-hover;
+  font-size: 0.88rem;
+}
+
+.state-card,
+.kpi-card,
+.panel-card {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+}
+
+.state-card {
+  padding: $spacing-xl;
+  text-align: center;
+  color: $color-text-muted;
+}
+
+.state-error {
+  border-color: $color-danger;
+  background: $color-danger-soft;
+  color: $color-danger;
+}
+
+.kpi-grid,
+.details-grid {
+  display: grid;
+  gap: $spacing-md;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @include respond-below(1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-below(560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card,
+.panel-card {
+  padding: $spacing-lg;
+  box-shadow: $shadow-sm;
+}
+
+.kpi-card {
+  gap: 0.35rem;
+}
+
+.kpi-card-negative {
+  border-color: rgba($color-danger, 0.45);
+  background: $color-danger-soft;
+}
+
+.kpi-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.value-negative {
+  color: $color-danger;
+}
+
+.kpi-hint {
+  font-size: 0.8rem;
+  color: $color-text-muted;
+}
+
+.kpi-badge-negative {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-danger;
+}
+
+.details-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include respond-below(860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-header {
+  margin-bottom: $spacing-md;
+}
+
+.panel-subtitle {
+  margin: $spacing-xs 0 0;
+  font-size: 0.84rem;
+  color: $color-text-muted;
+}
+
+.panel-tag {
+  padding: $spacing-xs 0.6rem;
+  border-radius: 999px;
+  background: $color-surface-muted;
+  color: $color-text-muted;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.inline-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $color-primary;
+  text-decoration: underline;
+}
+
+.breakdown-list {
+  gap: $spacing-md;
+}
+
+.breakdown-item {
+  gap: 0.4rem;
+}
+
+.breakdown-top {
+  font-size: 0.88rem;
+}
+
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: $color-surface-muted;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s;
+}
+
+.progress-essential {
+  background: $color-primary;
+}
+
+.progress-non-essential {
+  background: $color-warning;
+}
+
+.progress-danger {
+  background: $color-danger;
+}
+
+.informative-row {
+  padding-top: $spacing-sm;
+  border-top: 1px solid $color-border;
+  font-size: 0.88rem;
+  color: $color-text-muted;
+
+  strong {
+    color: $color-text;
+  }
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+th,
+td {
+  padding: 0.75rem 0.65rem;
+  border-bottom: 1px solid $color-border;
+  white-space: nowrap;
+}
+
+th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-text-muted;
+  background: $color-surface-muted;
+}
+
+.poupado-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.pill-positive {
+  background: $color-primary-soft;
+  color: $color-success;
+}
+
+.pill-negative {
+  background: $color-danger-soft;
+  color: $color-danger;
+}

@@ -1,0 +1,61 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-remocao-objetivo-titulo"
+>
+  <div class="modal-card">
+    <h2 id="modal-remocao-objetivo-titulo">Remover objetivo</h2>
+
+    <p class="modal-texto">
+      Tem certeza de que deseja remover este objetivo financeiro?
+    </p>
+
+    <div class="resumo-item">
+      <div><strong>Objetivo:</strong> {{ objetivo().nomeCategoria }}</div>
+      <div><strong>Motivo:</strong> {{ objetivo().objetivo.motivo }}</div>
+      <div>
+        <strong>Valor objetivado:</strong>
+        {{ formatarMoeda(objetivo().objetivo.valorObjetivo) }}
+      </div>
+      <div>
+        <strong>Valor guardado:</strong>
+        {{ formatarMoeda(objetivo().objetivo.valorGuardado) }}
+      </div>
+    </div>
+
+    @if (objetivo().objetivo.valorGuardado > 0) {
+      <div class="aviso-retorno" role="status">
+        O valor guardado de
+        <strong>{{ formatarMoeda(objetivo().objetivo.valorGuardado) }}</strong>
+        retornará integralmente para o seu <strong>poupado livre</strong> após a remoção.
+      </div>
+    }
+
+    @if (objetivo().objetivo.objetivoFinal) {
+      <p class="aviso-final">
+        Este é o seu objetivo final atual. Após removê-lo, você poderá escolher outro objetivo como
+        objetivo final.
+      </p>
+    }
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="removendo()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="removendo()"
+        (click)="confirmar.emit()"
+      >
+        {{ removendo() ? 'Removendo...' : 'Confirmar remoção' }}
+      </button>
+    </div>
+  </div>
+</div>

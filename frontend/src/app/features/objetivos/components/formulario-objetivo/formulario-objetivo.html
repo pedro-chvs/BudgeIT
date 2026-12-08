@@ -1,0 +1,103 @@
+<section class="panel-card" aria-labelledby="adicionar-objetivo-titulo">
+  <header class="card-header">
+    <h2 id="adicionar-objetivo-titulo">Adicionar objetivo</h2>
+    @if (!possuiObjetivosExistentes()) {
+      <span class="hint-primeiro">
+        Seu primeiro objetivo será definido automaticamente como objetivo final.
+      </span>
+    }
+  </header>
+
+  <form class="form-objetivo" [formGroup]="formulario" (ngSubmit)="aoSubmeter()" novalidate>
+    <div class="campos-grid">
+      <div class="campo">
+        <label for="objetivo-categoria">Objetivo</label>
+        <select
+          id="objetivo-categoria"
+          formControlName="categoriaObjetivo"
+          [attr.aria-invalid]="campoInvalido('categoriaObjetivo')"
+          [attr.aria-describedby]="campoInvalido('categoriaObjetivo') ? 'erro-objetivo-categoria' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (categoria of categoriasObjetivo; track categoria.valor) {
+            <option [value]="categoria.valor">{{ categoria.label }}</option>
+          }
+        </select>
+        @if (campoInvalido('categoriaObjetivo')) {
+          <p id="erro-objetivo-categoria" class="erro-campo" role="alert">
+            Selecione uma categoria de objetivo.
+          </p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="objetivo-valor">Valor objetivado</label>
+        <input
+          id="objetivo-valor"
+          type="text"
+          inputmode="numeric"
+          placeholder="R$ 0,00"
+          formControlName="valorObjetivoTexto"
+          (input)="onValorObjetivoInput($event)"
+          [attr.aria-invalid]="campoInvalido('valorObjetivoTexto')"
+          [attr.aria-describedby]="obterErroValor() ? 'erro-objetivo-valor' : null"
+        />
+        @if (obterErroValor(); as erroValor) {
+          <p id="erro-objetivo-valor" class="erro-campo" role="alert">
+            {{ erroValor }}
+          </p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="objetivo-prazo">Prazo para alcançar</label>
+        <select
+          id="objetivo-prazo"
+          formControlName="prazo"
+          [attr.aria-invalid]="campoInvalido('prazo')"
+          [attr.aria-describedby]="campoInvalido('prazo') ? 'erro-objetivo-prazo' : null"
+        >
+          <option value="">Selecionar...</option>
+          @for (opcaoPrazo of prazosObjetivo; track opcaoPrazo.codigo) {
+            <option [value]="opcaoPrazo.codigo">{{ opcaoPrazo.label }}</option>
+          }
+        </select>
+        @if (campoInvalido('prazo')) {
+          <p id="erro-objetivo-prazo" class="erro-campo" role="alert">
+            Selecione o prazo para alcançar.
+          </p>
+        }
+      </div>
+
+      <div class="campo campo--motivo">
+        <label for="objetivo-motivo">Motivo</label>
+        <input
+          id="objetivo-motivo"
+          type="text"
+          placeholder="Por que este objetivo é importante para você?"
+          formControlName="motivo"
+          [attr.aria-invalid]="campoInvalido('motivo')"
+          [attr.aria-describedby]="obterErroMotivo() ? 'erro-objetivo-motivo' : null"
+        />
+        @if (obterErroMotivo(); as erroMotivo) {
+          <p id="erro-objetivo-motivo" class="erro-campo" role="alert">
+            {{ erroMotivo }}
+          </p>
+        }
+      </div>
+
+      <div class="campo-acao">
+        <button type="submit" class="btn-submit" [disabled]="salvando()">
+          {{ salvando() ? 'Adicionando...' : 'Adicionar objetivo' }}
+        </button>
+      </div>
+    </div>
+
+    @if (possuiObjetivosExistentes()) {
+      <label class="checkbox-final">
+        <input type="checkbox" formControlName="definirComoObjetivoFinal" />
+        <span>Definir como objetivo final (substitui o objetivo final atual)</span>
+      </label>
+    }
+  </form>
+</section>

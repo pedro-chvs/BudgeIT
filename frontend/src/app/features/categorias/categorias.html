@@ -1,0 +1,75 @@
+<div class="categorias-page">
+  <header class="page-header">
+    <div>
+      <h1>Categorias</h1>
+      <p class="subtitulo">Defina tetos e veja onde seu dinheiro foi gasto</p>
+    </div>
+  </header>
+
+  @if (erroCarregamento(); as erro) {
+    <div class="banner banner--erro" role="alert">
+      <span>{{ erro }}</span>
+      <button type="button" class="btn-recarregar" (click)="carregarDados()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (carregando()) {
+    <div class="estado-carregando" role="status">Carregando categorias...</div>
+  } @else {
+    @if (mensagemFeedback(); as feedback) {
+      <div class="banner banner--sucesso" role="status">{{ feedback }}</div>
+    }
+
+    @if (erroOperacao(); as erroOp) {
+      <div class="banner banner--erro" role="alert">{{ erroOp }}</div>
+    }
+
+    <section class="filtros-bar" aria-label="Filtros de categorias">
+      <div class="filtro-campo filtro-campo--busca">
+        <label for="busca-categorias">Buscar gastos por categoria</label>
+        <input
+          id="busca-categorias"
+          type="search"
+          placeholder="Digite uma categoria ou o nome de um gasto"
+          [value]="termoBusca()"
+          (input)="aoAlterarBusca($event)"
+        />
+      </div>
+
+      <div class="filtro-campo filtro-campo--mes">
+        <label for="mes-categorias">Mês</label>
+        <select
+          id="mes-categorias"
+          [value]="mesSelecionado()"
+          (change)="aoAlterarMes($event)"
+        >
+          @for (mes of opcoesMeses(); track mes.valor) {
+            <option [value]="mes.valor">{{ mes.rotulo }}</option>
+          }
+        </select>
+      </div>
+    </section>
+
+    <div class="categorias-grid">
+      <app-lista-categorias
+        [resumos]="resumosFiltrados()"
+        [idCategoriaSelecionada]="idCategoriaEfetiva()"
+        (selecionarCategoria)="selecionarCategoria($event)"
+      />
+
+      <app-detalhe-categoria
+        [resumo]="resumoSelecionado()"
+        [despesas]="despesasDaCategoriaSelecionada()"
+        [salvandoTeto]="salvandoTeto()"
+        (salvarTeto)="aoSalvarTeto($event)"
+      />
+    </div>
+
+    <app-formulario-nova-categoria
+      [categoriasExistentes]="categorias()"
+      [criando]="criandoCategoria()"
+      [versaoReset]="versaoResetFormulario()"
+      (criarCategoria)="aoCriarCategoria($event)"
+    />
+  }
+</div>
