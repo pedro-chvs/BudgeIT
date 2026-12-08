@@ -2,6 +2,7 @@ package com.budgeit.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -59,7 +60,7 @@ public class Despesa {
     }
 
     public Despesa(UUID idDespesa, BigDecimal valorDaDespesa, LocalDateTime dataDaDespesa, boolean essencial,
-            String observacao, List<String> tags, Usuario usuario, Categoria categoria, Dependente dependente) {
+                   String observacao, List<String> tags, Usuario usuario, Categoria categoria, Dependente dependente) {
         this.idDespesa = idDespesa;
         this.valorDaDespesa = valorDaDespesa;
         this.dataDaDespesa = dataDaDespesa;
@@ -69,6 +70,23 @@ public class Despesa {
         this.usuario = usuario;
         this.categoria = categoria;
         this.dependente = dependente;
+    }
+
+    public boolean pertenceAoMes(YearMonth mes) {
+        if (mes == null || dataDaDespesa == null) {
+            return false;
+        }
+        return YearMonth.from(dataDaDespesa).equals(mes);
+    }
+
+    public void substituirTags(List<String> novasTags) {
+        if (this.tags == null) {
+            this.tags = new ArrayList<>();
+        }
+        this.tags.clear();
+        if (novasTags != null) {
+            this.tags.addAll(novasTags);
+        }
     }
 
     public UUID getIdDespesa() {
