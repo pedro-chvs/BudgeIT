@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,8 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.budgeit.entity.Categoria;
 import com.budgeit.service.CategoriaService;
 
-@RestController 
-@RequestMapping(value = "/categorias")
+@RestController
+@CrossOrigin
+@RequestMapping("/api/categorias")
 public class CategoriaController {
 
     private final CategoriaService service;
