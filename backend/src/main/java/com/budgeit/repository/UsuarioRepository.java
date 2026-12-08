@@ -10,4 +10,10 @@ import com.budgeit.entity.Usuario;
 public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     Optional<Usuario> findByEmailDoUsuarioIgnoreCase(String emailDoUsuario);
+
+    
+    Optional<Usuario> findByEmailDoUsuario(String emailDoUsuario);
+
+    boolean existsByEmailDoUsuario(String emailDoUsuario);
+
 }

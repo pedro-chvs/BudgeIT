@@ -22,13 +22,13 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID usuarioId;
 
-    @Column(nullable = false)
+    @Column(length = 100)
     private String primeiroNomeDoUsuario;
 
-    @Column(nullable = false)
+    @Column(length = 100)
     private String sobrenomeDoUsuario;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 150)
     private String emailDoUsuario;
 
     @Column(nullable = false)

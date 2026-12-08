@@ -30,16 +30,16 @@ public class PerfilFinanceiro {
     @Column(nullable = false)
     private TipoRenda tipoRenda;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal rendaMensal;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal gastosFixosMensais;
 
-    @Column(name = "meta_economia_mensal", nullable = false, precision = 19, scale = 2)
+    @Column(name = "meta_economia_mensal", nullable = false, precision = 12, scale = 2)
     private BigDecimal metaEconomiaMensal;
 
-    @Column(name = "teto_gastos_global", nullable = false, precision = 19, scale = 2)
+    @Column(name = "teto_gastos_global", nullable = false, precision = 12, scale = 2)
     private BigDecimal tetoGastosGlobal;
 
     @Embedded

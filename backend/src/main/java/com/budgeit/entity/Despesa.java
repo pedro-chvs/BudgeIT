@@ -2,25 +2,31 @@ package com.budgeit.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity 
-@Table (name = "tb_despesa")
+@Entity
+@Table(name = "tb_despesa")
 public class Despesa {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID idDespesa;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valorDaDespesa;
 
     @Column(nullable = false)
@@ -29,22 +35,29 @@ public class Despesa {
     @Column(nullable = false)
     private boolean essencial;
 
+    @Column(length = 500)
     private String observacao;
 
-    //precisa revisar isso aqui pro construtor e nao se cria setter pra lista
-    private List<String> tags;
+    @ElementCollection
+    @CollectionTable(name = "tb_despesa_tags", joinColumns = @JoinColumn(name = "despesa_id"))
+    @Column(name = "tag", nullable = false, length = 50)
+    private List<String> tags = new ArrayList<>();
 
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dependente_id")
     private Dependente dependente;
 
-    public Despesa(){
-        
+    public Despesa() {
     }
+
     public Despesa(UUID idDespesa, BigDecimal valorDaDespesa, LocalDateTime dataDaDespesa, boolean essencial,
             String observacao, List<String> tags, Usuario usuario, Categoria categoria, Dependente dependente) {
         this.idDespesa = idDespesa;
@@ -52,7 +65,7 @@ public class Despesa {
         this.dataDaDespesa = dataDaDespesa;
         this.essencial = essencial;
         this.observacao = observacao;
-        this.tags = tags;
+        this.tags = tags != null ? new ArrayList<>(tags) : new ArrayList<>();
         this.usuario = usuario;
         this.categoria = categoria;
         this.dependente = dependente;
@@ -150,6 +163,4 @@ public class Despesa {
             return false;
         return true;
     }
-
-    
 }

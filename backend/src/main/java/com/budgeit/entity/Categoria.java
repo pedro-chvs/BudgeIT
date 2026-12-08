@@ -5,33 +5,43 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
-@Entity 
-@Table(name = "tb_categoria")
+@Entity
+@Table(
+    name = "tb_categoria",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_categoria_usuario_nome",
+        columnNames = {"usuario_id", "nome_categoria"}
+    )
+)
 public class Categoria {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID idCategoria;
 
-    @Column(nullable = false)
+    @Column(name = "nome_categoria", nullable = false, length = 100)
     private String nomeCategoria;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal limiteMensal;
 
     @Column(nullable = false)
     private boolean personalizada;
 
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    public Categoria(){
-        
+    public Categoria() {
     }
 
     public Categoria(UUID idCategoria, String nomeCategoria, BigDecimal limiteMensal, boolean personalizada,
@@ -83,6 +93,28 @@ public class Categoria {
         this.usuario = usuario;
     }
 
-    
-    
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((idCategoria == null) ? 0 : idCategoria.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Categoria other = (Categoria) obj;
+        if (idCategoria == null) {
+            if (other.idCategoria != null)
+                return false;
+        } else if (!idCategoria.equals(other.idCategoria))
+            return false;
+        return true;
+    }
 }

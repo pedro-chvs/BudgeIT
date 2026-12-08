@@ -11,5 +11,11 @@ public interface PerfilFinanceiroRepository extends JpaRepository<PerfilFinancei
 
     Optional<PerfilFinanceiro> findByUsuario_UsuarioId(UUID usuarioId);
 
+    boolean existsByUsuarioUsuarioId(UUID usuarioId);
+
+    void deleteByUsuarioUsuarioId(UUID usuarioId);
+
     Optional<PerfilFinanceiro> findByUsuario_EmailDoUsuarioIgnoreCase(String emailDoUsuario);
 }
+
+
