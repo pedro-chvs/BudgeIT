@@ -33,23 +33,19 @@ public class Dependente {
     private String nomeDependente;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false)
     private TipoDependente tipoDependente;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 30)
     private GrauParentesco grauParentesco;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 30)
     private TipoAnimal tipoAnimal;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 30)
     private Genero genero;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 30)
     private GeneroPet generoPet;
 
     @Column(nullable = false, precision = 12, scale = 2)
@@ -62,9 +58,16 @@ public class Dependente {
     public Dependente() {
     }
 
-    public Dependente(UUID idDependente, String nomeDependente, TipoDependente tipoDependente,
-            GrauParentesco grauParentesco, TipoAnimal tipoAnimal, Genero genero, GeneroPet generoPet,
-            BigDecimal gastosFixosMensais, Usuario usuario) {
+    public Dependente(
+            UUID idDependente,
+            String nomeDependente,
+            TipoDependente tipoDependente,
+            GrauParentesco grauParentesco,
+            TipoAnimal tipoAnimal,
+            Genero genero,
+            GeneroPet generoPet,
+            BigDecimal gastosFixosMensais,
+            Usuario usuario) {
         this.idDependente = idDependente;
         this.nomeDependente = nomeDependente;
         this.tipoDependente = tipoDependente;
@@ -158,18 +161,16 @@ public class Dependente {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Dependente other = (Dependente) obj;
         if (idDependente == null) {
-            if (other.idDependente != null)
-                return false;
-        } else if (!idDependente.equals(other.idDependente))
-            return false;
-        return true;
+            return other.idDependente == null;
+        }
+        return idDependente.equals(other.idDependente);
     }
 }

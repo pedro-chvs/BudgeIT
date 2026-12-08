@@ -39,7 +39,6 @@ public class Usuario {
     @Column(nullable = false)
     private String senhaDoUsuario;
 
-    @Column(nullable = false)
     private boolean emailVerificado;
 
     @Column
@@ -63,14 +62,22 @@ public class Usuario {
     @Column(length = 100)
     private String cidade;
 
+    @Column(nullable = false)
+    private boolean onboardingConcluido;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
     public Usuario() {
     }
 
-    public Usuario(UUID usuarioId, String primeiroNomeDoUsuario, String sobrenomeDoUsuario, String emailDoUsuario,
-            String senhaDoUsuario, boolean emailVerificado) {
+    public Usuario(
+            UUID usuarioId,
+            String primeiroNomeDoUsuario,
+            String sobrenomeDoUsuario,
+            String emailDoUsuario,
+            String senhaDoUsuario,
+            boolean emailVerificado) {
         this.usuarioId = usuarioId;
         this.primeiroNomeDoUsuario = primeiroNomeDoUsuario;
         this.sobrenomeDoUsuario = sobrenomeDoUsuario;
@@ -188,6 +195,14 @@ public class Usuario {
 
     public void setCidade(String cidade) {
         this.cidade = cidade;
+    }
+
+    public boolean isOnboardingConcluido() {
+        return onboardingConcluido;
+    }
+
+    public void setOnboardingConcluido(boolean onboardingConcluido) {
+        this.onboardingConcluido = onboardingConcluido;
     }
 
     public LocalDateTime getDataCriacao() {

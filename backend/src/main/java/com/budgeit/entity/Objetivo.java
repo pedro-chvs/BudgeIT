@@ -27,7 +27,7 @@ public class Objetivo {
     private UUID idObjetivo;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 40)
+    @Column(nullable = false)
     private CategoriaObjetivo categoriaObjetivo;
 
     @Column(nullable = false, precision = 12, scale = 2)
@@ -52,8 +52,15 @@ public class Objetivo {
     public Objetivo() {
     }
 
-    public Objetivo(UUID idObjetivo, CategoriaObjetivo categoriaObjetivo, BigDecimal valorObjetivo,
-            BigDecimal valorGuardado, LocalDate dataLimite, String motivo, boolean objetivoFinal, Usuario usuario) {
+    public Objetivo(
+            UUID idObjetivo,
+            CategoriaObjetivo categoriaObjetivo,
+            BigDecimal valorObjetivo,
+            BigDecimal valorGuardado,
+            LocalDate dataLimite,
+            String motivo,
+            boolean objetivoFinal,
+            Usuario usuario) {
         this.idObjetivo = idObjetivo;
         this.categoriaObjetivo = categoriaObjetivo;
         this.valorObjetivo = valorObjetivo;
@@ -138,18 +145,16 @@ public class Objetivo {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Objetivo other = (Objetivo) obj;
         if (idObjetivo == null) {
-            if (other.idObjetivo != null)
-                return false;
-        } else if (!idObjetivo.equals(other.idObjetivo))
-            return false;
-        return true;
+            return other.idObjetivo == null;
+        }
+        return idObjetivo.equals(other.idObjetivo);
     }
 }
