@@ -23,6 +23,7 @@ import com.budgeit.repository.DespesaRepository;
 import com.budgeit.repository.ObjetivoRepository;
 import com.budgeit.repository.PerfilFinanceiroRepository;
 import com.budgeit.repository.RendaRepository;
+import com.budgeit.repository.ResumoMensalRepository;
 import com.budgeit.repository.TokenEmailRepository;
 import com.budgeit.repository.UsuarioRepository;
 
@@ -44,6 +45,7 @@ public class UsuarioService {
     private final DependenteRepository dependenteRepository;
     private final CategoriaRepository categoriaRepository;
     private final PerfilFinanceiroRepository perfilFinanceiroRepository;
+    private final ResumoMensalRepository resumoMensalRepository;
     private final TokenEmailRepository tokenEmailRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -55,6 +57,7 @@ public class UsuarioService {
             DependenteRepository dependenteRepository,
             CategoriaRepository categoriaRepository,
             PerfilFinanceiroRepository perfilFinanceiroRepository,
+            ResumoMensalRepository resumoMensalRepository,
             TokenEmailRepository tokenEmailRepository,
             PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
@@ -64,6 +67,7 @@ public class UsuarioService {
         this.dependenteRepository = dependenteRepository;
         this.categoriaRepository = categoriaRepository;
         this.perfilFinanceiroRepository = perfilFinanceiroRepository;
+        this.resumoMensalRepository = resumoMensalRepository;
         this.tokenEmailRepository = tokenEmailRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -134,6 +138,7 @@ public class UsuarioService {
         categoriaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         perfilFinanceiroRepository.deleteByUsuarioUsuarioId(usuarioId);
         tokenEmailRepository.deleteAllByUsuarioUsuarioId(usuarioId);
+        resumoMensalRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         usuarioRepository.delete(usuario);
 
         SecurityContextHolder.clearContext();
