@@ -8,44 +8,58 @@ import com.budgeit.enums.CategoriaObjetivo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "tb_objetivo")
 public class Objetivo {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID idObjetivo;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CategoriaObjetivo categoriaObjetivo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal valorObjetivo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal valorGuardado;
 
     @Column(nullable = false)
     private LocalDate dataLimite;
 
+    @Column(length = 500)
     private String motivo;
 
     @Column(nullable = false)
     private boolean objetivoFinal;
 
-    @Column(nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    public Objetivo(){
-        
+    public Objetivo() {
     }
-    public Objetivo(UUID idObjetivo, CategoriaObjetivo categoriaObjetivo, BigDecimal valorObjetivo,
-            BigDecimal valorGuardado, LocalDate dataLimite, String motivo, boolean objetivoFinal, Usuario usuario) {
+
+    public Objetivo(
+            UUID idObjetivo,
+            CategoriaObjetivo categoriaObjetivo,
+            BigDecimal valorObjetivo,
+            BigDecimal valorGuardado,
+            LocalDate dataLimite,
+            String motivo,
+            boolean objetivoFinal,
+            Usuario usuario) {
         this.idObjetivo = idObjetivo;
         this.categoriaObjetivo = categoriaObjetivo;
         this.valorObjetivo = valorObjetivo;
@@ -130,20 +144,16 @@ public class Objetivo {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Objetivo other = (Objetivo) obj;
         if (idObjetivo == null) {
-            if (other.idObjetivo != null)
-                return false;
-        } else if (!idObjetivo.equals(other.idObjetivo))
-            return false;
-        return true;
+            return other.idObjetivo == null;
+        }
+        return idObjetivo.equals(other.idObjetivo);
     }
-
-    
 }

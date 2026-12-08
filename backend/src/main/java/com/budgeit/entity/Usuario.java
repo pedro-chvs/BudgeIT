@@ -2,18 +2,23 @@ package com.budgeit.entity;
 
 import java.util.UUID;
 
+import com.budgeit.enums.EstadoCivil;
+import com.budgeit.enums.Uf;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "tb_usuario")
 public class Usuario {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID usuarioId;
 
@@ -23,20 +28,39 @@ public class Usuario {
     @Column(nullable = false)
     private String sobrenomeDoUsuario;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String emailDoUsuario;
 
     @Column(nullable = false)
     private String senhaDoUsuario;
-    
+
     private boolean emailVerificado;
 
-    public Usuario(){
+    @Enumerated(EnumType.STRING)
+    private EstadoCivil estadoCivil;
 
+    @Column(length = 20)
+    private String celular;
+
+    @Enumerated(EnumType.STRING)
+    private Uf uf;
+
+    @Column(length = 100)
+    private String cidade;
+
+    @Column(nullable = false)
+    private boolean onboardingConcluido;
+
+    public Usuario() {
     }
 
-    public Usuario(UUID usuarioId, String primeiroNomeDoUsuario, String sobrenomeDoUsuario, String emailDoUsuario,
-            String senhaDoUsuario, boolean emailVerificado) {
+    public Usuario(
+            UUID usuarioId,
+            String primeiroNomeDoUsuario,
+            String sobrenomeDoUsuario,
+            String emailDoUsuario,
+            String senhaDoUsuario,
+            boolean emailVerificado) {
         this.usuarioId = usuarioId;
         this.primeiroNomeDoUsuario = primeiroNomeDoUsuario;
         this.sobrenomeDoUsuario = sobrenomeDoUsuario;
@@ -93,6 +117,46 @@ public class Usuario {
         this.emailVerificado = emailVerificado;
     }
 
+    public EstadoCivil getEstadoCivil() {
+        return estadoCivil;
+    }
+
+    public void setEstadoCivil(EstadoCivil estadoCivil) {
+        this.estadoCivil = estadoCivil;
+    }
+
+    public String getCelular() {
+        return celular;
+    }
+
+    public void setCelular(String celular) {
+        this.celular = celular;
+    }
+
+    public Uf getUf() {
+        return uf;
+    }
+
+    public void setUf(Uf uf) {
+        this.uf = uf;
+    }
+
+    public String getCidade() {
+        return cidade;
+    }
+
+    public void setCidade(String cidade) {
+        this.cidade = cidade;
+    }
+
+    public boolean isOnboardingConcluido() {
+        return onboardingConcluido;
+    }
+
+    public void setOnboardingConcluido(boolean onboardingConcluido) {
+        this.onboardingConcluido = onboardingConcluido;
+    }
+
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -103,22 +167,16 @@ public class Usuario {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Usuario other = (Usuario) obj;
         if (usuarioId == null) {
-            if (other.usuarioId != null)
-                return false;
-        } else if (!usuarioId.equals(other.usuarioId))
-            return false;
-        return true;
+            return other.usuarioId == null;
+        }
+        return usuarioId.equals(other.usuarioId);
     }
-
-    
-    
-}   
-
+}

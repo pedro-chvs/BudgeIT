@@ -11,9 +11,13 @@ import com.budgeit.enums.TipoDependente;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -27,27 +31,42 @@ public class Dependente {
     @Column(nullable = false)
     private String nomeDependente;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoDependente tipoDependente;
 
-
+    @Enumerated(EnumType.STRING)
     private GrauParentesco grauParentesco;
+
+    @Enumerated(EnumType.STRING)
     private TipoAnimal tipoAnimal;
+
+    @Enumerated(EnumType.STRING)
     private Genero genero;
+
+    @Enumerated(EnumType.STRING)
     private GeneroPet generoPet;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal gastosFixosMensais;
 
-    @Column(nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    public Dependente(){
-        
+    public Dependente() {
     }
-    public Dependente(UUID idDependente, String nomeDependente, TipoDependente tipoDependente,
-            GrauParentesco grauParentesco, TipoAnimal tipoAnimal, Genero genero, GeneroPet generoPet,
-            BigDecimal gastosFixosMensais, Usuario usuario) {
+
+    public Dependente(
+            UUID idDependente,
+            String nomeDependente,
+            TipoDependente tipoDependente,
+            GrauParentesco grauParentesco,
+            TipoAnimal tipoAnimal,
+            Genero genero,
+            GeneroPet generoPet,
+            BigDecimal gastosFixosMensais,
+            Usuario usuario) {
         this.idDependente = idDependente;
         this.nomeDependente = nomeDependente;
         this.tipoDependente = tipoDependente;
@@ -141,20 +160,16 @@ public class Dependente {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Dependente other = (Dependente) obj;
         if (idDependente == null) {
-            if (other.idDependente != null)
-                return false;
-        } else if (!idDependente.equals(other.idDependente))
-            return false;
-        return true;
+            return other.idDependente == null;
+        }
+        return idDependente.equals(other.idDependente);
     }
-
-    
 }
