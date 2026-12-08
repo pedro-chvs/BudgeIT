@@ -1,6 +1,7 @@
 package com.budgeit.entity;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -39,7 +40,7 @@ public class Objetivo {
     @Column(nullable = false)
     private LocalDate dataLimite;
 
-    @Column(length = 255)
+    @Column(length = 500)
     private String motivo;
 
     @Column(nullable = false)
@@ -69,6 +70,24 @@ public class Objetivo {
         this.motivo = motivo;
         this.objetivoFinal = objetivoFinal;
         this.usuario = usuario;
+    }
+
+    public void adicionarValorGuardado(BigDecimal valor) {
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor do aporte deve ser maior que zero.");
+        }
+        BigDecimal atual = this.valorGuardado != null ? this.valorGuardado : BigDecimal.ZERO;
+        this.valorGuardado = atual.add(valor).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public double calcularProgresso() {
+        if (valorObjetivo == null || valorObjetivo.compareTo(BigDecimal.ZERO) <= 0 || valorGuardado == null) {
+            return 0.0;
+        }
+        BigDecimal percentual = valorGuardado
+                .multiply(new BigDecimal("100"))
+                .divide(valorObjetivo, 2, RoundingMode.HALF_UP);
+        return Math.min(100.0, percentual.doubleValue());
     }
 
     public UUID getIdObjetivo() {

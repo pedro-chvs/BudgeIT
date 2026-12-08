@@ -17,6 +17,7 @@ import com.budgeit.dto.usuario.AtualizarPerfilRequest;
 import com.budgeit.dto.usuario.UsuarioResponse;
 import com.budgeit.entity.Usuario;
 import com.budgeit.exception.RegraNegocioException;
+import com.budgeit.repository.AporteObjetivoRepository;
 import com.budgeit.repository.CategoriaRepository;
 import com.budgeit.repository.DependenteRepository;
 import com.budgeit.repository.DespesaRepository;
@@ -41,6 +42,7 @@ public class UsuarioService {
     private final DespesaRepository despesaRepository;
     private final RendaRepository rendaRepository;
     private final ObjetivoRepository objetivoRepository;
+    private final AporteObjetivoRepository aporteObjetivoRepository;
     private final DependenteRepository dependenteRepository;
     private final CategoriaRepository categoriaRepository;
     private final PerfilFinanceiroRepository perfilFinanceiroRepository;
@@ -52,6 +54,7 @@ public class UsuarioService {
             DespesaRepository despesaRepository,
             RendaRepository rendaRepository,
             ObjetivoRepository objetivoRepository,
+            AporteObjetivoRepository aporteObjetivoRepository,
             DependenteRepository dependenteRepository,
             CategoriaRepository categoriaRepository,
             PerfilFinanceiroRepository perfilFinanceiroRepository,
@@ -61,6 +64,7 @@ public class UsuarioService {
         this.despesaRepository = despesaRepository;
         this.rendaRepository = rendaRepository;
         this.objetivoRepository = objetivoRepository;
+        this.aporteObjetivoRepository = aporteObjetivoRepository;
         this.dependenteRepository = dependenteRepository;
         this.categoriaRepository = categoriaRepository;
         this.perfilFinanceiroRepository = perfilFinanceiroRepository;
@@ -129,6 +133,7 @@ public class UsuarioService {
         // Ordem respeita dependências de chave estrangeira antes de remover o usuário
         despesaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         rendaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
+        aporteObjetivoRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         objetivoRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         dependenteRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         categoriaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
