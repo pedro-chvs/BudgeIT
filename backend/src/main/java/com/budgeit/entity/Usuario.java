@@ -1,8 +1,12 @@
 package com.budgeit.entity;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 import com.budgeit.enums.EstadoCivil;
+import com.budgeit.enums.Genero;
 import com.budgeit.enums.Uf;
 
 import jakarta.persistence.Column;
@@ -12,6 +16,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -36,13 +41,22 @@ public class Usuario {
 
     private boolean emailVerificado;
 
+    @Column
+    private LocalDate dataNascimento;
+
     @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private Genero genero;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
     private EstadoCivil estadoCivil;
 
     @Column(length = 20)
     private String celular;
 
     @Enumerated(EnumType.STRING)
+    @Column(length = 2)
     private Uf uf;
 
     @Column(length = 100)
@@ -50,6 +64,9 @@ public class Usuario {
 
     @Column(nullable = false)
     private boolean onboardingConcluido;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime dataCriacao;
 
     public Usuario() {
     }
@@ -67,6 +84,21 @@ public class Usuario {
         this.emailDoUsuario = emailDoUsuario;
         this.senhaDoUsuario = senhaDoUsuario;
         this.emailVerificado = emailVerificado;
+    }
+
+    @PrePersist
+    void inicializarDataCriacao() {
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
+    }
+
+    public boolean isCadastroCompleto() {
+        return emailVerificado
+                && primeiroNomeDoUsuario != null && !primeiroNomeDoUsuario.isBlank()
+                && sobrenomeDoUsuario != null && !sobrenomeDoUsuario.isBlank()
+                && dataNascimento != null
+                && genero != null;
     }
 
     public UUID getUsuarioId() {
@@ -117,6 +149,22 @@ public class Usuario {
         this.emailVerificado = emailVerificado;
     }
 
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
+    }
+
+    public void setDataNascimento(LocalDate dataNascimento) {
+        this.dataNascimento = dataNascimento;
+    }
+
+    public Genero getGenero() {
+        return genero;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
     public EstadoCivil getEstadoCivil() {
         return estadoCivil;
     }
@@ -157,12 +205,17 @@ public class Usuario {
         this.onboardingConcluido = onboardingConcluido;
     }
 
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
+    }
+
+    public void setDataCriacao(LocalDateTime dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
+
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((usuarioId == null) ? 0 : usuarioId.hashCode());
-        return result;
+        return Objects.hashCode(usuarioId);
     }
 
     @Override
@@ -170,13 +223,9 @@ public class Usuario {
         if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass()) {
+        if (!(obj instanceof Usuario other)) {
             return false;
         }
-        Usuario other = (Usuario) obj;
-        if (usuarioId == null) {
-            return other.usuarioId == null;
-        }
-        return usuarioId.equals(other.usuarioId);
+        return Objects.equals(usuarioId, other.usuarioId);
     }
 }
