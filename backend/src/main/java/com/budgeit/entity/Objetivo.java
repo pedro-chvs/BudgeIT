@@ -4,65 +4,146 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.budgeit.enums.CategoriaObjetivo;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity 
+@Table(name = "tb_objetivo")
 public class Objetivo {
 
-    private UUID id;
-    private String nome;
+    @Id 
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID idObjetivo;
+
+    @Column(nullable = false)
+    private CategoriaObjetivo categoriaObjetivo;
+
+    @Column(nullable = false)
     private BigDecimal valorObjetivo;
-    private LocalDate prazo;
-    private String motivacao;
-    private BigDecimal valorAcumulado;
+
+    @Column(nullable = false)
+    private BigDecimal valorGuardado;
+
+    @Column(nullable = false)
+    private LocalDate dataLimite;
+
+    private String motivo;
+
+    @Column(nullable = false)
+    private boolean objetivoFinal;
+
+    @Column(nullable = false)
     private Usuario usuario;
 
-    public Objetivo(UUID id, String nome, BigDecimal valorObjetivo, LocalDate prazo, String motivacao,
-            BigDecimal valorAcumulado, Usuario usuario) {
-        this.id = id;
-        this.nome = nome;
+    public Objetivo(){
+        
+    }
+    public Objetivo(UUID idObjetivo, CategoriaObjetivo categoriaObjetivo, BigDecimal valorObjetivo,
+            BigDecimal valorGuardado, LocalDate dataLimite, String motivo, boolean objetivoFinal, Usuario usuario) {
+        this.idObjetivo = idObjetivo;
+        this.categoriaObjetivo = categoriaObjetivo;
         this.valorObjetivo = valorObjetivo;
-        this.prazo = prazo;
-        this.motivacao = motivacao;
-        this.valorAcumulado = valorAcumulado;
+        this.valorGuardado = valorGuardado;
+        this.dataLimite = dataLimite;
+        this.motivo = motivo;
+        this.objetivoFinal = objetivoFinal;
         this.usuario = usuario;
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getIdObjetivo() {
+        return idObjetivo;
     }
 
-   //id nao se altera
-
-    public String getNome() {
-        return nome;
+    public void setIdObjetivo(UUID idObjetivo) {
+        this.idObjetivo = idObjetivo;
     }
 
-   //metodo proprio privado
+    public CategoriaObjetivo getCategoriaObjetivo() {
+        return categoriaObjetivo;
+    }
+
+    public void setCategoriaObjetivo(CategoriaObjetivo categoriaObjetivo) {
+        this.categoriaObjetivo = categoriaObjetivo;
+    }
 
     public BigDecimal getValorObjetivo() {
         return valorObjetivo;
     }
 
-    //idem de nome
-    public LocalDate getPrazo() {
-        return prazo;
+    public void setValorObjetivo(BigDecimal valorObjetivo) {
+        this.valorObjetivo = valorObjetivo;
     }
 
-    //idem de nome
-
-    public String getMotivacao() {
-        return motivacao;
+    public BigDecimal getValorGuardado() {
+        return valorGuardado;
     }
 
-   //idem de nome
-
-    public BigDecimal getValorAcumulado() {
-        return valorAcumulado;
+    public void setValorGuardado(BigDecimal valorGuardado) {
+        this.valorGuardado = valorGuardado;
     }
 
-   //nao tem setter, mas tem outro metodo que soma ao valor ja acumulado
+    public LocalDate getDataLimite() {
+        return dataLimite;
+    }
 
-   public Usuario getUsuario(){
+    public void setDataLimite(LocalDate dataLimite) {
+        this.dataLimite = dataLimite;
+    }
+
+    public String getMotivo() {
+        return motivo;
+    }
+
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
+    }
+
+    public boolean isObjetivoFinal() {
+        return objetivoFinal;
+    }
+
+    public void setObjetivoFinal(boolean objetivoFinal) {
+        this.objetivoFinal = objetivoFinal;
+    }
+
+    public Usuario getUsuario() {
         return usuario;
-   }
+    }
 
-   //usuario nao se altera
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((idObjetivo == null) ? 0 : idObjetivo.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Objetivo other = (Objetivo) obj;
+        if (idObjetivo == null) {
+            if (other.idObjetivo != null)
+                return false;
+        } else if (!idObjetivo.equals(other.idObjetivo))
+            return false;
+        return true;
+    }
+
+    
 }

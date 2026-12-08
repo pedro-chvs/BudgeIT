@@ -1,0 +1,11 @@
+package com.budgeit.repository;
+
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.budgeit.entity.Usuario;
+
+public interface UsuarioRepository extends JpaRepository<Usuario, UUID>  {
+
+}

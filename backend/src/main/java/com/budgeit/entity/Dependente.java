@@ -3,53 +3,158 @@ package com.budgeit.entity;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import com.budgeit.enums.Genero;
+import com.budgeit.enums.GeneroPet;
+import com.budgeit.enums.GrauParentesco;
+import com.budgeit.enums.TipoAnimal;
 import com.budgeit.enums.TipoDependente;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "tb_dependente")
 public class Dependente {
 
-    private UUID id;
-    private String nome;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID idDependente;
+
+    @Column(nullable = false)
+    private String nomeDependente;
+
+    @Column(nullable = false)
     private TipoDependente tipoDependente;
+
+
+    private GrauParentesco grauParentesco;
+    private TipoAnimal tipoAnimal;
+    private Genero genero;
+    private GeneroPet generoPet;
+
+    @Column(nullable = false)
     private BigDecimal gastosFixosMensais;
+
+    @Column(nullable = false)
     private Usuario usuario;
 
-    public Dependente(UUID id, String nome, TipoDependente tipoDependente, BigDecimal gastosFixosMensais, Usuario usuario) {
-        this.id = id;
-        this.nome = nome;
+    public Dependente(){
+        
+    }
+    public Dependente(UUID idDependente, String nomeDependente, TipoDependente tipoDependente,
+            GrauParentesco grauParentesco, TipoAnimal tipoAnimal, Genero genero, GeneroPet generoPet,
+            BigDecimal gastosFixosMensais, Usuario usuario) {
+        this.idDependente = idDependente;
+        this.nomeDependente = nomeDependente;
         this.tipoDependente = tipoDependente;
+        this.grauParentesco = grauParentesco;
+        this.tipoAnimal = tipoAnimal;
+        this.genero = genero;
+        this.generoPet = generoPet;
         this.gastosFixosMensais = gastosFixosMensais;
         this.usuario = usuario;
-
     }
 
-    public UUID getId() {
-        return id;
+    public UUID getIdDependente() {
+        return idDependente;
     }
 
-    //id  nao muda 
-
-    public String getNome() {
-        return nome;
+    public void setIdDependente(UUID idDependente) {
+        this.idDependente = idDependente;
     }
 
-   //metodo proprio pra evitar problemas de seguranca
+    public String getNomeDependente() {
+        return nomeDependente;
+    }
+
+    public void setNomeDependente(String nomeDependente) {
+        this.nomeDependente = nomeDependente;
+    }
 
     public TipoDependente getTipoDependente() {
         return tipoDependente;
     }
 
-  //merma coisa do nome
+    public void setTipoDependente(TipoDependente tipoDependente) {
+        this.tipoDependente = tipoDependente;
+    }
+
+    public GrauParentesco getGrauParentesco() {
+        return grauParentesco;
+    }
+
+    public void setGrauParentesco(GrauParentesco grauParentesco) {
+        this.grauParentesco = grauParentesco;
+    }
+
+    public TipoAnimal getTipoAnimal() {
+        return tipoAnimal;
+    }
+
+    public void setTipoAnimal(TipoAnimal tipoAnimal) {
+        this.tipoAnimal = tipoAnimal;
+    }
+
+    public Genero getGenero() {
+        return genero;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public GeneroPet getGeneroPet() {
+        return generoPet;
+    }
+
+    public void setGeneroPet(GeneroPet generoPet) {
+        this.generoPet = generoPet;
+    }
 
     public BigDecimal getGastosFixosMensais() {
         return gastosFixosMensais;
     }
 
-    //idem do nome
-    
-    public Usuario getUsuario(){
+    public void setGastosFixosMensais(BigDecimal gastosFixosMensais) {
+        this.gastosFixosMensais = gastosFixosMensais;
+    }
+
+    public Usuario getUsuario() {
         return usuario;
     }
 
-    //nao faz sentido alteraer um usuario
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((idDependente == null) ? 0 : idDependente.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Dependente other = (Dependente) obj;
+        if (idDependente == null) {
+            if (other.idDependente != null)
+                return false;
+        } else if (!idDependente.equals(other.idDependente))
+            return false;
+        return true;
+    }
+
     
 }
