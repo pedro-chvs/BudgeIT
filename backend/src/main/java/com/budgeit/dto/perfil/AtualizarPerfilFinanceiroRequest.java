@@ -11,6 +11,12 @@ public record AtualizarPerfilFinanceiroRequest(
         @NotNull(message = "Tipo de renda é obrigatório")
         TipoRenda tipoRenda,
 
+        @PositiveOrZero(message = "Renda mensal não pode ser negativa")
+        BigDecimal rendaMensal,
+
+        @PositiveOrZero(message = "Gastos fixos mensais não podem ser negativos")
+        BigDecimal gastosFixosMensais,
+
         @NotNull(message = "Meta de economia mensal é obrigatória")
         @PositiveOrZero(message = "Meta de economia mensal não pode ser negativa")
         BigDecimal metaEconomiaMensal,

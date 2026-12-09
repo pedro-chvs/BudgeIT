@@ -162,7 +162,8 @@ public class UsuarioService {
                 usuario.getEstadoCivil(),
                 usuario.getCelular(),
                 usuario.getUf(),
-                usuario.getCidade());
+                usuario.getCidade(),
+                usuario.isOnboardingConcluido());
     }
 
     private String normalizarTextoOpcional(String valor) {
