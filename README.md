@@ -113,3 +113,12 @@ export MAIL_PASSWORD="sua-senha-de-app-sem-espacos"
 ```
 
 ---
+
+## Conheça nosso time (Equipe BugIT)
+
+| Integrante | Papel |
+| :--- | :--- |
+| Mariana Silva de Holanda | Líder Front-End |
+| Pedro Chaves da Silva Sousa | Líder Back-End |
+| Maria Gabriele da Silva Dantas | Back-End |
+| Maria Iara de Oliveira Costa | Front-End |
