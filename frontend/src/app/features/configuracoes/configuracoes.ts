@@ -42,6 +42,7 @@ export class Configuracoes {
   protected readonly abas = ABAS_CONFIGURACOES;
   protected readonly abaAtiva = signal<AbaConfiguracoes>('perfil-financeiro');
   protected readonly carregando = signal(true);
+  protected readonly contextoCarregado = signal(false);
   protected readonly perfilFinanceiro = signal<PerfilFinanceiro | null>(null);
   protected readonly preferencias = signal<PreferenciasNotificacao>({
     ...PREFERENCIAS_NOTIFICACAO_PADRAO,
@@ -64,6 +65,7 @@ export class Configuracoes {
 
   protected carregarDadosIniciais(): void {
     this.carregando.set(true);
+    this.contextoCarregado.set(false);
     this.mensagemErro.set(null);
 
     this.configuracoesService
@@ -73,6 +75,7 @@ export class Configuracoes {
         next: (contexto) => {
           this.perfilFinanceiro.set(contexto.perfilFinanceiro);
           this.preferencias.set(contexto.preferencias);
+          this.contextoCarregado.set(true);
         },
         error: (erro: unknown) => {
           this.mensagemErro.set(

@@ -18,6 +18,35 @@ export interface CriarDespesaRequest {
 
 export type AtualizarDespesaRequest = CriarDespesaRequest;
 
+export interface ValidarTetoDespesaRequest {
+  readonly valorDespesa: number;
+  readonly dataDespesa: string;
+  readonly idCategoria: string;
+  readonly idDespesaIgnorada: string | null;
+}
+
+export interface ValidacaoTetoDespesaResponse {
+  readonly mesReferencia: string;
+  readonly idCategoria: string;
+  readonly nomeCategoria: string;
+  readonly limiteCategoria: number;
+  readonly gastoAtualCategoria: number;
+  readonly gastoProjetadoCategoria: number;
+  readonly excessoCategoria: number;
+  readonly percentualCategoria: number;
+  readonly tetoCategoriaAtingido: boolean;
+  readonly tetoCategoriaUltrapassado: boolean;
+  readonly tetoGlobal: number;
+  readonly gastoAtualGlobal: number;
+  readonly gastoProjetadoGlobal: number;
+  readonly excessoGlobal: number;
+  readonly percentualGlobal: number;
+  readonly tetoGlobalAtingido: boolean;
+  readonly tetoGlobalUltrapassado: boolean;
+  readonly requerConfirmacao: boolean;
+  readonly alertas: readonly string[];
+}
+
 export type FiltroClassificacaoDespesa = 'TODAS' | 'ESSENCIAL' | 'NAO_ESSENCIAL';
 
 export interface FiltroExtratoDespesas {
@@ -83,7 +112,7 @@ export interface AlertaTetoAtivo {
 export interface ContextoDespesas {
   readonly categorias: readonly Categoria[];
   readonly dependentes: readonly Dependente[];
-  readonly perfilFinanceiro: PerfilFinanceiro;
+  readonly perfilFinanceiro: PerfilFinanceiro | null;
   readonly resumosMensais: readonly ResumoMensal[];
   readonly despesas: readonly Despesa[];
 }

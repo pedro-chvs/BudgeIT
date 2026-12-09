@@ -13,4 +13,5 @@ export interface Usuario {
   celular?: string | null;
   uf?: Uf | null;
   cidade?: string | null;
+  onboardingConcluido?: boolean;
 }

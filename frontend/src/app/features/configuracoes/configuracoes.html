@@ -38,7 +38,7 @@
     <div class="estado-carregando" role="status" aria-live="polite">
       Carregando configurações do seu perfil financeiro...
     </div>
-  } @else if (perfilFinanceiro(); as perfil) {
+  } @else if (contextoCarregado()) {
     <nav class="tabs-bar" role="tablist" aria-label="Seções de configurações">
       @for (aba of abas; track aba.id; let indice = $index) {
         <button
@@ -66,11 +66,22 @@
           aria-labelledby="tab-perfil-financeiro"
           tabindex="0"
         >
-          <app-aba-perfil-financeiro
-            [perfil]="perfil"
-            [salvando]="salvandoPerfil()"
-            (salvar)="onSalvarPerfilFinanceiro($event)"
-          />
+          @if (perfilFinanceiro(); as perfil) {
+            <app-aba-perfil-financeiro
+              [perfil]="perfil"
+              [salvando]="salvandoPerfil()"
+              (salvar)="onSalvarPerfilFinanceiro($event)"
+            />
+          } @else {
+            <section class="perfil-vazio-card" aria-labelledby="titulo-perfil-pendente">
+              <h2 id="titulo-perfil-pendente">Perfil financeiro ainda não configurado</h2>
+              <p>
+                Conclua o fluxo inicial de configuração para definir seu regime de renda, meta de
+                economia e teto de gastos global (RF16).
+              </p>
+              <a class="btn-onboarding" routerLink="/onboarding">Configurar perfil financeiro</a>
+            </section>
+          }
         </div>
       }
 

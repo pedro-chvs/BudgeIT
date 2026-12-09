@@ -9,6 +9,7 @@ import {
   PontoEvolucaoMensal,
   ProjecaoRegularizacao,
   StatusTeto,
+  ValidacaoTetoDespesaResponse,
 } from '../models/despesas-feature.model';
 
 export const VINCULO_PROPRIO_USUARIO = 'PROPRIO';
@@ -327,6 +328,72 @@ export function calcularImpactoTetoDespesa(
     categoria: avaliacaoCategoria,
     global,
     requerConfirmacao: Boolean(avaliacaoCategoria?.disparaAlerta || global.disparaAlerta),
+  };
+}
+
+function resolverStatusTeto(
+  teto: number,
+  atingido: boolean,
+  ultrapassado: boolean
+): StatusTeto {
+  if (teto <= 0) {
+    return 'SEM_TETO';
+  }
+  if (ultrapassado) {
+    return 'ULTRAPASSADO';
+  }
+  if (atingido) {
+    return 'ATINGIDO';
+  }
+  return 'OK';
+}
+
+export function mapearValidacaoTetoParaImpacto(
+  resposta: ValidacaoTetoDespesaResponse
+): ImpactoTetoDespesa {
+  const limiteCategoria = arredondarMoeda(Math.max(0, Number(resposta.limiteCategoria ?? 0)));
+  const statusCategoria = resolverStatusTeto(
+    limiteCategoria,
+    Boolean(resposta.tetoCategoriaAtingido),
+    Boolean(resposta.tetoCategoriaUltrapassado)
+  );
+  const avaliacaoCategoria: AvaliacaoTeto | null =
+    resposta.idCategoria || resposta.nomeCategoria
+      ? {
+          teto: limiteCategoria,
+          totalAtual: arredondarMoeda(Math.max(0, Number(resposta.gastoAtualCategoria ?? 0))),
+          totalProjetado: arredondarMoeda(
+            Math.max(0, Number(resposta.gastoProjetadoCategoria ?? 0))
+          ),
+          percentualProjetado: Math.round(Number(resposta.percentualCategoria) || 0),
+          valorExcedido: arredondarMoeda(Math.max(0, Number(resposta.excessoCategoria ?? 0))),
+          status: statusCategoria,
+          disparaAlerta: statusCategoria === 'ATINGIDO' || statusCategoria === 'ULTRAPASSADO',
+        }
+      : null;
+
+  const tetoGlobal = arredondarMoeda(Math.max(0, Number(resposta.tetoGlobal ?? 0)));
+  const statusGlobal = resolverStatusTeto(
+    tetoGlobal,
+    Boolean(resposta.tetoGlobalAtingido),
+    Boolean(resposta.tetoGlobalUltrapassado)
+  );
+  const avaliacaoGlobal: AvaliacaoTeto = {
+    teto: tetoGlobal,
+    totalAtual: arredondarMoeda(Math.max(0, Number(resposta.gastoAtualGlobal ?? 0))),
+    totalProjetado: arredondarMoeda(Math.max(0, Number(resposta.gastoProjetadoGlobal ?? 0))),
+    percentualProjetado: Math.round(Number(resposta.percentualGlobal) || 0),
+    valorExcedido: arredondarMoeda(Math.max(0, Number(resposta.excessoGlobal ?? 0))),
+    status: statusGlobal,
+    disparaAlerta: statusGlobal === 'ATINGIDO' || statusGlobal === 'ULTRAPASSADO',
+  };
+
+  return {
+    mesReferencia: String(resposta.mesReferencia ?? ''),
+    categoriaNome: resposta.nomeCategoria || null,
+    categoria: avaliacaoCategoria,
+    global: avaliacaoGlobal,
+    requerConfirmacao: Boolean(resposta.requerConfirmacao),
   };
 }
 

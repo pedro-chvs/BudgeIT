@@ -44,15 +44,23 @@ public class PerfilFinanceiroService {
 
         PerfilFinanceiro perfil = buscarPorEmailOuFalhar(emailAutenticado);
 
+        BigDecimal rendaEfetiva = request.rendaMensal() != null
+                ? normalizarMoeda(request.rendaMensal())
+                : normalizarMoeda(perfil.getRendaMensal());
+        BigDecimal gastosFixosEfetivos = request.gastosFixosMensais() != null
+                ? normalizarMoeda(request.gastosFixosMensais())
+                : normalizarMoeda(perfil.getGastosFixosMensais());
         BigDecimal metaNormalizada = normalizarMoeda(request.metaEconomiaMensal());
         BigDecimal tetoNormalizado = normalizarMoeda(request.tetoGastosGlobal());
 
         // RD01: A meta de economia mensal não pode superar a renda mensal cadastrada no perfil.
-        if (metaNormalizada.compareTo(perfil.getRendaMensal()) > 0) {
+        if (metaNormalizada.compareTo(rendaEfetiva) > 0) {
             throw new RegraNegocioException(MENSAGEM_META_MAIOR_QUE_RENDA, HttpStatus.UNPROCESSABLE_CONTENT);
         }
 
         perfil.setTipoRenda(request.tipoRenda());
+        perfil.setRendaMensal(rendaEfetiva);
+        perfil.setGastosFixosMensais(gastosFixosEfetivos);
         perfil.setMetaEconomiaMensal(metaNormalizada);
         // RD02: O teto global recomendado é Renda Mensal - Meta de Economia, mas o usuário pode editá-lo.
         perfil.setTetoGastosGlobal(tetoNormalizado);

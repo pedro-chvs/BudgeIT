@@ -9,6 +9,7 @@ import {
   novaSenhaDiferenteAtualValidator,
   parsearMoedaInput,
   senhasCoincidemConfigValidator,
+  TAMANHO_MINIMO_NOVA_SENHA,
   valorMonetarioNaoNegativoValidator,
 } from './configuracoes-calculos.util';
 
@@ -85,15 +86,21 @@ describe('configuracoes-calculos.util', () => {
   });
 
   describe('força de senha e validadores de alteração de senha', () => {
-    it('deve classificar força da senha como vazia, fraca, média e forte', () => {
+    it('deve classificar força da senha como vazia, fraca, média e forte com mínimo de 6 caracteres', () => {
+      expect(TAMANHO_MINIMO_NOVA_SENHA).toBe(6);
       expect(avaliarForcaSenha('').nivel).toBe('vazia');
+      expect(avaliarForcaSenha('Abc12').nivel).toBe('fraca');
       expect(avaliarForcaSenha('abc123').nivel).toBe('fraca');
+      expect(avaliarForcaSenha('Abc123').nivel).toBe('media');
+      expect(avaliarForcaSenha('Abc12!').nivel).toBe('forte');
       expect(avaliarForcaSenha('Senha123').nivel).toBe('media');
       expect(avaliarForcaSenha('Senha123!').nivel).toBe('forte');
     });
 
-    it('deve rejeitar senha fraca no validador reativo', () => {
+    it('deve rejeitar senha fraca no validador reativo e aceitar senha válida com 6 caracteres', () => {
       expect(forcaSenhaValidator(new FormControl('fraca'))).toEqual({ senhaFraca: true });
+      expect(forcaSenhaValidator(new FormControl('Abc12'))).toEqual({ senhaFraca: true });
+      expect(forcaSenhaValidator(new FormControl('Abc123'))).toBeNull();
       expect(forcaSenhaValidator(new FormControl('Forte123'))).toBeNull();
     });
 

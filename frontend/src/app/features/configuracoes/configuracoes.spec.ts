@@ -123,10 +123,72 @@ describe('Configuracoes', () => {
 
     expect(serviceMock.atualizarPerfilFinanceiro).toHaveBeenCalledWith({
       tipoRenda: 'FIXA',
+      rendaMensal: 6000,
+      gastosFixosMensais: 1800,
       metaEconomiaMensal: 1200,
       tetoGastosGlobal: 5500,
     });
     expect(elemento.textContent).toContain('Alterações financeiras salvas com sucesso');
+  });
+
+  it('deve permitir editar rendaMensal e gastosFixosMensais, revalidar RD01 e salvar valores atualizados', async () => {
+    const fixture = await criarComponente();
+    const elemento = fixture.nativeElement as HTMLElement;
+
+    const inputRenda = elemento.querySelector<HTMLInputElement>('#rendaMensal');
+    const inputGastos = elemento.querySelector<HTMLInputElement>('#gastosFixosMensais');
+    expect(inputRenda).toBeTruthy();
+    expect(inputGastos).toBeTruthy();
+
+    inputRenda!.value = '1.000,00';
+    inputRenda!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(elemento.textContent).toContain('não pode ser maior que a renda mensal (RD01)');
+    const botaoSalvar = elemento.querySelector<HTMLButtonElement>('button[type="submit"]');
+    expect(botaoSalvar?.disabled).toBe(true);
+
+    inputRenda!.value = '7.500,00';
+    inputRenda!.dispatchEvent(new Event('input'));
+    inputGastos!.value = '2.100,00';
+    inputGastos!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(elemento.textContent).toContain('6.300,00');
+    expect(botaoSalvar?.disabled).toBe(false);
+    botaoSalvar?.click();
+    fixture.detectChanges();
+
+    expect(serviceMock.atualizarPerfilFinanceiro).toHaveBeenCalledWith({
+      tipoRenda: 'FIXA',
+      rendaMensal: 7500,
+      gastosFixosMensais: 2100,
+      metaEconomiaMensal: 1200,
+      tetoGastosGlobal: 4800,
+    });
+  });
+
+  it('deve manter abas acessíveis e exibir estado pendente quando perfilFinanceiro for null (RF16)', async () => {
+    const fixture = await criarComponente();
+    serviceMock.carregarContextoInicial.mockReturnValue(
+      of({
+        perfilFinanceiro: null,
+        preferencias: CONTEXTO_INICIAL.preferencias,
+      })
+    );
+
+    const componente = fixture.componentInstance as unknown as { carregarDadosIniciais(): void };
+    componente.carregarDadosIniciais();
+    fixture.detectChanges();
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    expect(elemento.textContent).toContain('Perfil financeiro ainda não configurado');
+    expect(elemento.querySelector('a.btn-onboarding')?.getAttribute('href')).toBe('/onboarding');
+
+    const abaSeguranca = elemento.querySelector<HTMLButtonElement>('#tab-seguranca');
+    abaSeguranca?.click();
+    fixture.detectChanges();
+    expect(elemento.querySelector('#senhaAtual')).toBeTruthy();
   });
 
   it('deve impedir salvar quando meta de economia exceder a renda mensal (RD01)', async () => {

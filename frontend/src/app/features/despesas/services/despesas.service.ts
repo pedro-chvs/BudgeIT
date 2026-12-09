@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, map, Observable, of, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Categoria,
@@ -12,6 +12,7 @@ import {
   normalizarGrauParentesco,
   normalizarTipoAnimal,
   normalizarTipoDependente,
+  normalizarTipoRenda,
   PerfilFinanceiro,
   ResumoMensal,
 } from '../../../core/models';
@@ -20,12 +21,17 @@ import {
   AtualizarDespesaRequest,
   ContextoDespesas,
   CriarDespesaRequest,
+  ImpactoTetoDespesa,
+  ValidacaoTetoDespesaResponse,
+  ValidarTetoDespesaRequest,
 } from '../models/despesas-feature.model';
 import {
   arredondarMoeda,
   calcularBalancoMensal,
+  calcularImpactoTetoDespesa,
   extrairMesReferencia,
   listarUltimosMesesReferencia,
+  mapearValidacaoTetoParaImpacto,
   normalizarTag,
   obterMesAtualReferencia,
 } from '../utils/despesas-calculos.util';
@@ -33,6 +39,7 @@ import {
 /**
  * Contratos REST esperados no backend (alinhados ao PRJ4):
  * - GET    /api/despesas?mesReferencia&idDependente&idCategoria&essencial&tag -> Despesa[]
+ * - POST   /api/despesas/validar-teto   (body: ValidarTetoDespesaRequest)     -> ValidacaoTetoDespesaResponse
  * - POST   /api/despesas                (body: CriarDespesaRequest)           -> Despesa
  * - PUT    /api/despesas/{idDespesa}    (body: AtualizarDespesaRequest)       -> Despesa
  * - DELETE /api/despesas/{idDespesa}                                          -> void
@@ -45,6 +52,7 @@ import {
  */
 
 const MOCK_DESPESAS_STORAGE_PREFIX = 'budgeit_mock_despesas_v1_';
+const MOCK_RENDAS_STORAGE_KEY = 'budgeit_mock_rendas';
 const USUARIO_ANONIMO_STORAGE_KEY = 'anonimo';
 
 interface MockDespesasEstado {
@@ -85,7 +93,15 @@ export class DespesasService {
       dependentes: this.http
         .get<Dependente[]>(this.dependentesUrl)
         .pipe(map((lista) => lista.map((item) => this.normalizarDependenteMock(item)))),
-      perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
+      perfilFinanceiro: this.http.get<PerfilFinanceiro | null>(this.perfilFinanceiroUrl).pipe(
+        map((resposta) => this.normalizarPerfilFinanceiro(resposta)),
+        catchError((erro: unknown) => {
+          if (erro instanceof HttpErrorResponse && erro.status === 404) {
+            return of(null);
+          }
+          return throwError(() => erro);
+        })
+      ),
       resumosMensais: this.http.get<ResumoMensal[]>(this.resumosMensaisUrl),
       despesas: this.http
         .get<Despesa[]>(this.despesasUrl)
@@ -129,6 +145,34 @@ export class DespesasService {
     return this.http.get<ResumoMensal[]>(this.resumosMensaisUrl);
   }
 
+  validarTeto(request: ValidarTetoDespesaRequest): Observable<ImpactoTetoDespesa> {
+    const payload: ValidarTetoDespesaRequest = {
+      valorDespesa: arredondarMoeda(request.valorDespesa),
+      dataDespesa: request.dataDespesa.trim(),
+      idCategoria: request.idCategoria,
+      idDespesaIgnorada: request.idDespesaIgnorada || null,
+    };
+
+    if (environment.useMocks) {
+      const estado = this.obterOuInicializarEstadoMock();
+      return of(
+        calcularImpactoTetoDespesa({
+          valorDespesa: payload.valorDespesa,
+          dataDespesa: payload.dataDespesa,
+          idCategoria: payload.idCategoria,
+          idDespesaEmEdicao: payload.idDespesaIgnorada,
+          despesas: estado.despesas,
+          categorias: estado.categorias,
+          tetoGastosGlobal: estado.perfilFinanceiro.tetoGastosGlobal,
+        })
+      );
+    }
+
+    return this.http
+      .post<ValidacaoTetoDespesaResponse>(`${this.despesasUrl}/validar-teto`, payload)
+      .pipe(map((resposta) => mapearValidacaoTetoParaImpacto(resposta)));
+  }
+
   criarDespesa(payload: CriarDespesaRequest): Observable<Despesa> {
     const payloadNormalizado = this.normalizarPayload(payload);
 
@@ -159,6 +203,40 @@ export class DespesasService {
     }
 
     return this.http.delete<void>(`${this.despesasUrl}/${encodeURIComponent(idDespesa)}`);
+  }
+
+  private normalizarPerfilFinanceiro(origem: unknown): PerfilFinanceiro | null {
+    if (!origem || typeof origem !== 'object') {
+      return null;
+    }
+
+    const registro = origem as Partial<Record<keyof PerfilFinanceiro, unknown>>;
+    const idPerfil = String(registro.idPerfil ?? '').trim();
+    const possuiCamposNumericos =
+      registro.rendaMensal !== undefined ||
+      registro.gastosFixosMensais !== undefined ||
+      registro.metaEconomiaMensal !== undefined ||
+      registro.tetoGastosGlobal !== undefined;
+
+    if (!idPerfil && !possuiCamposNumericos) {
+      return null;
+    }
+
+    const lerNumero = (valor: unknown): number => {
+      const numero = Number(valor ?? 0);
+      return Number.isFinite(numero) ? arredondarMoeda(Math.max(0, numero)) : 0;
+    };
+
+    return {
+      idPerfil,
+      tipoRenda:
+        normalizarTipoRenda(typeof registro.tipoRenda === 'string' ? registro.tipoRenda : null) ??
+        'FIXA',
+      rendaMensal: lerNumero(registro.rendaMensal),
+      gastosFixosMensais: lerNumero(registro.gastosFixosMensais),
+      metaEconomiaMensal: lerNumero(registro.metaEconomiaMensal),
+      tetoGastosGlobal: lerNumero(registro.tetoGastosGlobal),
+    };
   }
 
   private normalizarDespesaResposta(despesa: Despesa): Despesa {
@@ -344,7 +422,7 @@ export class DespesasService {
       estado.perfilFinanceiro.gastosFixosMensais +
         estado.dependentes.reduce((soma, dependente) => soma + dependente.gastosFixosMensais, 0)
     );
-    const rendaMensal = estado.perfilFinanceiro.rendaMensal;
+    const rendaDoMes = this.calcularRendaDoMesMock(estado.perfilFinanceiro, mesReferencia);
     const resumoExistente = estado.resumosMensais.find(
       (resumo) => resumo.mesReferencia === mesReferencia
     );
@@ -352,10 +430,10 @@ export class DespesasService {
     const novoResumo: ResumoMensal = {
       idResumo: resumoExistente?.idResumo ?? `resumo-${mesReferencia}`,
       mesReferencia,
-      rendaTotal: resumoExistente?.rendaTotal ?? rendaMensal,
+      rendaTotal: rendaDoMes,
       totalDespesas: balanco.totalGasto,
       totalGastosFixos: resumoExistente?.totalGastosFixos ?? totalGastosFixosInformativo,
-      valorPoupado: arredondarMoeda((resumoExistente?.rendaTotal ?? rendaMensal) - balanco.totalGasto),
+      valorPoupado: arredondarMoeda(rendaDoMes - balanco.totalGasto),
       totalEssenciais: balanco.totalEssenciais,
       totalNaoEssenciais: balanco.totalNaoEssenciais,
     };
@@ -367,6 +445,50 @@ export class DespesasService {
     }
 
     return [...estado.resumosMensais, novoResumo];
+  }
+
+  /**
+   * RD04 (Renda do Mês):
+   * - FIXA: renda mensal do perfil + rendas lançadas no mês.
+   * - VARIAVEL: apenas as rendas lançadas no mês (rendaMensal do perfil é só estimativa).
+   */
+  private calcularRendaDoMesMock(perfil: PerfilFinanceiro, mesReferencia: string): number {
+    const rendasLancadas = this.somarRendasLancadasNoMesMock(mesReferencia);
+    if (perfil.tipoRenda === 'VARIAVEL') {
+      return rendasLancadas;
+    }
+    return arredondarMoeda(perfil.rendaMensal + rendasLancadas);
+  }
+
+  private somarRendasLancadasNoMesMock(mesReferencia: string): number {
+    const raw = localStorage.getItem(MOCK_RENDAS_STORAGE_KEY);
+    if (!raw) {
+      return 0;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (!Array.isArray(parsed)) {
+        return 0;
+      }
+
+      const soma = parsed.reduce<number>((acc, item) => {
+        if (!item || typeof item !== 'object') {
+          return acc;
+        }
+        const registro = item as { dataRenda?: unknown; valorRenda?: unknown };
+        const dataRenda = String(registro.dataRenda ?? '').trim();
+        const valorRenda = Number(registro.valorRenda);
+        if (!dataRenda.startsWith(mesReferencia) || !Number.isFinite(valorRenda)) {
+          return acc;
+        }
+        return acc + valorRenda;
+      }, 0);
+
+      return arredondarMoeda(Math.max(0, soma));
+    } catch {
+      return 0;
+    }
   }
 
   private obterChaveStorageMock(): string {

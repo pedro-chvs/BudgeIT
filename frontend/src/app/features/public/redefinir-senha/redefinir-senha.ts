@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
+import { extrairMensagemErroBackend } from '../shared/auth-error.util';
 
 const TAMANHO_MINIMO_SENHA = 6;
 const MOCK_TOKEN_VALIDO = 'mock-reset-token-budgeit';
@@ -212,12 +213,12 @@ export class RedefinirSenha {
         next: () => {
           this.etapa.set('email-enviado');
         },
-        error: (err: HttpErrorResponse) => {
-          const mensagemApi = err?.error?.message;
+        error: (err: unknown) => {
           this.erroMensagem.set(
-            typeof mensagemApi === 'string' && mensagemApi.trim()
-              ? mensagemApi
-              : 'Não foi possível enviar o link de redefinição. Tente novamente.'
+            extrairMensagemErroBackend(
+              err,
+              'Não foi possível enviar o link de redefinição. Tente novamente.'
+            )
           );
         },
       });
@@ -254,11 +255,11 @@ export class RedefinirSenha {
             return;
           }
 
-          const mensagemApi = err?.error?.message;
           this.erroMensagem.set(
-            typeof mensagemApi === 'string' && mensagemApi.trim()
-              ? mensagemApi
-              : 'Não foi possível redefinir sua senha no momento. Tente novamente.'
+            extrairMensagemErroBackend(
+              err,
+              'Não foi possível redefinir sua senha no momento. Tente novamente.'
+            )
           );
         },
       });

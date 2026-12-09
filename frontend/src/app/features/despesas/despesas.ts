@@ -260,31 +260,43 @@ export class Despesas implements OnInit {
   }
 
   protected aoSubmeterFormulario(evento: EnvioFormularioDespesa): void {
-    this.erroOperacao.set(null);
-    this.mensagemFeedback.set(null);
-
-    const impactoTeto = calcularImpactoTetoDespesa({
-      valorDespesa: evento.payload.valorDespesa,
-      dataDespesa: evento.payload.dataDespesa,
-      idCategoria: evento.payload.idCategoria,
-      idDespesaEmEdicao: evento.idDespesaEmEdicao,
-      despesas: this.despesas(),
-      categorias: this.categorias(),
-      tetoGastosGlobal: this.tetoGastosGlobal(),
-    });
-
-    const submissao: SubmissaoDespesaEvento = {
-      payload: evento.payload,
-      idDespesaEmEdicao: evento.idDespesaEmEdicao,
-      impactoTeto,
-    };
-
-    if (impactoTeto.requerConfirmacao) {
-      this.submissaoPendenteTeto.set(submissao);
+    if (this.salvando()) {
       return;
     }
 
-    this.executarSalvamento(submissao);
+    this.erroOperacao.set(null);
+    this.mensagemFeedback.set(null);
+    this.salvando.set(true);
+
+    this.despesasService
+      .validarTeto({
+        valorDespesa: evento.payload.valorDespesa,
+        dataDespesa: evento.payload.dataDespesa,
+        idCategoria: evento.payload.idCategoria,
+        idDespesaIgnorada: evento.idDespesaEmEdicao,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (impactoTeto) => {
+          const submissao: SubmissaoDespesaEvento = {
+            payload: evento.payload,
+            idDespesaEmEdicao: evento.idDespesaEmEdicao,
+            impactoTeto,
+          };
+
+          if (impactoTeto.requerConfirmacao) {
+            this.salvando.set(false);
+            this.submissaoPendenteTeto.set(submissao);
+            return;
+          }
+
+          this.executarSalvamento(submissao);
+        },
+        error: () => {
+          this.erroOperacao.set('Não foi possível validar o teto de gastos. Tente novamente.');
+          this.salvando.set(false);
+        },
+      });
   }
 
   protected confirmarSalvamentoComAlerta(): void {

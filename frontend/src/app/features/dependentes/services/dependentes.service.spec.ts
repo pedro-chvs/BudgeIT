@@ -183,4 +183,47 @@ describe('DependentesService', () => {
     const atualizado = await putPromise;
     expect(atualizado.nomeDependente).toBe('Maria Clara');
   });
+
+  it('deve tratar 404 ou resposta vazia em GET /api/perfil-financeiro sem quebrar o forkJoin (RF16)', async () => {
+    environment.useMocks = false;
+
+    const contexto404Promise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/perfil-financeiro`)
+      .flush({ mensagem: 'Perfil não encontrado' }, { status: 404, statusText: 'Not Found' });
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+
+    const contexto404 = await contexto404Promise;
+    expect(contexto404.perfilFinanceiro).toBeNull();
+    expect(contexto404.resumoPerfil.rendaMensal).toBeNull();
+    expect(contexto404.resumoPerfil.tipoRenda).toBeNull();
+
+    const contextoVazioPromise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/perfil-financeiro`).flush(null);
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+
+    const contextoVazio = await contextoVazioPromise;
+    expect(contextoVazio.perfilFinanceiro).toBeNull();
+
+    const erro500Promise = firstValueFrom(service.carregarContextoInicial()).then(
+      () => null,
+      (erro: unknown) => erro
+    );
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/perfil-financeiro`)
+      .flush({ mensagem: 'Erro interno' }, { status: 500, statusText: 'Internal Server Error' });
+
+    const erro500 = await erro500Promise;
+    expect(erro500).toMatchObject({ status: 500 });
+  });
 });
