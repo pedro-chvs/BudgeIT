@@ -17,12 +17,14 @@ import com.budgeit.dto.usuario.AtualizarPerfilRequest;
 import com.budgeit.dto.usuario.UsuarioResponse;
 import com.budgeit.entity.Usuario;
 import com.budgeit.exception.RegraNegocioException;
+import com.budgeit.repository.AporteObjetivoRepository;
 import com.budgeit.repository.CategoriaRepository;
 import com.budgeit.repository.DependenteRepository;
 import com.budgeit.repository.DespesaRepository;
 import com.budgeit.repository.ObjetivoRepository;
 import com.budgeit.repository.PerfilFinanceiroRepository;
 import com.budgeit.repository.RendaRepository;
+import com.budgeit.repository.ResumoMensalRepository;
 import com.budgeit.repository.TokenEmailRepository;
 import com.budgeit.repository.UsuarioRepository;
 
@@ -41,9 +43,11 @@ public class UsuarioService {
     private final DespesaRepository despesaRepository;
     private final RendaRepository rendaRepository;
     private final ObjetivoRepository objetivoRepository;
+    private final AporteObjetivoRepository aporteObjetivoRepository;
     private final DependenteRepository dependenteRepository;
     private final CategoriaRepository categoriaRepository;
     private final PerfilFinanceiroRepository perfilFinanceiroRepository;
+    private final ResumoMensalRepository resumoMensalRepository;
     private final TokenEmailRepository tokenEmailRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -52,18 +56,22 @@ public class UsuarioService {
             DespesaRepository despesaRepository,
             RendaRepository rendaRepository,
             ObjetivoRepository objetivoRepository,
+            AporteObjetivoRepository aporteObjetivoRepository,
             DependenteRepository dependenteRepository,
             CategoriaRepository categoriaRepository,
             PerfilFinanceiroRepository perfilFinanceiroRepository,
+            ResumoMensalRepository resumoMensalRepository,
             TokenEmailRepository tokenEmailRepository,
             PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.despesaRepository = despesaRepository;
         this.rendaRepository = rendaRepository;
         this.objetivoRepository = objetivoRepository;
+        this.aporteObjetivoRepository = aporteObjetivoRepository;
         this.dependenteRepository = dependenteRepository;
         this.categoriaRepository = categoriaRepository;
         this.perfilFinanceiroRepository = perfilFinanceiroRepository;
+        this.resumoMensalRepository = resumoMensalRepository;
         this.tokenEmailRepository = tokenEmailRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -129,11 +137,13 @@ public class UsuarioService {
         // Ordem respeita dependências de chave estrangeira antes de remover o usuário
         despesaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         rendaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
+        aporteObjetivoRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         objetivoRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         dependenteRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         categoriaRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         perfilFinanceiroRepository.deleteByUsuarioUsuarioId(usuarioId);
         tokenEmailRepository.deleteAllByUsuarioUsuarioId(usuarioId);
+        resumoMensalRepository.deleteAllByUsuarioUsuarioId(usuarioId);
         usuarioRepository.delete(usuario);
 
         SecurityContextHolder.clearContext();

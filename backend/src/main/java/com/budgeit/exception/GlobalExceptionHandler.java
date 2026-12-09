@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import jakarta.validation.ConstraintViolationException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -120,5 +121,25 @@ public class GlobalExceptionHandler {
             return fallback;
         }
         return mensagemOriginal;
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiErrorResponse> tratarViolacaoRestricao(
+        ConstraintViolationException ex,
+        HttpServletRequest request) {
+
+        List<ApiErrorResponse.CampoErro> errosCampos = ex.getConstraintViolations()
+            .stream()
+            .map(violacao -> new ApiErrorResponse.CampoErro(
+                    violacao.getPropertyPath().toString(),
+                    resolverMensagem(violacao.getMessage(), "Valor inválido.")))
+            .toList();
+
+            ApiErrorResponse resposta = ApiErrorResponse.ofValidation(
+            HttpStatus.BAD_REQUEST,
+            MENSAGEM_VALIDACAO,
+            request.getRequestURI(),
+            errosCampos);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(resposta);
     }
 }

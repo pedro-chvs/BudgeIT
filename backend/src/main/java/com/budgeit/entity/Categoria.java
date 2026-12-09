@@ -1,6 +1,7 @@
 package com.budgeit.entity;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -45,12 +46,30 @@ public class Categoria {
     }
 
     public Categoria(UUID idCategoria, String nomeCategoria, BigDecimal limiteMensal, boolean personalizada,
-            Usuario usuario) {
+                     Usuario usuario) {
         this.idCategoria = idCategoria;
         this.nomeCategoria = nomeCategoria;
         this.limiteMensal = limiteMensal;
         this.personalizada = personalizada;
         this.usuario = usuario;
+    }
+
+    public void atualizarLimiteMensal(BigDecimal novoLimite) {
+        if (novoLimite == null || novoLimite.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("O limite mensal da categoria não pode ser nulo ou negativo.");
+        }
+        this.limiteMensal = novoLimite.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * RF09: Indica se o teto da categoria foi atingido ou ultrapassado (quando há teto positivo configurado).
+     */
+    public boolean isLimiteUltrapassado(BigDecimal totalGasto) {
+        if (limiteMensal == null || limiteMensal.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+        BigDecimal gasto = totalGasto != null ? totalGasto : BigDecimal.ZERO;
+        return gasto.compareTo(limiteMensal) >= 0;
     }
 
     public UUID getIdCategoria() {
