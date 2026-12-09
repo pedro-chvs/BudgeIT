@@ -83,19 +83,33 @@ O público-alvo são pessoas físicas que buscam gestão e controle das suas fin
 
 ```bash
 # Clonar o repositório
-$ git clone [https://github.com/pedro-chvs/BudgeIT](https://github.com/pedro-chvs/BudgeIT)
-$ cd BudgeIT
+git clone [https://github.com/pedro-chvs/BudgeIT.git](https://github.com/pedro-chvs/BudgeIT.git)
+cd BudgeIT
 
 # 1. Banco de dados (na raiz do projeto)
-$ docker compose up -d
+docker compose up -d
 
 # 2. Backend (em outro terminal)
-$cd backend$ ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+cd backend
+./mvnw spring-boot:run          # Windows (Git Bash/CMD): ./mvnw.cmd spring-boot:run
 
 # 3. Frontend (em outro terminal)
-$cd frontend$ npm install                     # só na primeira vez
-$ ng serve
+cd frontend
+npm install                     # só na primeira vez
+npm start                       # ou: ng serve
+```
 
-# Acessar
-# Backend:  http://localhost:8080
-# Frontend: http://localhost:4200
+- **Backend:** `http://localhost:8080`
+- **Frontend:** `http://localhost:4200`
+
+### Envio de e-mails (confirmação de cadastro e recuperação de senha)
+
+- **Modo padrão (sem SMTP configurado):** o sistema funciona normalmente e exibe o código de 6 dígitos e o link de redefinição no terminal do backend com o prefixo `[BUDGEIT-EMAIL]`.
+- **Modo envio real (Gmail SMTP):** antes de subir o backend, defina as variáveis de ambiente com uma conta Gmail e uma Senha de App (credenciais ficam fora do repositório):
+
+```bash
+export MAIL_USERNAME="seu-email@gmail.com"
+export MAIL_PASSWORD="sua-senha-de-app-sem-espacos"
+```
+
+---
