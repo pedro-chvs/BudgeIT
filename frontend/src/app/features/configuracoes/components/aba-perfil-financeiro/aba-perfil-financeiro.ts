@@ -8,7 +8,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { startWith } from 'rxjs';
 import { OPCOES_TIPO_RENDA, PerfilFinanceiro, TipoRenda } from '../../../../core/models';
@@ -21,6 +21,12 @@ import {
   parsearMoedaInput,
   valorMonetarioNaoNegativoValidator,
 } from '../../utils/configuracoes-calculos.util';
+
+type CampoMonetarioPerfil =
+  | 'rendaMensal'
+  | 'gastosFixosMensais'
+  | 'metaEconomiaMensal'
+  | 'tetoGastosGlobal';
 
 @Component({
   selector: 'app-aba-perfil-financeiro',
@@ -40,9 +46,11 @@ export class AbaPerfilFinanceiro {
 
   protected readonly form = this.formBuilder.group({
     tipoRenda: this.formBuilder.control<TipoRenda>('FIXA', [Validators.required]),
+    rendaMensal: this.formBuilder.control('', [valorMonetarioNaoNegativoValidator]),
+    gastosFixosMensais: this.formBuilder.control('', [valorMonetarioNaoNegativoValidator]),
     metaEconomiaMensal: this.formBuilder.control('', [
       valorMonetarioNaoNegativoValidator,
-      metaEconomiaContraRendaValidator(() => this.perfil().rendaMensal),
+      metaEconomiaContraRendaValidator(() => this.obterRendaParaValidacao()),
     ]),
     tetoGastosGlobal: this.formBuilder.control('', [valorMonetarioNaoNegativoValidator]),
   });
@@ -55,6 +63,22 @@ export class AbaPerfilFinanceiro {
   protected readonly tipoRendaAtual = computed<TipoRenda>(
     () => this.valoresForm().tipoRenda ?? this.perfil().tipoRenda
   );
+
+  protected readonly rendaNumericaAtual = computed(() => {
+    const parseado = parsearMoedaInput(this.valoresForm().rendaMensal);
+    if (parseado === null || parseado < 0) {
+      return this.perfil().rendaMensal;
+    }
+    return parseado;
+  });
+
+  protected readonly gastosFixosNumericoAtual = computed(() => {
+    const parseado = parsearMoedaInput(this.valoresForm().gastosFixosMensais);
+    if (parseado === null || parseado < 0) {
+      return this.perfil().gastosFixosMensais;
+    }
+    return parseado;
+  });
 
   protected readonly metaNumericaAtual = computed(() => {
     const parseado = parsearMoedaInput(this.valoresForm().metaEconomiaMensal);
@@ -73,12 +97,12 @@ export class AbaPerfilFinanceiro {
   });
 
   protected readonly tetoRecomendado = computed(() =>
-    calcularTetoGlobalRecomendado(this.perfil().rendaMensal, this.metaNumericaAtual())
+    calcularTetoGlobalRecomendado(this.rendaNumericaAtual(), this.metaNumericaAtual())
   );
 
   protected readonly divergenciaTeto = computed(() =>
     avaliarDivergenciaTeto(
-      this.perfil().rendaMensal,
+      this.rendaNumericaAtual(),
       this.metaNumericaAtual(),
       this.tetoNumericoAtual()
     )
@@ -87,11 +111,15 @@ export class AbaPerfilFinanceiro {
   protected readonly houveAlteracoes = computed(() => {
     const atual = this.perfil();
     const valores = this.valoresForm();
+    const rendaParseada = parsearMoedaInput(valores.rendaMensal);
+    const gastosFixosParseados = parsearMoedaInput(valores.gastosFixosMensais);
     const metaParseada = parsearMoedaInput(valores.metaEconomiaMensal);
     const tetoParseado = parsearMoedaInput(valores.tetoGastosGlobal);
 
     return (
       valores.tipoRenda !== atual.tipoRenda ||
+      rendaParseada !== atual.rendaMensal ||
+      gastosFixosParseados !== atual.gastosFixosMensais ||
       metaParseada !== atual.metaEconomiaMensal ||
       tetoParseado !== atual.tetoGastosGlobal
     );
@@ -101,6 +129,10 @@ export class AbaPerfilFinanceiro {
     effect(() => {
       const perfilAtual = this.perfil();
       this.sincronizarFormularioComPerfil(perfilAtual);
+    });
+
+    this.form.controls.rendaMensal.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.form.controls.metaEconomiaMensal.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -112,7 +144,7 @@ export class AbaPerfilFinanceiro {
     controle.markAsTouched();
   }
 
-  protected formatarCampoMonetario(campo: 'metaEconomiaMensal' | 'tetoGastosGlobal'): void {
+  protected formatarCampoMonetario(campo: CampoMonetarioPerfil): void {
     const controle = this.form.controls[campo];
     const valor = parsearMoedaInput(controle.value);
     if (valor !== null && valor >= 0) {
@@ -125,6 +157,8 @@ export class AbaPerfilFinanceiro {
   }
 
   protected submeter(): void {
+    this.form.controls.rendaMensal.updateValueAndValidity();
+    this.form.controls.gastosFixosMensais.updateValueAndValidity();
     this.form.controls.metaEconomiaMensal.updateValueAndValidity();
     this.form.controls.tetoGastosGlobal.updateValueAndValidity();
 
@@ -134,24 +168,68 @@ export class AbaPerfilFinanceiro {
     }
 
     const bruto = this.form.getRawValue();
+    const rendaMensal = parsearMoedaInput(bruto.rendaMensal);
+    const gastosFixosMensais = parsearMoedaInput(bruto.gastosFixosMensais);
     const metaEconomiaMensal = parsearMoedaInput(bruto.metaEconomiaMensal);
     const tetoGastosGlobal = parsearMoedaInput(bruto.tetoGastosGlobal);
 
-    if (metaEconomiaMensal === null || tetoGastosGlobal === null) {
+    if (
+      rendaMensal === null ||
+      gastosFixosMensais === null ||
+      metaEconomiaMensal === null ||
+      tetoGastosGlobal === null
+    ) {
       this.form.markAllAsTouched();
       return;
     }
 
     this.salvar.emit({
       tipoRenda: bruto.tipoRenda,
+      rendaMensal,
+      gastosFixosMensais,
       metaEconomiaMensal,
       tetoGastosGlobal,
     });
   }
 
-  protected campoInvalido(campo: 'metaEconomiaMensal' | 'tetoGastosGlobal'): boolean {
+  protected campoInvalido(campo: CampoMonetarioPerfil): boolean {
     const controle = this.form.controls[campo];
-    return controle.invalid && (controle.touched || controle.dirty);
+    const erroRD01 = campo === 'metaEconomiaMensal' && controle.hasError('metaMaiorQueRenda');
+    return controle.invalid && (controle.touched || controle.dirty || erroRD01);
+  }
+
+  protected obterErroRenda(): string | null {
+    const controle = this.form.controls.rendaMensal;
+    if (!this.campoInvalido('rendaMensal')) {
+      return null;
+    }
+    if (controle.hasError('required')) {
+      return 'Informe a renda mensal.';
+    }
+    if (controle.hasError('valorNegativo')) {
+      return 'A renda mensal não pode ser negativa.';
+    }
+    if (controle.hasError('valorMonetarioInvalido')) {
+      return 'Digite um valor monetário válido (ex.: 6.000,00).';
+    }
+    return null;
+  }
+
+  protected obterErroGastosFixos(): string | null {
+    const controle = this.form.controls.gastosFixosMensais;
+    if (!this.campoInvalido('gastosFixosMensais')) {
+      return null;
+    }
+    if (controle.hasError('required')) {
+      return 'Informe os gastos fixos mensais aproximados.';
+    }
+    if (controle.hasError('valorNegativo')) {
+      return 'Os gastos fixos mensais não podem ser negativos.';
+    }
+    if (controle.hasError('valorMonetarioInvalido')) {
+      return 'Digite um valor monetário válido (ex.: 1.800,00).';
+    }
+    return null;
   }
 
   protected obterErroMeta(): string | null {
@@ -191,10 +269,20 @@ export class AbaPerfilFinanceiro {
     return null;
   }
 
+  private obterRendaParaValidacao(): number {
+    const parseado = parsearMoedaInput(this.form.controls.rendaMensal.value);
+    if (parseado === null || parseado < 0) {
+      return this.perfil().rendaMensal;
+    }
+    return parseado;
+  }
+
   private sincronizarFormularioComPerfil(perfilAtual: PerfilFinanceiro): void {
     this.form.reset(
       {
         tipoRenda: perfilAtual.tipoRenda,
+        rendaMensal: formatarMoedaInput(perfilAtual.rendaMensal),
+        gastosFixosMensais: formatarMoedaInput(perfilAtual.gastosFixosMensais),
         metaEconomiaMensal: formatarMoedaInput(perfilAtual.metaEconomiaMensal),
         tetoGastosGlobal: formatarMoedaInput(perfilAtual.tetoGastosGlobal),
       },

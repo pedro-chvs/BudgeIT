@@ -8,18 +8,20 @@ import { RedefinirSenha } from './redefinir-senha';
 
 describe('RedefinirSenha', () => {
   let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let solicitarRedefinicaoResponse: () => ReturnType<AuthService['solicitarRedefinicaoSenha']>;
   let redefinirSenhaResponse: () => ReturnType<AuthService['redefinirSenha']>;
 
   const mockAuthService = {
     isAuthenticated: signal(false).asReadonly(),
     usuarioAtual: signal(null).asReadonly(),
-    solicitarRedefinicaoSenha: () =>
-      of({ mensagem: 'Se o e-mail existir, enviamos o link para redefinir sua senha.' }),
+    solicitarRedefinicaoSenha: () => solicitarRedefinicaoResponse(),
     redefinirSenha: () => redefinirSenhaResponse(),
   };
 
   beforeEach(async () => {
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+    solicitarRedefinicaoResponse = () =>
+      of({ mensagem: 'Se o e-mail existir, enviamos o link para redefinir sua senha.' });
     redefinirSenhaResponse = () => of({ mensagem: 'Senha redefinida com sucesso.' });
 
     await TestBed.configureTestingModule({
@@ -153,5 +155,56 @@ describe('RedefinirSenha', () => {
 
     expect(element.querySelector('h1')?.textContent).toContain('Senha redefinida!');
     expect(element.querySelector('a[href="/login"]')).toBeTruthy();
+  });
+
+  it('deve exibir o campo mensagem retornado pelo backend via extrairMensagemErroBackend', () => {
+    solicitarRedefinicaoResponse = () =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 429,
+            error: { mensagem: 'Muitas tentativas. Aguarde alguns minutos.' },
+          })
+      );
+
+    const fixtureSolicitar = TestBed.createComponent(RedefinirSenha);
+    fixtureSolicitar.detectChanges();
+    const elSolicitar = fixtureSolicitar.nativeElement as HTMLElement;
+    const emailInput = elSolicitar.querySelector('#redefinir-email') as HTMLInputElement;
+    emailInput.value = 'ana@budgeit.com';
+    emailInput.dispatchEvent(new Event('input'));
+    (elSolicitar.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixtureSolicitar.detectChanges();
+
+    expect(elSolicitar.querySelector('.auth-error-banner')?.textContent).toContain(
+      'Muitas tentativas. Aguarde alguns minutos.'
+    );
+
+    redefinirSenhaResponse = () =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 429,
+            error: { mensagem: 'Limite de redefinições excedido.' },
+          })
+      );
+
+    queryParamMap$.next(convertToParamMap({ token: 'token-valido-123' }));
+    const fixtureRedefinir = TestBed.createComponent(RedefinirSenha);
+    fixtureRedefinir.detectChanges();
+    const elRedefinir = fixtureRedefinir.nativeElement as HTMLElement;
+
+    const novaSenhaInput = elRedefinir.querySelector('#redefinir-nova-senha') as HTMLInputElement;
+    const confirmarInput = elRedefinir.querySelector('#redefinir-confirmar-senha') as HTMLInputElement;
+    novaSenhaInput.value = 'novaSenha123';
+    novaSenhaInput.dispatchEvent(new Event('input'));
+    confirmarInput.value = 'novaSenha123';
+    confirmarInput.dispatchEvent(new Event('input'));
+    (elRedefinir.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixtureRedefinir.detectChanges();
+
+    expect(elRedefinir.querySelector('.auth-error-banner')?.textContent).toContain(
+      'Limite de redefinições excedido.'
+    );
   });
 });

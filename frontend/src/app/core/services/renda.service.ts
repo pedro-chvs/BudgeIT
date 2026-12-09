@@ -81,7 +81,7 @@ export class RendaService {
 
     const params = new HttpParams().set('mesReferencia', mesNormalizado);
     return this.http
-      .get<RendasMesResumo>(this.apiBaseUrl, { params })
+      .get<RendasMesResumo>(`${this.apiBaseUrl}/resumo`, { params })
       .pipe(map((resposta) => this.normalizarResumoMesResposta(resposta, mesNormalizado)));
   }
 

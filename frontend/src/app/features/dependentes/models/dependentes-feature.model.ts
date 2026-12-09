@@ -27,8 +27,8 @@ export type AtualizarDependenteRequest = CriarDependenteRequest;
 export interface ResumoPerfilUsuario {
   readonly nomeCompleto: string;
   readonly primeiroNome: string;
-  readonly rendaMensal: number;
-  readonly tipoRenda: TipoRenda;
+  readonly rendaMensal: number | null;
+  readonly tipoRenda: TipoRenda | null;
   readonly estadoCivil: string | null;
   readonly cidadeUf: string | null;
   readonly celular: string | null;
@@ -38,7 +38,7 @@ export interface ContextoDependentes {
   readonly dependentes: readonly Dependente[];
   readonly despesas: readonly Despesa[];
   readonly categorias: readonly Categoria[];
-  readonly perfilFinanceiro: PerfilFinanceiro;
+  readonly perfilFinanceiro: PerfilFinanceiro | null;
   readonly resumosMensais: readonly ResumoMensal[];
   readonly resumoPerfil: ResumoPerfilUsuario;
 }

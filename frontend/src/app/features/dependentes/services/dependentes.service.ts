@@ -1,12 +1,13 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, map, Observable, of, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Categoria,
   Dependente,
   Despesa,
   normalizarEstadoCivil,
+  normalizarTipoRenda,
   obterLabelEstadoCivil,
   PerfilFinanceiro,
   ResumoMensal,
@@ -105,7 +106,15 @@ export class DependentesService {
           )
         ),
       categorias: this.http.get<Categoria[]>(this.categoriasUrl),
-      perfilFinanceiro: this.http.get<PerfilFinanceiro>(this.perfilFinanceiroUrl),
+      perfilFinanceiro: this.http.get<PerfilFinanceiro | null>(this.perfilFinanceiroUrl).pipe(
+        map((resposta) => this.normalizarPerfilFinanceiro(resposta)),
+        catchError((erro: unknown) => {
+          if (erro instanceof HttpErrorResponse && erro.status === 404) {
+            return of(null);
+          }
+          return throwError(() => erro);
+        })
+      ),
       resumosMensais: this.http.get<ResumoMensal[]>(this.resumosMensaisUrl),
     }).pipe(
       map((resposta) => ({
@@ -275,7 +284,41 @@ export class DependentesService {
     }));
   }
 
-  private montarResumoPerfil(perfilFinanceiro: PerfilFinanceiro): ResumoPerfilUsuario {
+  private normalizarPerfilFinanceiro(origem: unknown): PerfilFinanceiro | null {
+    if (!origem || typeof origem !== 'object') {
+      return null;
+    }
+
+    const registro = origem as Partial<Record<keyof PerfilFinanceiro, unknown>>;
+    const idPerfil = String(registro.idPerfil ?? '').trim();
+    const possuiCamposNumericos =
+      registro.rendaMensal !== undefined ||
+      registro.gastosFixosMensais !== undefined ||
+      registro.metaEconomiaMensal !== undefined ||
+      registro.tetoGastosGlobal !== undefined;
+
+    if (!idPerfil && !possuiCamposNumericos) {
+      return null;
+    }
+
+    const lerNumero = (valor: unknown): number => {
+      const numero = Number(valor ?? 0);
+      return Number.isFinite(numero) ? arredondarMoeda(Math.max(0, numero)) : 0;
+    };
+
+    return {
+      idPerfil,
+      tipoRenda:
+        normalizarTipoRenda(typeof registro.tipoRenda === 'string' ? registro.tipoRenda : null) ??
+        'FIXA',
+      rendaMensal: lerNumero(registro.rendaMensal),
+      gastosFixosMensais: lerNumero(registro.gastosFixosMensais),
+      metaEconomiaMensal: lerNumero(registro.metaEconomiaMensal),
+      tetoGastosGlobal: lerNumero(registro.tetoGastosGlobal),
+    };
+  }
+
+  private montarResumoPerfil(perfilFinanceiro: PerfilFinanceiro | null): ResumoPerfilUsuario {
     const usuario = this.authService.usuarioAtual();
     const dadosOnboarding = environment.useMocks ? this.lerDadosOnboardingMock() : null;
 
@@ -302,8 +345,8 @@ export class DependentesService {
     return {
       nomeCompleto,
       primeiroNome,
-      rendaMensal: perfilFinanceiro.rendaMensal,
-      tipoRenda: perfilFinanceiro.tipoRenda,
+      rendaMensal: perfilFinanceiro ? perfilFinanceiro.rendaMensal : null,
+      tipoRenda: perfilFinanceiro ? perfilFinanceiro.tipoRenda : null,
       estadoCivil,
       cidadeUf,
       celular,

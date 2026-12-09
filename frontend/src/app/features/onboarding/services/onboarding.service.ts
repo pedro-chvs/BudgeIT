@@ -53,6 +53,7 @@ export class OnboardingService {
       celular: dadosPrincipais.celular,
       uf: dadosPrincipais.uf,
       cidade: dadosPrincipais.cidade,
+      onboardingConcluido: true,
     });
   }
 

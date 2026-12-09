@@ -6,7 +6,7 @@ import {
   PreferenciasNotificacao,
 } from '../models/configuracoes-feature.model';
 
-export const TAMANHO_MINIMO_NOVA_SENHA = 8;
+export const TAMANHO_MINIMO_NOVA_SENHA = 6;
 
 export const PREFERENCIAS_NOTIFICACAO_PADRAO: PreferenciasNotificacao = {
   alertaTeto80: true,

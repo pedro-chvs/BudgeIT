@@ -143,6 +143,48 @@
   box-shadow: $shadow-sm;
 }
 
+.perfil-vazio-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  padding: $spacing-md;
+  border-radius: $radius-md;
+  background-color: $color-bg;
+  border: 1px dashed $color-border;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: $color-text;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $color-text-muted;
+    line-height: 1.5;
+  }
+}
+
+.btn-onboarding {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: $radius-sm;
+  background-color: $color-primary;
+  color: $color-text-inverse;
+  font-size: 0.875rem;
+  font-weight: 600;
+  @include focus-ring;
+
+  &:hover {
+    background-color: $color-primary-hover;
+  }
+}
+
 @include respond-below(640px) {
   .panel-surface {
     padding: $spacing-md;

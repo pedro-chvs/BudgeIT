@@ -4,6 +4,8 @@ export type AbaConfiguracoes = 'perfil-financeiro' | 'seguranca' | 'preferencias
 
 export interface AtualizarPerfilFinanceiroRequest {
   readonly tipoRenda: TipoRenda;
+  readonly rendaMensal: number;
+  readonly gastosFixosMensais: number;
   readonly metaEconomiaMensal: number;
   readonly tetoGastosGlobal: number;
 }
@@ -23,7 +25,7 @@ export interface PreferenciasNotificacao {
 }
 
 export interface ContextoConfiguracoes {
-  readonly perfilFinanceiro: PerfilFinanceiro;
+  readonly perfilFinanceiro: PerfilFinanceiro | null;
   readonly preferencias: PreferenciasNotificacao;
 }
 

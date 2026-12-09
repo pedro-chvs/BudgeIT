@@ -33,12 +33,12 @@ describe('RendaService', () => {
     environment.useMocks = originalUseMocks;
   });
 
-  it('deve chamar GET /api/rendas?mesReferencia=YYYY-MM e normalizar resposta quando useMocks for false', async () => {
+  it('deve chamar GET /api/rendas/resumo?mesReferencia=YYYY-MM e normalizar resposta quando useMocks for false', async () => {
     const promise = firstValueFrom(service.listarPorMes(' 2026-12 '));
 
     const req = httpMock.expectOne(
       (request) =>
-        request.url === `${environment.apiUrl}/api/rendas` &&
+        request.url === `${environment.apiUrl}/api/rendas/resumo` &&
         request.params.get('mesReferencia') === '2026-12'
     );
     expect(req.request.method).toBe('GET');

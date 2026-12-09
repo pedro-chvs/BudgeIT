@@ -7,8 +7,12 @@
     <div class="perfil-linha">
       <dt>Renda mensal:</dt>
       <dd>
-        {{ formatarMoeda(perfil().rendaMensal) }}
-        ({{ perfil().tipoRenda === 'FIXA' ? 'renda fixa' : 'renda variável' }})
+        @if (perfil().rendaMensal !== null && perfil().tipoRenda !== null) {
+          {{ formatarMoeda(perfil().rendaMensal!) }}
+          ({{ perfil().tipoRenda === 'FIXA' ? 'renda fixa' : 'renda variável' }})
+        } @else {
+          Não configurada
+        }
       </dd>
     </div>
 

@@ -205,4 +205,165 @@ describe('DespesasService', () => {
     reqDelete.flush(null);
     await deletePromise;
   });
+
+  it('deve tratar 404 ou resposta vazia em GET /api/perfil-financeiro sem quebrar o forkJoin (RF16)', async () => {
+    environment.useMocks = false;
+
+    const contexto404Promise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/perfil-financeiro`)
+      .flush({ mensagem: 'Perfil não encontrado' }, { status: 404, statusText: 'Not Found' });
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+
+    const contexto404 = await contexto404Promise;
+    expect(contexto404.perfilFinanceiro).toBeNull();
+
+    const contextoVazioPromise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/perfil-financeiro`).flush(null);
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+
+    const contextoVazio = await contextoVazioPromise;
+    expect(contextoVazio.perfilFinanceiro).toBeNull();
+
+    const erro500Promise = firstValueFrom(service.carregarContextoInicial()).then(
+      () => null,
+      (erro: unknown) => erro
+    );
+    httpMock.expectOne(`${environment.apiUrl}/api/categorias`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/dependentes`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/resumos-mensais`).flush([]);
+    httpMock.expectOne(`${environment.apiUrl}/api/despesas`).flush([]);
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/perfil-financeiro`)
+      .flush({ mensagem: 'Erro interno' }, { status: 500, statusText: 'Internal Server Error' });
+
+    const erro500 = await erro500Promise;
+    expect(erro500).toMatchObject({ status: 500 });
+  });
+
+  it('deve chamar POST /api/despesas/validar-teto e mapear resposta para ImpactoTetoDespesa (RF09)', async () => {
+    environment.useMocks = false;
+
+    const validacaoPromise = firstValueFrom(
+      service.validarTeto({
+        valorDespesa: 350.556,
+        dataDespesa: ' 2026-12-10 ',
+        idCategoria: 'cat-alim',
+        idDespesaIgnorada: null,
+      })
+    );
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/despesas/validar-teto`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      valorDespesa: 350.56,
+      dataDespesa: '2026-12-10',
+      idCategoria: 'cat-alim',
+      idDespesaIgnorada: null,
+    });
+
+    req.flush({
+      mesReferencia: '2026-12',
+      idCategoria: 'cat-alim',
+      nomeCategoria: 'Alimentação',
+      limiteCategoria: 1000,
+      gastoAtualCategoria: 750,
+      gastoProjetadoCategoria: 1100.56,
+      excessoCategoria: 100.56,
+      percentualCategoria: 110.06,
+      tetoCategoriaAtingido: true,
+      tetoCategoriaUltrapassado: true,
+      tetoGlobal: 4000,
+      gastoAtualGlobal: 3200,
+      gastoProjetadoGlobal: 3550.56,
+      excessoGlobal: 0,
+      percentualGlobal: 88.76,
+      tetoGlobalAtingido: false,
+      tetoGlobalUltrapassado: false,
+      requerConfirmacao: true,
+      alertas: ['Teto da categoria Alimentação será ultrapassado em R$ 100.56.'],
+    });
+
+    const impacto = await validacaoPromise;
+    expect(impacto.mesReferencia).toBe('2026-12');
+    expect(impacto.categoriaNome).toBe('Alimentação');
+    expect(impacto.categoria?.status).toBe('ULTRAPASSADO');
+    expect(impacto.categoria?.valorExcedido).toBe(100.56);
+    expect(impacto.global.status).toBe('OK');
+    expect(impacto.requerConfirmacao).toBe(true);
+  });
+
+  it('deve aplicar RD04 no mock de resumos para renda VARIAVEL somando apenas rendas lançadas no mês', async () => {
+    environment.useMocks = true;
+    const chaveMock = 'budgeit_mock_despesas_v1_user-despesas-test';
+    await firstValueFrom(service.carregarContextoInicial());
+
+    const estadoSalvo = JSON.parse(localStorage.getItem(chaveMock) ?? '{}') as {
+      perfilFinanceiro: { tipoRenda: string; rendaMensal: number };
+    };
+    estadoSalvo.perfilFinanceiro.tipoRenda = 'VARIAVEL';
+    estadoSalvo.perfilFinanceiro.rendaMensal = 6500;
+    localStorage.setItem(chaveMock, JSON.stringify(estadoSalvo));
+
+    await firstValueFrom(
+      service.criarDespesa({
+        valorDespesa: 200,
+        dataDespesa: '2026-11-10',
+        essencial: true,
+        observacao: 'Compra sem renda lançada',
+        tags: [],
+        idCategoria: 'cat-saude',
+        idDependente: null,
+      })
+    );
+
+    let resumos = await firstValueFrom(service.listarResumosMensais());
+    let resumoNov = resumos.find((item) => item.mesReferencia === '2026-11');
+    expect(resumoNov?.rendaTotal).toBe(0);
+    expect(resumoNov?.valorPoupado).toBe(-200);
+
+    localStorage.setItem(
+      'budgeit_mock_rendas',
+      JSON.stringify([
+        {
+          idRenda: 'r-1',
+          descricaoRenda: 'Freela',
+          valorRenda: 1500,
+          dataRenda: '2026-11-05',
+          tipoRenda: 'VARIAVEL',
+        },
+        {
+          idRenda: 'r-outro-mes',
+          descricaoRenda: 'Outro mês',
+          valorRenda: 900,
+          dataRenda: '2026-10-05',
+          tipoRenda: 'VARIAVEL',
+        },
+      ])
+    );
+
+    await firstValueFrom(
+      service.criarDespesa({
+        valorDespesa: 100,
+        dataDespesa: '2026-11-12',
+        essencial: false,
+        observacao: 'Lazer com renda lançada',
+        tags: [],
+        idCategoria: 'cat-lazer',
+        idDependente: null,
+      })
+    );
+
+    resumos = await firstValueFrom(service.listarResumosMensais());
+    resumoNov = resumos.find((item) => item.mesReferencia === '2026-11');
+    expect(resumoNov?.rendaTotal).toBe(1500);
+    expect(resumoNov?.totalDespesas).toBe(300);
+    expect(resumoNov?.valorPoupado).toBe(1200);
+  });
 });

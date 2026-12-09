@@ -12,7 +12,7 @@
     <article class="info-card">
       <span class="info-card__label">Renda mensal cadastrada</span>
       <strong class="info-card__valor">
-        {{ perfil().rendaMensal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        {{ rendaNumericaAtual() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
       </strong>
       <p class="info-card__hint">
         Referência do perfil usada para calcular o teto recomendado (RD01 / RD02).
@@ -22,7 +22,7 @@
     <article class="info-card">
       <span class="info-card__label">Gastos fixos mensais aproximados</span>
       <strong class="info-card__valor">
-        {{ perfil().gastosFixosMensais | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+        {{ gastosFixosNumericoAtual() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
       </strong>
       <p class="info-card__hint">
         Valor apenas informativo (RD06): não entra no saldo, no poupado nem nos tetos.
@@ -69,6 +69,55 @@
     </fieldset>
 
     <div class="campos-grid">
+      <div class="form-field">
+        <label for="rendaMensal">Renda mensal</label>
+        <div class="input-monetario" [class.input-monetario--invalido]="campoInvalido('rendaMensal')">
+          <span class="input-monetario__prefixo" aria-hidden="true">R$</span>
+          <input
+            id="rendaMensal"
+            type="text"
+            inputmode="decimal"
+            formControlName="rendaMensal"
+            placeholder="0,00"
+            (blur)="formatarCampoMonetario('rendaMensal')"
+            [attr.aria-invalid]="campoInvalido('rendaMensal')"
+            aria-describedby="dica-renda-mensal erro-renda-mensal"
+          />
+        </div>
+        <p id="dica-renda-mensal" class="field-hint">
+          Base para validar a meta de economia (RD01) e calcular o teto recomendado (RD02).
+        </p>
+        @if (obterErroRenda(); as erroRenda) {
+          <p id="erro-renda-mensal" class="field-error" role="alert">{{ erroRenda }}</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="gastosFixosMensais">Gastos fixos mensais aproximados</label>
+        <div
+          class="input-monetario"
+          [class.input-monetario--invalido]="campoInvalido('gastosFixosMensais')"
+        >
+          <span class="input-monetario__prefixo" aria-hidden="true">R$</span>
+          <input
+            id="gastosFixosMensais"
+            type="text"
+            inputmode="decimal"
+            formControlName="gastosFixosMensais"
+            placeholder="0,00"
+            (blur)="formatarCampoMonetario('gastosFixosMensais')"
+            [attr.aria-invalid]="campoInvalido('gastosFixosMensais')"
+            aria-describedby="dica-gastos-fixos erro-gastos-fixos"
+          />
+        </div>
+        <p id="dica-gastos-fixos" class="field-hint">
+          Campo informativo (RD06): não entra no saldo, no poupado nem nos tetos.
+        </p>
+        @if (obterErroGastosFixos(); as erroGastosFixos) {
+          <p id="erro-gastos-fixos" class="field-error" role="alert">{{ erroGastosFixos }}</p>
+        }
+      </div>
+
       <div class="form-field">
         <label for="metaEconomiaMensal">Meta de economia mensal</label>
         <div class="input-monetario" [class.input-monetario--invalido]="campoInvalido('metaEconomiaMensal')">
