@@ -65,17 +65,107 @@ public class DashboardService {
     }
 
     @Transactional
+    public List<ResumoMensalResponse> listarResumosMensais() {
+        Usuario usuario = usuarioService.obterUsuarioAutenticado();
+        YearMonth mesAtualSistema = YearMonth.now();
+        ResumosConsolidados consolidados = carregarResumosConsolidados(usuario, mesAtualSistema);
+
+        List<ResumoMensalResponse> resultado = new ArrayList<>(consolidados.historicoResumos());
+        String chaveMesAtual = mesAtualSistema.toString();
+        boolean mesAtualJaNoHistorico = resultado.stream()
+                .anyMatch(item -> chaveMesAtual.equals(item.mesReferencia()));
+
+        if (!mesAtualJaNoHistorico) {
+            resultado.add(new ResumoMensalResponse(
+                    null,
+                    chaveMesAtual,
+                    consolidados.calculoMesAtual().rendaTotal(),
+                    consolidados.calculoMesAtual().totalDespesas(),
+                    consolidados.calculoMesAtual().totalGastosFixos(),
+                    consolidados.calculoMesAtual().valorPoupado(),
+                    consolidados.calculoMesAtual().totalEssenciais(),
+                    consolidados.calculoMesAtual().totalNaoEssenciais()));
+        }
+
+        return resultado;
+    }
+
+    @Transactional
     public DashboardResumoResponse obterResumo(String mesReferencia) {
         Usuario usuario = usuarioService.obterUsuarioAutenticado();
-        UUID usuarioId = usuario.getUsuarioId();
-
         YearMonth mesAtualSistema = YearMonth.now();
         YearMonth mesConsultado = RendaService.resolverMesReferenciaOuAtual(mesReferencia);
+
+        List<Categoria> categorias = categoriaService.garantirCategoriasPadrao(usuario);
+        ResumosConsolidados consolidados = carregarResumosConsolidados(usuario, mesAtualSistema);
+
+        // Calcula resumo do mes consultado (usa o persistido se ja estiver encerrado; senao calcula em tempo real)
+        ResumoMensalResponse resumoAtual;
+        ResumoMensal encerradoConsultado = consolidados.resumosPersistidosPorMes().get(mesConsultado.toString());
+        if (encerradoConsultado != null) {
+            resumoAtual = toResumoResponse(encerradoConsultado);
+        } else if (mesConsultado.equals(mesAtualSistema)) {
+            CalculoMes calculoAtual = consolidados.calculoMesAtual();
+            resumoAtual = new ResumoMensalResponse(
+                    null,
+                    mesConsultado.toString(),
+                    calculoAtual.rendaTotal(),
+                    calculoAtual.totalDespesas(),
+                    calculoAtual.totalGastosFixos(),
+                    calculoAtual.valorPoupado(),
+                    calculoAtual.totalEssenciais(),
+                    calculoAtual.totalNaoEssenciais());
+        } else {
+            CalculoMes calculoConsultado = calcularTotaisDoMes(
+                    mesConsultado,
+                    consolidados.perfil(),
+                    consolidados.gastosFixosInformativos(),
+                    consolidados.rendasPorMes(),
+                    consolidados.despesasPorMes());
+            resumoAtual = new ResumoMensalResponse(
+                    null,
+                    mesConsultado.toString(),
+                    calculoConsultado.rendaTotal(),
+                    calculoConsultado.totalDespesas(),
+                    calculoConsultado.totalGastosFixos(),
+                    calculoConsultado.valorPoupado(),
+                    calculoConsultado.totalEssenciais(),
+                    calculoConsultado.totalNaoEssenciais());
+        }
+
+        // RD05: Total poupado acumulado = soma de todos os meses encerrados + poupado em andamento do mes atual
+        BigDecimal totalPoupadoEncerrados = consolidados.historicoOrdenado().stream()
+                .filter(resumo -> !resumo.getMesReferencia().equals(mesAtualSistema.toString()))
+                .map(ResumoMensal::getValorPoupado)
+                .map(this::normalizarMoeda)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalPoupadoAcumulado = normalizarMoeda(
+                totalPoupadoEncerrados.add(consolidados.calculoMesAtual().valorPoupado()));
+
+        // RF08 / RD05: Saldo do mes consultado = Renda do mes - Despesas do mes
+        BigDecimal saldoMesAtual = resumoAtual.valorPoupado();
+
+        List<CategoriaResumoDashboardResponse> categoriasResumo = montarCategoriasResumo(
+                categorias,
+                consolidados.despesasPorMes().getOrDefault(mesConsultado, List.of()));
+
+        return new DashboardResumoResponse(
+                toPerfilResponseSeguro(consolidados.perfil()),
+                resumoAtual,
+                consolidados.historicoResumos(),
+                consolidados.mesesEncerradosNoAcesso(),
+                totalPoupadoAcumulado,
+                saldoMesAtual,
+                categoriasResumo);
+    }
+
+    private ResumosConsolidados carregarResumosConsolidados(Usuario usuario, YearMonth mesAtualSistema) {
+        UUID usuarioId = usuario.getUsuarioId();
 
         PerfilFinanceiro perfil = perfilFinanceiroRepository.findByUsuario_UsuarioId(usuarioId)
                 .orElse(null);
         List<Dependente> dependentes = dependenteRepository.findAllByUsuarioUsuarioId(usuarioId);
-        List<Categoria> categorias = categoriaService.garantirCategoriasPadrao(usuario);
         List<Renda> todasRendas = rendaRepository.findAllByUsuarioUsuarioId(usuarioId);
         List<Despesa> todasDespesas = despesaRepository.findAllByUsuarioUsuarioId(usuarioId);
 
@@ -145,61 +235,23 @@ public class DashboardService {
                 .map(this::toResumoResponse)
                 .toList();
 
-        // Calcula resumo do mes consultado (usa o persistido se ja estiver encerrado; senao calcula em tempo real)
-        ResumoMensalResponse resumoAtual;
-        ResumoMensal encerradoConsultado = resumosPersistidosPorMes.get(mesConsultado.toString());
-        if (encerradoConsultado != null) {
-            resumoAtual = toResumoResponse(encerradoConsultado);
-        } else {
-            CalculoMes calculoConsultado = calcularTotaisDoMes(
-                    mesConsultado,
-                    perfil,
-                    gastosFixosInformativos,
-                    rendasPorMes,
-                    despesasPorMes);
-            resumoAtual = new ResumoMensalResponse(
-                    null,
-                    mesConsultado.toString(),
-                    calculoConsultado.rendaTotal(),
-                    calculoConsultado.totalDespesas(),
-                    calculoConsultado.totalGastosFixos(),
-                    calculoConsultado.valorPoupado(),
-                    calculoConsultado.totalEssenciais(),
-                    calculoConsultado.totalNaoEssenciais());
-        }
-
-        // RD05: Total poupado acumulado = soma de todos os meses encerrados + poupado em andamento do mes atual
-        BigDecimal totalPoupadoEncerrados = historicoOrdenado.stream()
-                .filter(resumo -> !resumo.getMesReferencia().equals(mesAtualSistema.toString()))
-                .map(ResumoMensal::getValorPoupado)
-                .map(this::normalizarMoeda)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        CalculoMes calculoMesAtualSistema = calcularTotaisDoMes(
+        CalculoMes calculoMesAtual = calcularTotaisDoMes(
                 mesAtualSistema,
                 perfil,
                 gastosFixosInformativos,
                 rendasPorMes,
                 despesasPorMes);
 
-        BigDecimal totalPoupadoAcumulado = normalizarMoeda(
-                totalPoupadoEncerrados.add(calculoMesAtualSistema.valorPoupado()));
-
-        // RF08 / RD05: Saldo do mes consultado = Renda do mes - Despesas do mes
-        BigDecimal saldoMesAtual = resumoAtual.valorPoupado();
-
-        List<CategoriaResumoDashboardResponse> categoriasResumo = montarCategoriasResumo(
-                categorias,
-                despesasPorMes.getOrDefault(mesConsultado, List.of()));
-
-        return new DashboardResumoResponse(
-                toPerfilResponseSeguro(perfil),
-                resumoAtual,
+        return new ResumosConsolidados(
+                perfil,
+                gastosFixosInformativos,
+                rendasPorMes,
+                despesasPorMes,
+                resumosPersistidosPorMes,
+                historicoOrdenado,
                 historicoResumos,
                 mesesEncerradosNoAcesso,
-                totalPoupadoAcumulado,
-                saldoMesAtual,
-                categoriasResumo);
+                calculoMesAtual);
     }
 
     private Map<String, ResumoMensal> carregarResumosPersistidos(UUID usuarioId) {
@@ -381,5 +433,17 @@ public class DashboardService {
             BigDecimal valorPoupado,
             BigDecimal totalEssenciais,
             BigDecimal totalNaoEssenciais) {
+    }
+
+    private record ResumosConsolidados(
+            PerfilFinanceiro perfil,
+            BigDecimal gastosFixosInformativos,
+            Map<YearMonth, BigDecimal> rendasPorMes,
+            Map<YearMonth, List<Despesa>> despesasPorMes,
+            Map<String, ResumoMensal> resumosPersistidosPorMes,
+            List<ResumoMensal> historicoOrdenado,
+            List<ResumoMensalResponse> historicoResumos,
+            List<String> mesesEncerradosNoAcesso,
+            CalculoMes calculoMesAtual) {
     }
 }

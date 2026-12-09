@@ -20,5 +20,6 @@ public record UsuarioResponse(
         EstadoCivil estadoCivil,
         String celular,
         Uf uf,
-        String cidade) {
+        String cidade,
+        boolean onboardingConcluido) {
 }
