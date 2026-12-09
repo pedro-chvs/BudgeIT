@@ -66,6 +66,7 @@ interface UsuarioArmazenadoLegado {
   celular?: string | null;
   uf?: string | null;
   cidade?: string | null;
+  onboardingConcluido?: boolean;
 }
 
 interface MockContaCadastro {
@@ -247,6 +248,8 @@ export class AuthService {
 
   atualizarUsuarioAtual(usuarioAtualizado: Usuario): void {
     const atual = this.usuarioSignal();
+    const onboardingConcluido =
+      usuarioAtualizado.onboardingConcluido ?? atual?.onboardingConcluido;
     const usuarioMesclado: Usuario = {
       idUsuario: atual?.idUsuario ?? usuarioAtualizado.idUsuario,
       nomeUsuario: usuarioAtualizado.nomeUsuario.trim(),
@@ -260,6 +263,7 @@ export class AuthService {
       celular: usuarioAtualizado.celular?.trim() || null,
       uf: normalizarUf(usuarioAtualizado.uf),
       cidade: usuarioAtualizado.cidade?.trim() || null,
+      ...(typeof onboardingConcluido === 'boolean' ? { onboardingConcluido } : {}),
     };
 
     const usarSessionStorage =
@@ -386,6 +390,9 @@ export class AuthService {
       celular: registro.celular ?? null,
       uf: normalizarUf(registro.uf),
       cidade: registro.cidade ?? null,
+      ...(typeof registro.onboardingConcluido === 'boolean'
+        ? { onboardingConcluido: registro.onboardingConcluido }
+        : {}),
     };
   }
 
@@ -521,6 +528,7 @@ export class AuthService {
         dataCriacao: new Date().toISOString(),
         dataNascimento: null,
         genero: null,
+        onboardingConcluido: false,
       },
     };
 
@@ -731,6 +739,7 @@ export class AuthService {
         dataNascimento: '1998-05-14',
         genero: 'PREFIRO_NAO_INFORMAR',
         dataCriacao: '2026-01-01T00:00:00.000Z',
+        onboardingConcluido: true,
       },
     };
   }
@@ -765,6 +774,7 @@ export class AuthService {
         dataCriacao: new Date().toISOString(),
         dataNascimento: null,
         genero: null,
+        onboardingConcluido: false,
       },
     };
 

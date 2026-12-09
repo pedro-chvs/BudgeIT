@@ -62,7 +62,7 @@ describe('ConfiguracoesService', () => {
   it('deve carregar contexto inicial e persistir budgeit_mock_perfil_financeiro', async () => {
     const contexto = await firstValueFrom(service.carregarContextoInicial());
 
-    expect(contexto.perfilFinanceiro.rendaMensal).toBeGreaterThan(0);
+    expect(contexto.perfilFinanceiro?.rendaMensal).toBeGreaterThan(0);
     expect(contexto.preferencias.alertaTeto80).toBe(true);
     expect(localStorage.getItem(MOCK_PERFIL_FINANCEIRO_STORAGE_KEY)).toBeTruthy();
   });
@@ -90,33 +90,42 @@ describe('ConfiguracoesService', () => {
     const atualizado = await firstValueFrom(
       service.atualizarPerfilFinanceiro({
         tipoRenda: 'VARIAVEL',
+        rendaMensal: 7200,
+        gastosFixosMensais: 2100,
         metaEconomiaMensal: 1500,
         tetoGastosGlobal: 4900,
       })
     );
 
     expect(atualizado.tipoRenda).toBe('VARIAVEL');
+    expect(atualizado.rendaMensal).toBe(7200);
+    expect(atualizado.gastosFixosMensais).toBe(2100);
     expect(atualizado.metaEconomiaMensal).toBe(1500);
     expect(atualizado.tetoGastosGlobal).toBe(4900);
 
     const salvoPerfil = JSON.parse(
       localStorage.getItem(MOCK_PERFIL_FINANCEIRO_STORAGE_KEY) ?? 'null'
     ) as PerfilFinanceiro;
+    expect(salvoPerfil.rendaMensal).toBe(7200);
+    expect(salvoPerfil.gastosFixosMensais).toBe(2100);
     expect(salvoPerfil.tetoGastosGlobal).toBe(4900);
     expect(salvoPerfil.metaEconomiaMensal).toBe(1500);
 
     const snapshotDespesas = JSON.parse(localStorage.getItem(chaveDespesas) ?? '{}') as {
       perfilFinanceiro: PerfilFinanceiro;
     };
+    expect(snapshotDespesas.perfilFinanceiro.rendaMensal).toBe(7200);
     expect(snapshotDespesas.perfilFinanceiro.tetoGastosGlobal).toBe(4900);
     expect(snapshotDespesas.perfilFinanceiro.tipoRenda).toBe('VARIAVEL');
   });
 
-  it('deve rejeitar meta de economia maior que a renda mensal (RD01)', async () => {
+  it('deve rejeitar meta de economia maior que a renda mensal informada (RD01)', async () => {
     await expect(
       firstValueFrom(
         service.atualizarPerfilFinanceiro({
           tipoRenda: 'FIXA',
+          rendaMensal: 6500,
+          gastosFixosMensais: 1900,
           metaEconomiaMensal: 9000,
           tetoGastosGlobal: 1000,
         })
@@ -207,13 +216,15 @@ describe('ConfiguracoesService', () => {
     });
 
     const contexto = await contextoPromise;
-    expect(contexto.perfilFinanceiro.tipoRenda).toBe('VARIAVEL');
-    expect(contexto.perfilFinanceiro.tetoGastosGlobal).toBe(5600);
+    expect(contexto.perfilFinanceiro?.tipoRenda).toBe('VARIAVEL');
+    expect(contexto.perfilFinanceiro?.tetoGastosGlobal).toBe(5600);
     expect(contexto.preferencias.alertaTeto90).toBe(false);
 
     const atualizarPerfilPromise = firstValueFrom(
       service.atualizarPerfilFinanceiro({
         tipoRenda: 'FIXA',
+        rendaMensal: 7000,
+        gastosFixosMensais: 2000,
         metaEconomiaMensal: 1200.556,
         tetoGastosGlobal: 5000.123,
       })
@@ -222,6 +233,8 @@ describe('ConfiguracoesService', () => {
     expect(reqPerfilPut.request.method).toBe('PUT');
     expect(reqPerfilPut.request.body).toEqual({
       tipoRenda: 'FIXA',
+      rendaMensal: 7000,
+      gastosFixosMensais: 2000,
       metaEconomiaMensal: 1200.56,
       tetoGastosGlobal: 5000.12,
     });
@@ -288,7 +301,7 @@ describe('ConfiguracoesService', () => {
       .flush({ mensagem: 'Não encontrado' }, { status: 404, statusText: 'Not Found' });
 
     const contexto404 = await contexto404Promise;
-    expect(contexto404.perfilFinanceiro.rendaMensal).toBe(6000);
+    expect(contexto404.perfilFinanceiro?.rendaMensal).toBe(6000);
     expect(contexto404.preferencias.alertaTeto80).toBe(true);
 
     const contexto500Promise = firstValueFrom(service.carregarContextoInicial());
@@ -305,5 +318,38 @@ describe('ConfiguracoesService', () => {
       .flush({ mensagem: 'Erro interno' }, { status: 500, statusText: 'Internal Server Error' });
 
     await expect(contexto500Promise).rejects.toBeInstanceOf(HttpErrorResponse);
+  });
+
+  it('deve tratar 404 ou resposta vazia em GET /api/perfil-financeiro sem quebrar o forkJoin (RF16)', async () => {
+    environment.useMocks = false;
+
+    const contexto404Promise = firstValueFrom(service.carregarContextoInicial());
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/perfil-financeiro`)
+      .flush({ mensagem: 'Perfil não encontrado' }, { status: 404, statusText: 'Not Found' });
+    httpMock.expectOne(`${environment.apiUrl}/api/configuracoes/preferencias`).flush({
+      alertaTeto80: true,
+      alertaTeto90: true,
+      alertaTeto100: true,
+      notificacaoExcessoTeto: true,
+      alertaLimiteCategoria: true,
+    });
+
+    const contexto404 = await contexto404Promise;
+    expect(contexto404.perfilFinanceiro).toBeNull();
+    expect(contexto404.preferencias.alertaTeto80).toBe(true);
+
+    const contextoVazioPromise = firstValueFrom(service.carregarContextoInicial());
+    httpMock.expectOne(`${environment.apiUrl}/api/perfil-financeiro`).flush(null);
+    httpMock.expectOne(`${environment.apiUrl}/api/configuracoes/preferencias`).flush({
+      alertaTeto80: true,
+      alertaTeto90: true,
+      alertaTeto100: true,
+      notificacaoExcessoTeto: true,
+      alertaLimiteCategoria: true,
+    });
+
+    const contextoVazio = await contextoVazioPromise;
+    expect(contextoVazio.perfilFinanceiro).toBeNull();
   });
 });

@@ -5,9 +5,16 @@ import { vi } from 'vitest';
 import { Despesa } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
 import { Despesas } from './despesas';
-import { ContextoDespesas, CriarDespesaRequest } from './models/despesas-feature.model';
+import {
+  ContextoDespesas,
+  CriarDespesaRequest,
+  ValidarTetoDespesaRequest,
+} from './models/despesas-feature.model';
 import { DespesasService } from './services/despesas.service';
-import { obterMesAtualReferencia } from './utils/despesas-calculos.util';
+import {
+  calcularImpactoTetoDespesa,
+  obterMesAtualReferencia,
+} from './utils/despesas-calculos.util';
 
 const MES_ATUAL = obterMesAtualReferencia();
 
@@ -72,6 +79,7 @@ const CONTEXTO_TESTE: ContextoDespesas = {
 describe('Despesas', () => {
   let despesasServiceMock: {
     carregarContextoInicial: ReturnType<typeof vi.fn>;
+    validarTeto: ReturnType<typeof vi.fn>;
     criarDespesa: ReturnType<typeof vi.fn>;
     atualizarDespesa: ReturnType<typeof vi.fn>;
     excluirDespesa: ReturnType<typeof vi.fn>;
@@ -81,6 +89,19 @@ describe('Despesas', () => {
   async function criarComponente() {
     despesasServiceMock = {
       carregarContextoInicial: vi.fn().mockReturnValue(of(CONTEXTO_TESTE)),
+      validarTeto: vi.fn().mockImplementation((req: ValidarTetoDespesaRequest) =>
+        of(
+          calcularImpactoTetoDespesa({
+            valorDespesa: req.valorDespesa,
+            dataDespesa: req.dataDespesa,
+            idCategoria: req.idCategoria,
+            idDespesaEmEdicao: req.idDespesaIgnorada,
+            despesas: CONTEXTO_TESTE.despesas,
+            categorias: CONTEXTO_TESTE.categorias,
+            tetoGastosGlobal: CONTEXTO_TESTE.perfilFinanceiro!.tetoGastosGlobal,
+          })
+        )
+      ),
       criarDespesa: vi.fn().mockImplementation((payload: CriarDespesaRequest) =>
         of({
           idDespesa: 'd-nova',
@@ -145,6 +166,7 @@ describe('Despesas', () => {
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
+    expect(despesasServiceMock.validarTeto).not.toHaveBeenCalled();
     expect(despesasServiceMock.criarDespesa).not.toHaveBeenCalled();
     expect(el.textContent).toContain('A nota ou observação é obrigatória.');
     expect(el.textContent).toContain('Selecione Essencial ou Não essencial.');
@@ -177,6 +199,12 @@ describe('Despesas', () => {
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
+    expect(despesasServiceMock.validarTeto).toHaveBeenCalledWith({
+      valorDespesa: 700,
+      dataDespesa: expect.any(String),
+      idCategoria: 'cat-alim',
+      idDespesaIgnorada: null,
+    });
     expect(despesasServiceMock.criarDespesa).not.toHaveBeenCalled();
     expect(el.textContent).toContain('Confirmar salvamento da despesa');
     expect(el.textContent).toContain('Projeção de regularização');
@@ -257,6 +285,12 @@ describe('Despesas', () => {
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
+    expect(despesasServiceMock.validarTeto).toHaveBeenCalledWith({
+      valorDespesa: 500,
+      dataDespesa: `${MES_ATUAL}-10`,
+      idCategoria: 'cat-alim',
+      idDespesaIgnorada: 'd1',
+    });
     expect(despesasServiceMock.atualizarDespesa).not.toHaveBeenCalled();
     expect(el.textContent).toContain('Confirmar salvamento da despesa');
     expect(el.textContent).toContain('teto atingido');

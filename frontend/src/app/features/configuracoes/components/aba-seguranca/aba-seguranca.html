@@ -43,7 +43,7 @@
               [type]="mostrarNovaSenha() ? 'text' : 'password'"
               formControlName="novaSenha"
               autocomplete="new-password"
-              placeholder="Mínimo de 8 caracteres"
+              [placeholder]="'Mínimo de ' + tamanhoMinimoSenha + ' caracteres'"
               [attr.aria-invalid]="novaSenhaInvalida()"
               aria-describedby="forca-senha-info erro-nova-senha"
             />

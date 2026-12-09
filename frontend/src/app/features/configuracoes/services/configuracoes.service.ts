@@ -91,9 +91,15 @@ export class ConfiguracoesService {
     }
 
     return forkJoin({
-      perfilFinanceiro: this.http
-        .get<PerfilFinanceiro>(this.perfilFinanceiroUrl)
-        .pipe(map((resposta) => this.normalizarPerfilFinanceiro(resposta) ?? resposta)),
+      perfilFinanceiro: this.http.get<PerfilFinanceiro | null>(this.perfilFinanceiroUrl).pipe(
+        map((resposta) => this.normalizarPerfilFinanceiro(resposta)),
+        catchError((erro: unknown) => {
+          if (erro instanceof HttpErrorResponse && erro.status === 404) {
+            return of(null);
+          }
+          return throwError(() => erro);
+        })
+      ),
       preferencias: this.http.get<PreferenciasNotificacao>(this.preferenciasUrl).pipe(
         map((resposta) => this.normalizarPreferenciasResposta(resposta)),
         catchError((erro: unknown) => {
@@ -111,6 +117,8 @@ export class ConfiguracoesService {
   ): Observable<PerfilFinanceiro> {
     const payloadNormalizado: AtualizarPerfilFinanceiroRequest = {
       tipoRenda: payload.tipoRenda,
+      rendaMensal: arredondarMoeda(Math.max(0, payload.rendaMensal)),
+      gastosFixosMensais: arredondarMoeda(Math.max(0, payload.gastosFixosMensais)),
       metaEconomiaMensal: arredondarMoeda(Math.max(0, payload.metaEconomiaMensal)),
       tetoGastosGlobal: arredondarMoeda(Math.max(0, payload.tetoGastosGlobal)),
     };
@@ -171,7 +179,7 @@ export class ConfiguracoesService {
   ): Observable<PerfilFinanceiro> {
     const atual = this.obterOuInicializarPerfilFinanceiroMock();
 
-    if (payload.metaEconomiaMensal > atual.rendaMensal) {
+    if (payload.metaEconomiaMensal > payload.rendaMensal) {
       return throwError(
         () =>
           new HttpErrorResponse({
@@ -187,6 +195,8 @@ export class ConfiguracoesService {
     const perfilAtualizado: PerfilFinanceiro = {
       ...atual,
       tipoRenda: payload.tipoRenda,
+      rendaMensal: payload.rendaMensal,
+      gastosFixosMensais: payload.gastosFixosMensais,
       metaEconomiaMensal: payload.metaEconomiaMensal,
       tetoGastosGlobal: payload.tetoGastosGlobal,
     };
