@@ -12,8 +12,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.budgeit.dto.auth.AuthMensagemResponse;
 import com.budgeit.dto.auth.CadastroEtapa1Request;
@@ -86,20 +84,22 @@ public class AuthService {
     private final CategoriaRepository categoriaRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService jwtTokenService;
+    private final EmailService emailService;
     private final SecureRandom secureRandom = new SecureRandom();
-    private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             TokenEmailRepository tokenEmailRepository,
             CategoriaRepository categoriaRepository,
             PasswordEncoder passwordEncoder,
-            JwtTokenService jwtTokenService) {
+            JwtTokenService jwtTokenService,
+            EmailService emailService) {
         this.usuarioRepository = usuarioRepository;
         this.tokenEmailRepository = tokenEmailRepository;
         this.categoriaRepository = categoriaRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenService = jwtTokenService;
+        this.emailService = emailService;
     }
 
     @Transactional(readOnly = true)
@@ -354,8 +354,12 @@ public class AuthService {
         LocalDateTime expiraEm = LocalDateTime.now().plusHours(validadeHoras);
         TokenEmail novoToken = new TokenEmail(valorToken, tipoToken, expiraEm, usuario);
         tokenEmailRepository.save(novoToken);
-        LOGGER.info("[BUDGEIT-EMAIL] Tipo={} | Destinatario={} | Token={}",
-        tipoToken, usuario.getEmailDoUsuario(), valorToken);
+        switch (tipoToken) {
+            case CONFIRMACAO_EMAIL -> emailService.enviarCodigoConfirmacaoCadastro(
+                    usuario.getEmailDoUsuario(), valorToken);
+            case REDEFINICAO_SENHA -> emailService.enviarLinkRedefinicaoSenha(
+                    usuario.getEmailDoUsuario(), valorToken);
+        }
     }
 
     private void criarCategoriasPadrao(Usuario usuario) {
